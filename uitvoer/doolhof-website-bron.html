@@ -5957,17 +5957,17 @@ window.PZ_MUZIEK_MAAK = (() => {
       dr: ['k=x.....x.x....... s=....x.......x... h=o.o.o.o.o.o.o.o.', 'k=x..x..x.x....... s=....x..g.g..x..g h=xoxoxoxoxoxoxoxo', 'k=x..x..x.x....x.. s=....x..g.g..x..g h=xoxoxoxoxoxoxoxo o=..............x.'],
       niv: sp => 1 + (sp > .5), vorm: 'in:2 bdK|A:8 pbdl|B:8 pbkD|br:4 bdk|A2:8 pbDlc|B2:8 pbkDlx|uit:2 pbK' },
     citypop: { t: [100, 118], sw: [0, .06], ton: 'majeur 3 dorisch 1 mineur 1', hr: 1, stem: 'jazz', echo: [3, 2], arp: 'v=op|zig|buiten t=1 o=2 g=.5~.8 n=akk b=57 h=a r=lofi2|tres|zes; v=op|opneer t=2 o=2 g=.6~.9 n=akk b=57 h=a r=open8|open8b; v=op|zig t=1 o=1 g=.3~.5 n=akk b=57 h=a r=stootB|stoot', mel: 'lied .25 .15 .8',
-      m: 'VIM7 VII7 v7 i7|iv7 v7 IIIM7 VIM7|VIM7 V7 i9 i9', M: 'IVM7 V7 iii7 vi7|IVM7 III7 vi7 v7/I7|ii7 V7 iii7 vi7|IVM7 V7/iii7 vi7 ii7/V7|IVM9 V9 IM9 vi9',
+      m: 'VIM7 VII7 v7 i7|iv7 v7 IIIM7 VIM7|VIM7 V7 i9 i9', M: 'IVM7 V7 iii7 vi7|IVM7 III7 vi7 v7/I7|ii7 V7 iii7 vi7|IVM7 V7/iii7 vi7 ii7/V7|IVM9 V9 IM9 vi9|I V vi IV|vi IV I V|I vi IV V',   /* v095: ook als drieklanken */
       bas: ['R.......R.......', 'R.O.R.O.R.O.R.O.|R...O.R...R.O.A.', 'R.O.R.O.F.O.A.O.|R.O.gOR.R.O.gOA.', 'R.ORgOR.R.OFgOA.'],
       dr: ['k=x...x...x...x... s=....x.......x... h=..o...o...o...o.', 'k=x...x...x...x... s=....x.......x... h=gogogogogogogogo o=..x...x...x...x.', 'k=x...x...x...x... s=....x.......x..g h=xgogxgogxgogxgog o=..x...x...x...x.'],
       niv: sp => 1 + (sp > .4), vorm: 'in:4 pbeK|A:8 pbdl|B:8 pbDl|br:4 pek|A2:8 pbDlc|B2:8 pbDlx|uit:4 pbeK' },
     synthwave: { t: [86, 108], sw: [0, 0], ton: 'mineur 3 dorisch 1 majeur .6', hr: 1, stem: 'pop', echo: [3, 2], arp: 'v=op|opneer|zig t=1 o=2 g=.4~.7 n=akk b=57 h=a r=recht|galop|gate|acht; v=op|duim t=1 o=2 g=.35~.6 n=drie b=57 h=d r=zes|drie; v=op|opneer t=1 o=2 g=.3~.5 n=akk b=57 h=a r=poortC|stootB', mel: 'synth .2 0 .5',
-      m: 'i VI VII VI|i VIM7 VII VIM7|i VI III VII|VI VII i i|i7 iv7 VII7 I7|i bII VI V', M: 'I vi iii vi|vi IV I V|IV V vi vi',
+      m: 'i VI VII VI|i VIM7 VII VIM7|i VI III VII|VI VII i i|i7 iv7 VII7 I7|i bII VI V|i VII VI VII|VI VII i III|i iv VII III', M: 'I vi iii vi|vi IV I V|IV V vi vi|I V vi IV',   /* v095: akkoordschema's uit het onderzoek (anthem, euforisch, lift, cirkel) */
       bas: ['R.......R.......', 'R.R.R.R.R.R.R.R.|R.R.O.R.R.R.O.R.', 'RRRRRRRRRRRRRRRR|R.RRR.RRO.RRR.RA', 'RRORRRORRRORRROA'],
       dr: ['k=x.......x....... s=....x.......x... h=o.o.o.o.o.o.o.o.', 'k=x.......x.x..... s=....x.......x... h=xoxoxoxoxoxoxoxo', 'k=x...x...x...x... s=....x.......x... h=xoxoxoxoxoxoxoxo o=..............x.'],
       niv: sp => 1 + (sp > .5), vorm: 'in:4 Pk|A:8 pbkd|B:8 pbldg|br:4 Pkg|A2:8 pbklDc|B2:8 pblDcx|uit:4 Pk' },
     chip: { t: [126, 152], sw: [0, 0], ton: 'mineur 2.5 dorisch 1 majeur 1.5', hr: 1, stem: 'drie', echo: [2, 3], arp: 'v=opneer|op|kaats t=1 o=2 g=.4~.65 n=drie b=57 h=a r=recht|galop|galop2 rk=chipK tk=.5; v=op|zig t=1 o=2 g=.4~.6 n=akk b=57 h=a r=recht|galop rk=chipK tk=.5', mel: 'chip 0 0 .7',   /* v093: geen appoggiatura's en geen chromatische aanlopen (Duncan: de chiptune klonk vals) */
-      m: 'i iv VII III|VI iv V i|i VI iv V|i VII VI V|i III VII iv|iv V i i', M: 'I IV V I|I vi ii V|vi ii V I|I vi IV V|IV I V vi|I V vi IV',   // v093: progressies langs de kwintencirkel (i iv VII III VI iv V i; vi ii V I), zonder harmonisch mineur
+      m: 'i iv VII III|VI iv V i|i VI iv V|i VII VI V|i III VII iv|iv V i i', M: 'I IV V I|I vi ii V|vi ii V I|I vi IV V|IV I V vi|I V vi IV|bVI bVII I I|I bVII bVI bVII',   /* v095: de Mario-cadens bVI bVII I */   // v093: progressies langs de kwintencirkel (i iv VII III VI iv V i; vi ii V I), zonder harmonisch mineur
       bas: ['R.O.R.O.R.O.R.O.', 'R.O.R.O.R.O.R.O.|R.O.F.O.R.O.A.O.', 'R.O.R.O.F.O.A.O.|RgO.RgO.FgO.AgO.', 'ROROROROFOFOAORO'],
       dr: ['k=x.......x....... s=....x.......x... h=o.o.o.o.o.o.o.o.', 'k=x.....x.x....... s=....x..g....x... h=xoxoxoxoxoxoxoxo', 'k=x.x...x.x.x..... s=....x..g....x.gg h=xoxoxoxoxoxoxoxo'],
       niv: () => 2, vorm: 'in:2 bl|A:8 bld|B:8 bld|A2:8 blDc|br:4 bdl|B2:8 bldcx|uit:2 bl' },
@@ -5977,7 +5977,7 @@ window.PZ_MUZIEK_MAAK = (() => {
       dr: ['k=x...x...x...x... o=..x...x...x...x.', 'k=x...x...x...x... s=....x.......x... h=g.g.g.g.g.g.g.g. o=..x...x...x...x.', 'k=x...x...x...x... s=....x.......x... h=xgogxgogxgogxgog o=..x...x...x...x.'],
       niv: sp => 1 + (sp > .5), vorm: 'in:4 PegK|A:8 pBkd|B:8 pBkld|br:8 PhergK|A2:8 pBkd|B2:8 pBklDcx|uit:4 PeK' },
     techno: { t: [120, 132], sw: [0, .04], ton: 'mineur 2 frygisch 2 dorisch 1.5', hr: 1, stem: 'pop', echo: [3, 2], arp: 'v=vast|los|op t=1 o=2 g=.3~.5 n=vijf|drie b=45 h=d r=toeval w=.5 d=1; v=vast|op t=1 o=1 g=.25~.4 n=drie b=52 h=d r=poortC|stoot w=.3', mel: 'lang 0 0 .5',
-      comp: '..x...x...x...x.|...x..x....x..x.|..x..x..x..x..x.', m: 'i7 i7 i7 i7|i7 i7 VII i7|i bII i i|i i VI VII|i9 i9 IV9 IV9', M: 'vi7 vi7 vi7 vi7',
+      comp: '..x...x...x...x.|...x..x....x..x.|..x..x..x..x..x.', m: 'i7 i7 i7 i7|i7 i7 VII i7|i bII i i|i i VI VII|i9 i9 IV9 IV9|i VI III VII|i VII VI VII|VI VII i III', M: 'vi7 vi7 vi7 vi7|vi IV I V',
       bas: ['R.......R.......', 'R..R..R.R..R..R.', '.R.R.R.R.R.R.R.R|RR.RR.RO.RR.RR.S', 'RR.RR.RORR.RR.RS'],
       dr: ['k=x...x...x...x... o=..x...x...x...x.', 'k=x...x...x...x... s=....x.......x... h=gggggggggggggggg o=..x...x...x...x.', 'k=x...x...x...x... s=....x.......x... r=..g..g....g..g.. h=gogggogggogggogg o=..x...x...x...x.'],
       niv: sp => 2 + (sp > .6), vorm: 'in:4 bdK|A:8 bdk|B:8 bdkp|br:4 Pkrg|A2:8 bdkpDc|B2:8 bdplDx|uit:4 bdK' },
@@ -6024,6 +6024,9 @@ window.PZ_MUZIEK_MAAK = (() => {
     const bpm = Math.round(Gn.t[0] + (Gn.t[1] - Gn.t[0]) * klem(.2 + .6 * sp + (r() - .5) * .5, 0, 1)), swing = Math.round((Gn.sw[0] + r() * (Gn.sw[1] - Gn.sw[0])) * 1000) / 1000;
     const echo = kies(r, Gn.echo), lijst = (Gn[kt] || Gn.m).split('|'), pA = kies(r, lijst), pB = lijst.length > 1 ? kies(r, lijst.filter(x => x !== pA)) : pA;
     const pBr = r() < .5 ? pA : pB, pSl = kies(r, Gn.slot ? Gn.slot[kt] : SLOT[kt]), [celN, kApp, kChr, kPer] = Gn.mel.split(' '), cel = CEL[celN], NIV = Gn.niv(sp);
+    /* v095 (idee uit de vault, Trance - bas en ritme): de bas speelt niet op de kicktellen maar op een eigen, per stuk vast ritme (offbeat, octaaf, galop, rollend); niet hetzelfde als het vorige stuk */
+    const ALT = { synthwave: ['..R...R...R...R.', '..R...O...R...O.', '..RR..RR..RR..RR', '.RRR.RRR.RRR.RRR'], techno: ['..R...R...R...R.', '..RR..RR..RR..RR', '.RRR.RRR.RRR.RRR', '.R.R.R.R.R.R.R.R'], citypop: ['..R...R...R...R.', '..R...O...R...O.'] },
+      alts = ALT[genre] && NIV >= 2 ? ALT[genre].filter(x => !vorige || vorige.basAlt !== x) : null, basAlt = alts && alts.length ? kies(r, alts) : null;
     // v087: de arpeggiator van dit stuk: één instelling uit de toegestane, per waarde een keuze; twee ritmes (A-delen en B-delen)
     const AP = { w: 0, d: 0 }, rLijst = [];
     for (const t of kies(r, Gn.arp.split(';')).trim().split(' ')) { const [k, w] = t.split('='), l = w.split('|');
@@ -6100,7 +6103,7 @@ window.PZ_MUZIEK_MAAK = (() => {
     // v093 (Duncan: de melodie beweegt in een golf, dan komt er emotie in; nu leek ze willekeurig geplaatst): de toonhoogte volgt een golf (sinus met een tweede boventoon, per stuk een eigen lengte
     // van 1,5 tot 2,5 maat en een eigen vorm), per deel met een eigen middenhoogte en breedte (B en B2 hoger en breder); elke aanslag is de dichtstbijzijnde akkoordtoon bij de golf
     const GOLF = { lengte: kies(r, [64, 96, 128]), fase: r() * 6.283, fase2: r() * 6.283, breed: .9 + r() * .25 };
-    const ideeA = idee(32, patM), ideeB = idee(32, patM), ideeK = ideeA, ideeC = idee(32, patM), perA = r() < +kPer, perB = r() < +kPer;
+    const ideeA = idee(32, patM), ideeB = idee(32, patM), ideeK = ideeA, ideeC = idee(32, patM), perA = (r(), true), perB = (r(), true);   /* v095 (idee uit de vault, Hoe een stuk ontstaat stap 3): altijd vraag en antwoord: de eerste frase eindigt open (terts of kwint), de tweede sluit op de grondtoon; A en B hebben elk een eigen thema */
     // ---- v087: arpeggiator: de toetsen bij een akkoord, en één maat spelen (S = de stand binnen een deel: plek in het ritme en in de volgorde) ----
     const arpTonen = (Ah, P) => { const { g, t3, t5 } = Ah, uit = [];
       if (P.n === 'open') { const t = [plaats(g, P.b + 5, P.b, P.b + 11)]; for (const x of [t5, g, Ah.k ?? t3, t3, t5]) if (x != null) { const y = t[t.length - 1] + 1 + mod(x - t[t.length - 1] - 1, 12); if (y <= 72) t.push(y); } return t; }
@@ -6175,7 +6178,7 @@ window.PZ_MUZIEK_MAAK = (() => {
           else for (const [h, A3] of [[0, a], [8, a2]]) if (!h || A3 !== a) { const v = vor = ligging(tonen(A3, Gn.stem, nv), vor, Gn.stem === 'drie' ? 55 : 50, Gn.stem === 'drie' ? 72 : 71);
             for (const x of v) N(sm + h, A3 !== a2 && !h ? 8 : 16 - h, x, st * (pv ? 1 - .1 * j : 1), 1); } }
         // bas
-        if (heeft('b') || heeft('B')) { const pats = Gn.bas[heeft('B') ? 0 : Math.min(Gn.bas.length - 1, NIV)].split('|'), pat = pats[0];   // v093: één baspatroon voor het hele stuk
+        if (heeft('b') || heeft('B')) { const pats = Gn.bas[heeft('B') ? 0 : Math.min(Gn.bas.length - 1, NIV)].split('|'), pat = basAlt || pats[0];   // v093: één baspatroon voor het hele stuk; v095: of het offbeat-patroon van dit stuk
           const ev = []; for (let p = 0; p < 16; p++) if (pat[p] !== '.') ev.push(p);
           /* v094 (Duncan: de basslijn hoeft niet elke 4 maten hetzelfde te blijven, een bruggetje naar de volgende 4 maten mag, als de toon bij beide akkoorden en toonladders past): in de laatste maat van elke
              frase van 4 maten (en van elk deel) spelen de laatste twee basnoten tonen van dit akkoord die ook in de ladder van het volgende akkoord liggen (liefst ook akkoordtonen daarvan), de laatste
@@ -6231,7 +6234,7 @@ window.PZ_MUZIEK_MAAK = (() => {
           if (ok.length && !ok.includes(nt[2])) { ok.sort((u, w) => Math.abs(u - nt[2]) - Math.abs(w - nt[2]) || (de > 0 ? u - w : w - u)); nt[2] = ok[0]; }
           else if (!ok.length) { const o2 = c.filter(x => x !== a1).sort((u, w) => Math.abs(u - a1) - Math.abs(w - a1)); if (o2.length) nt[2] = o2[0]; } }
         a2 = a1; a1 = nt[2]; } }
-    const st = { bpm, maten: maatN, herhaal: info[1] ? info[1][1] : 0, stappen: maatN * 16, noten, naam: `${NAAM[pc]} ${modus} · ${genre}, ${bpm} bpm`, genre, modus, toon: B0,
+    const st = { basAlt, bpm, maten: maatN, herhaal: info[1] ? info[1][1] : 0, stappen: maatN * 16, noten, naam: `${NAAM[pc]} ${modus} · ${genre}, ${bpm} bpm`, genre, modus, toon: B0,
       ladder: L.slice(), spanning: sp, rustig: rust, swing, echo, comp: Gn.comp ? 'stoot' : 'lang', delen: info, arp: { ...AP, ritA, ritB }, prog: { A: pA, B: pB, br: pBr, uit: pSl }, akk, lad, zaad: zaad >>> 0 };   // v089: prog = de gekozen schema's
     const kk = window.PZ_MUZIEK_KLANKKEUZE; st.klank = kk ? kk(genre, sp, toeval(((zaad >>> 0) ^ 0x9E3779B9) >>> 0), vorige && vorige.klank, st.comp) : null;
     return st;
@@ -6427,7 +6430,7 @@ window.PZ_MUZIEK_MAAK = (() => {
       if (g && g.length && Math.abs(g[0].time - n.time) < 1e-6) { g.push(n); continue; }
       if (g) for (const v of g) zetKap(v, n.time - v.time, .01);
       groep[n.part] = [n]; }
-    let e1 = stuk.echo || 3, e2 = e1 + (e1 <= 3 ? 1 : 2); while (six * e2 > 1.15 && e1 > 2) { e1--; e2 = e1 + 1; }   // bv. 2/16 links en 3/16 rechts (Duncan); hoogstens 1,2 s
+    let e1 = stuk.echo || 3, e2 = e1 === 3 ? 6 : e1 + (e1 <= 3 ? 1 : 2);   /* v095 (Duncan: echo op 3/16, gelijk met de melodie): links 3/16 en rechts 6/16, beide op het raster van het melodieritme */ while (six * e2 > 1.15 && e1 > 2) { e1--; e2 = e1 + 1; }   // bv. 2/16 links en 3/16 rechts (Duncan); hoogstens 1,2 s
     const [eL, eR] = kl.fx.wissel ? [e2, e1] : [e1, e2];
     // v088 (Duncan: soms vals bij een akkoordwissel): bas, pluk, lead, bel en (v089) pad klinken niet hoorbaar door in een halve maat waar hun toon niet bij het
     // akkoord past (dan is de toon daar uitgeklonken tot 1%), en de echo van een toon krijgt minder send naarmate meer van die echo in zo'n halve maat valt.
