@@ -7,4 +7,5 @@ De websiteversie van het spel (subdomein straks game.3drunner.store). Gebouwd zo
 - **v002/v003:** pijltje (knippert mee) onder Go to the site; linksonder een kleine taalknop (alleen tekst, klapt uit) en daarboven Instructions (alleen de uitlegkaarten van de basisuitleg, zonder demo's; het doolhof blijft zoals het was). Het taalknopje van het spel zelf is hier verborgen. Rechtsboven staan level en stappen als losse tekst, zonder vak (zoals de playable v087).
 - **v004:** Go to the site verschijnt vervagend na Play en als het doolhof geladen is; daarna pas de dubbele pijl en de knipperende tekst. Alles blijft staan bij Instructions. Geen onderstreping, behalve bij aanwijzen.
 - **v005:** uitlegkaart op een vaste plek met een vaste hoogte; muziek v092 (zonder lofi en new age).
+- **v006:** 1-richting en cilinder zo moeilijk mogelijk (zelfde vensters als de playable v089/v090).
 - **Niet hier:** de kortingscode-versie (`digitaal-3D-doolhof-website-korting-model`).

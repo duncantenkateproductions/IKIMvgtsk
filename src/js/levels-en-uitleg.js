@@ -15,9 +15,10 @@
   /* v083 (Duncan): de kortste oplossing loopt per level op, een duidelijke hiërarchie. k = [van, tot] zetten. Binnen een functie heeft 3×3×3 er minder
      dan 4×4×4, en elk 3×3×3-level (en elk 4×4×4-level) heeft er meer dan dat van de functie ervoor; het laatste level 60-65, level 12 minstens 45.
      De vaste lijsten van de algoritmes zijn met dezelfde vensters gekozen; de standaard-doolhoven worden gemaakt tot de kortste oplossing in het venster valt. */
+  /* v089/v090 (Duncan, 17 dec 2026): 1-richting en cilinder zo moeilijk mogelijk: 1-richting 3×3×3 29-31 en 4×4×4 54-56, cilinder 3×3×3 24-26 en 4×4×4 44-46 (telkens het doel min 1 tot plus 1) */
   const REEKS = [{ uitleg: 'basis' }, { n: 2, k: [5, 5] }, { n: 3, k: [9, 11] }, { n: 4, k: [13, 17] },
-    { uitleg: 'een' }, { n: 2, een: true, k: [6, 8] }, { n: 3, een: true, k: [12, 15] }, { n: 4, een: true, k: [18, 31] },
-    { uitleg: 'cil' }, { n: 3, cil: true, k: [16, 19] }, { n: 4, cil: true, k: [32, 36] },   /* v031/v032: cilinder 3×3×3 daarna 4×4×4 (5×5×5 te moeilijk, lijst blijft in de algoritme-repo) */
+    { uitleg: 'een' }, { n: 2, een: true, k: [6, 8] }, { n: 3, een: true, k: [29, 31] }, { n: 4, een: true, k: [54, 56] },
+    { uitleg: 'cil' }, { n: 3, cil: true, k: [24, 26] }, { n: 4, cil: true, k: [44, 46] },   /* v031/v032: cilinder 3×3×3 daarna 4×4×4 (5×5×5 te moeilijk, lijst blijft in de algoritme-repo) */
     { n: 3, een: true, cil: true, k: [20, 26] }, { n: 4, een: true, cil: true, k: [37, 44] },   /* zelfde behandeling: combo 3×3×3 en 4×4×4 (5×5×5 weg; 3×3×3-combo als die te maken is, anders alleen 4 — zie VOORTGANG) */
     { uitleg: 'blok' }, { n: 3, blok: true, k: [27, 31] }, { n: 4, blok: true, k: [45, 58] },   /* v007: schuifblokken; v022: beginnen op 3x3x3 */
     { uitleg: 'knop' }, { n: 3, knop: true, k: [32, 40] }, { n: 4, knop: true, k: [60, 65] }, { einde: true }];   /* v022: blokken met nummerknoppen */
