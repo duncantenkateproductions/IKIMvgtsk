@@ -6181,8 +6181,8 @@ window.PZ_MUZIEK_MAAK = (() => {
         // slagwerk
         // v093 (Duncan: het slagwerk begint uiterlijk in maat 4; voor een refrein gaat het slagwerk sneller en ritmisch anders, voor een mooie overgang): in de laatste maat van een intro valt het slagwerk in,
         // en in de laatste twee maten voor een refrein komen er hihats op alle zestienden bij en de laatste maat krijgt de roffel
-        const mini = !lv && nm !== 'in', lj = lv || (nm === 'in' && m === 3 ? NIV : mini ? 1 : 0),   /* v093 (Duncan: het slagwerk niet compleet laten ophouden): in brug en slot blijven bassdrum en hihat spelen */ volgB = delen[di + 1] && delen[di + 1][0][0] === 'B', voorB = volgB && j >= n - 2;
-        if (!rust && lj) { const rol8 = laatste && n >= 8 && (lj >= 2 || volgB), dr = Gn.dr[lj - 1].split(' ').filter(x => !mini || x.startsWith('k=') || x.startsWith('h=') || x.startsWith('o='));
+        const mini = !lv && nm !== 'in', lj = rust ? 1 : lv || (nm === 'in' && m === 3 ? NIV : mini ? 1 : 0),   /* v093 (Duncan: elke muziek heeft slagwerk, in een rustig stuk een hihat of open hihat zonder bassdrum) */   /* v093 (Duncan: het slagwerk niet compleet laten ophouden): in brug en slot blijven bassdrum en hihat spelen */ volgB = delen[di + 1] && delen[di + 1][0][0] === 'B', voorB = !rust && volgB && j >= n - 2;
+        if (lj) { const rol8 = !rust && laatste && n >= 8 && (lj >= 2 || volgB), dr = Gn.dr[lj - 1].split(' ').filter(x => rust ? x.startsWith('h=') || x.startsWith('o=') : !mini || x.startsWith('k=') || x.startsWith('h=') || x.startsWith('o='));
           if (voorB) { const hl = dr.find(x => x.startsWith('h=')), hp = hl ? hl.slice(2) : ''; for (let p = 0; p < 16; p++) if (!hp[p] || hp[p] === '.') N(sm + p, 1, 80, hum(p % 2 ? .3 : .38), 6); }
           for (const lijn of dr) { const [k, pat] = lijn.split('='), ins = { k: 4, s: 5, r: 5, h: 6, o: 9 }[k];
             for (let p = 0; p < 16; p++) { const c = pat[p]; if (c === '.' || (rol8 && (k === 's' || (k === 'k' && p >= 8)))) continue;
@@ -6373,7 +6373,7 @@ window.PZ_MUZIEK_MAAK = (() => {
     const tijd = s => s * six + (s % 2 === 1 ? sw : 0), alle = [], br = kl.padBreed || .75;   // swing: de oneven zestienden iets later
     let wissel = 0;
     for (const [stap, d, midi, v, ins] of stuk.noten) {
-      if (opties.rustig && ((ins >= 4 && ins <= 6) || ins >= 8)) continue;
+      if (opties.rustig && (ins === 4 || ins === 5 || ins === 8)) continue;   /* v093: hihat en open hihat blijven in een rustig stuk, bassdrum en snare niet */
       const time = tijd(stap), n = { time, duration: DRUM[ins] || tijd(stap + d) - time, midi, patch: K[ins], part: Math.min(ins, 7), velocity: v };
       if (ins === 1) n.pan = Math.max(-br, Math.min(br, (midi - 61) / 12));   // pad: laag links, hoog rechts
       else if (ins === 2 || ins === 7) n.pan = wissel++ & 1 ? .55 : -.55; else if (ins === 6) n.pan = Math.floor(stap) & 2 ? .5 : -.45;
