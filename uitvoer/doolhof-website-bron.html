@@ -6016,8 +6016,7 @@ window.PZ_MUZIEK_MAAK = (() => {
   const getal = x => x.includes('~') ? null : x.includes('/') ? x.split('/')[0] / x.split('/')[1] : isNaN(+x) ? x : +x;
   const maakStuk = (zaad, spanning = .3, rustig = false, vorige = null) => {
     const r = toeval((zaad >>> 0) || 1), sp = klem(+spanning || 0, 0, 1), rust = !!rustig, hum = v => v * (.92 + r() * .16);
-    const kans = rust ? { citypop: 2, funk: 1 } : { funk: 1.2, citypop: 1.2, synthwave: 1 + .5 * sp, chip: .8 + 1.2 * sp,
-      techno: .4 + 1.6 * sp };   /* v094: trance eruit (Duncan); v091: zonder mysterie; v092: ook zonder lofi en new age (te langzaam) */
+    const kans = rust ? { citypop: 2, funk: 1 } : { funk: 1.2, citypop: 1.2, synthwave: 1 + .5 * sp, techno: .4 + 1.6 * sp };   /* v096: chiptune eruit (Duncan; de code blijft staan, maar het genre wordt niet meer gekozen); v094: trance eruit (Duncan); v091: zonder mysterie; v092: ook zonder lofi en new age (te langzaam) */
     if (vorige && vorige.genre && Object.keys(kans).length > 1) kans[vorige.genre] = 0;   // niet twee keer achter elkaar hetzelfde genre
     const genre = gewogen(r, kans), Gn = G[genre], ton = Gn.ton.split(' '), tw = {}; for (let i = 0; i < ton.length; i += 2) tw[ton[i]] = +ton[i + 1];
     const modus = gewogen(r, tw), L = LADDER[modus], kt = L[2] === 3 ? 'm' : 'M', pc = kies(r, [9, 11, 0, 2, 4, 5, 7]);
@@ -6387,7 +6386,11 @@ window.PZ_MUZIEK_MAAK = (() => {
     const uit = { namen: k, padBreed: ATTR.pad[k.pad].w };
     for (const rol in k) uit[rol] = lees(FAM[rol][k[rol]], r).p;
     if ((uit.pad.noise || 0) > .2) uit.hat.gain *= .75;   // ruis in de pad: de hihat zachter
-    if (gl === 'j' || gl === 's') { uit.pad.levelB = 0; uit.pad.levelA = Math.min(.6, (uit.pad.levelA || .5) * 1.2); }   /* v096 (Duncan: de 2 pads botsen): in citypop en synthwave één padlaag, zonder de tweede oscillator een octaaf ernaast */
+    /* v096 (Duncan: alleen de gespeelde noten mogen als toonhoogte klinken): in funk, citypop en synthwave één oscillator per stem: geen tweede oscillator (ook niet een octaaf ernaast), geen sub, geen unison of detune
+       en geen resonante filterpiek (die klinkt als een extra toon); geldt voor de pad en in funk ook de bas */
+    if (gl === 'f' || gl === 'j' || gl === 's') for (const rol of gl === 'f' ? ['pad', 'bas'] : ['pad']) { const q = uit[rol];
+      q.levelB = 0; q.sub = 0; q.unison = 1; q.detune = 0; q.uniMix = 0; q.resonance = Math.min(q.resonance || 0, .1); q.levelA = Math.min(.7, (q.levelA || .5) * 1.25);
+      for (const x of Object.keys(q)) if (/^(fb|filterB|bank)/i.test(x)) delete q[x]; }
     if (k.bas === 'acid') uit.pad.hp = Math.max(uit.pad.hp || 0, 250);
     for (const rol of ['pad', 'pluk', 'lead']) uit[rol].gain *= 1 + .08 * sp * (rol === 'pad' ? -1 : 1);   // hoe verder in het spel, hoe iets meer voorgrond
     uit.fx = { ...lees(FX[gl], r).p, lfoShape: 'sine', delayMode: 'stereo', delayDepth: 0, delayRate: .2, delayInvert: false, delaySpread: 0, wissel: r() < .5 };
