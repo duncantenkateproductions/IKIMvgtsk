@@ -5914,6 +5914,10 @@ window.PZ_MUZIEK_MAAK = (() => {
     while (s) { const v = VERV.find(x => s.startsWith(x[0])), b = v || BIJ.find(x => s.startsWith(x[0])); if (!b) break;
       iv = v ? v[1].concat(iv.filter(x => x > 8)) : iv.concat(b[1]); s = s.slice(b[0].length); }
     iv = [...new Set(iv)].sort((a, b) => a - b);
+    /* v094 (Duncan: valse noten, alle noten van alle instrumenten in een maat moeten samen een akkoord vormen): een akkoordtoon die een halve toon van een andere akkoordtoon ligt (de none naast de terts, de
+       grote septiem naast de grondtoon, een b9) valt weg: eerst de extensies boven het octaaf, dan de septiem; grondtoon, terts en kwint blijven */
+    const botst = (x, l) => l.some(y => y !== x && [1, 11].includes(mod(x - y, 12)));
+    for (const grens of [13, 9]) iv = iv.filter(x => x < grens || !botst(x, iv));
     const g = mod(pc + TRAP[L[2] === 3 ? 1 : 0][t] + (m[1] === 'b' ? -1 : m[1] === '#' ? 1 : 0), 12), lad = (m[1] === 'b' && L[2] === 4 ? LADDER.mineur : L).map(x => mod(pc + x, 12));   // geleend akkoord (bVI, bVII in majeur): de ladder van mineur
     for (const x of iv) lad[(t + DEG[x]) % 7] = mod(g + x, 12);   // akkoordladder
     const rol = (a, b) => { const x = iv.find(y => y >= a && y <= b); return x == null ? null : mod(g + x, 12); };
@@ -6041,7 +6045,8 @@ window.PZ_MUZIEK_MAAK = (() => {
     // ---- akkoorden per halve maat ----
     const akk = [], lad = [], A = [], deelVan = [];
     const maten = prog => { const uit = []; for (const ch of prog.split(' ')) { const d = ch.split('/');
-        if (Gn.hr === 2 || d.length > 1) uit.push([d[0], d[1] || d[0]]); else for (let k = 0; k < 1 / Math.min(1, Gn.hr); k++) uit.push([d[0], d[0]]); } return uit; };
+        if (Gn.hr === 2) uit.push([d[0], d[1] || d[0]]);   /* v094: een akkoord per maat, ook bij een akkoord met een schuine streep */
+        else if (d.length > 1) uit.push([d[0], d[0]]); else for (let k = 0; k < 1 / Math.min(1, Gn.hr); k++) uit.push([d[0], d[0]]); } return uit; };
     for (const [nm, n] of delen) { const mt = maten(nm === 'uit' ? pSl : nm === 'br' ? pBr : nm[0] === 'B' ? pB : pA), lang2 = nm === 'br' && Gn.hr === 1;
       for (let j = 0; j < n; j++) { const mm = mt[(lang2 ? j >> 1 : j) % mt.length]; for (const h of mm) { const a = akkoord(h, pc, L); A.push(a); akk.push(a.tn); lad.push(a.lad); } deelVan.push(nm); } }
     const maatN = deelVan.length, info = [];
@@ -6127,7 +6132,7 @@ window.PZ_MUZIEK_MAAK = (() => {
     let vor = null, bv = B0, m = 0;
     // v088: een chromatische aanloop kort; v089 (Duncan: geen vals klinkende noten): overal hooguit 1 zestiende, langer is hij diatonisch
     // v093 (Duncan: alle lagen horen bij hetzelfde akkoord): de aanloop van de bas blijft in de ladder van het akkoord dat klinkt, anders de kwint van dat akkoord
-    const inL = (x, Ah) => Ah.lad.includes(x % 12) ? x : plaats(Ah.t5 ?? Ah.g, x, 36, 55);
+    const inL = (x, Ah) => Ah.tn.includes(x % 12) ? x : plaats(Ah.t5 ?? Ah.g, x, 36, 55);   /* v094: de aanloop van de bas is een akkoordtoon */
     const aanloop = (doel, d, Ah) => { const o = r() < .6 || doel <= 36 ? -1 : 1; if (d <= 1) return doel - o < 36 ? doel + 1 : doel - o;   // kort chromatisch (een halve toon naast het doel), lang diatonisch
       const l = Ah.lad, x = naarMidi(naarIdx(doel, l) - o, l); return x < 36 ? naarMidi(naarIdx(doel, l) + 1, l) : x; };
     for (let di = 0; di < delen.length; di++) { const [nm, n, rol] = delen[di], heeft = c => rol.includes(c), s0 = m * 16, lv = heeft('D') || heeft('d') ? NIV : 0;   /* v093 (Duncan: per instrument een vaste maat, niet telkens wisselen): één slagwerkpatroon voor het hele stuk */
