@@ -6202,7 +6202,9 @@ window.PZ_MUZIEK_MAAK = (() => {
           if (rol8) for (const [p, v] of [[8, .4], [10, .45], [12, .52], [13, .58], [14, .66], [15, .76]]) N(sm + p, 1, 55, hum(v), 5);
           if (heeft('c') && j === 0) N(sm, 1, 81, .9, 9); }   /* v094: het bekken (crash) heeft midi 81, de open hihat 80 */
         if (!rust && heeft('r') && laatste) for (let p = 0; p < 16; p++) N(sm + p, 1, 55, .2 + p * .04, 5);
-        if (!rust && heeft('g') && laatste && (nm !== 'in' || genre !== 'lofi' || sp > .25)) N(sm, 12, 60, .55 + .3 * sp, 8); }
+        /* v094 (Duncan: voor een crash een aanloop, een windgeluid dat steeds luider wordt tot de crash): in de laatste maat voor een deel met een bekken zwelt een ruisgolf (instrument 8) aan tot het bekken; waar al een ruisgolf ('g') ligt, niet dubbel */
+        if (!rust && laatste && !heeft('g') && delen[di + 1] && delen[di + 1][2].includes('c')) N(sm, 16, 60, .6, 8);
+        if (!rust && heeft('g') && laatste && (nm !== 'in' || genre !== 'lofi' || sp > .25)) N(sm, delen[di + 1] && delen[di + 1][2].includes('c') ? 16 : 12, 60, .55 + .3 * sp, 8); }
     }
     noten.sort((x, y) => x[0] - y[0] || x[4] - y[4]);
     /* v094 (Duncan: nooit korte golven in de melodie, alleen lange golven; nooit drie noten achter elkaar op dezelfde toonhoogte): de golf is 4 tot 8 maten lang; komt een derde dezelfde toon achter elkaar,
@@ -6384,7 +6386,7 @@ window.PZ_MUZIEK_MAAK = (() => {
     const kl = stuk.klank || KEUZE(stuk.genre || 'lofi', stuk.spanning || 0, lcg(stuk.zaad || 1), null, stuk.comp || 'lang'), t = window.PZ_SYNTH.tone;
     const K = [kl.bas, kl.pad, kl.pluk, kl.lead, kl.kick, kl.snare, kl.hat, kl.bel, { ...GOLFP, fA: maat * .75, aA: maat * .7 }, kl.open].map(p => t(p));
     /* v094 (Duncan: de crash veel langer laten doorgaan, minstens 2 maten release): eigen bekkenklank met hoge sustain en een release van 2 maten */
-    const CRASH = t(lees('n1 la0 hp3500 c10000 aa.002 ad.5 as.45 ar' + (maat * 2).toFixed(2) + ' s.05 g.1').p);
+    const CRASH = t(lees('n1 la0 hp3500 c10000 aa.002 ad.25 as.12 ar' + (maat * 2).toFixed(2) + ' s.05 g.1').p);
     const tijd = s => s * six + (s % 2 === 1 ? sw : 0), alle = [], br = kl.padBreed || .75;   // swing: de oneven zestienden iets later
     let wissel = 0;
     for (const [stap, d, midi, v, ins] of stuk.noten) {
