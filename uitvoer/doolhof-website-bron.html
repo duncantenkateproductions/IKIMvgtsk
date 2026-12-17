@@ -6387,6 +6387,7 @@ window.PZ_MUZIEK_MAAK = (() => {
     const uit = { namen: k, padBreed: ATTR.pad[k.pad].w };
     for (const rol in k) uit[rol] = lees(FAM[rol][k[rol]], r).p;
     if ((uit.pad.noise || 0) > .2) uit.hat.gain *= .75;   // ruis in de pad: de hihat zachter
+    if (gl === 'j' || gl === 's') { uit.pad.levelB = 0; uit.pad.levelA = Math.min(.6, (uit.pad.levelA || .5) * 1.2); }   /* v096 (Duncan: de 2 pads botsen): in citypop en synthwave één padlaag, zonder de tweede oscillator een octaaf ernaast */
     if (k.bas === 'acid') uit.pad.hp = Math.max(uit.pad.hp || 0, 250);
     for (const rol of ['pad', 'pluk', 'lead']) uit[rol].gain *= 1 + .08 * sp * (rol === 'pad' ? -1 : 1);   // hoe verder in het spel, hoe iets meer voorgrond
     uit.fx = { ...lees(FX[gl], r).p, lfoShape: 'sine', delayMode: 'stereo', delayDepth: 0, delayRate: .2, delayInvert: false, delaySpread: 0, wissel: r() < .5 };
