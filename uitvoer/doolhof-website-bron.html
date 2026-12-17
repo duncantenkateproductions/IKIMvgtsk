@@ -6039,7 +6039,7 @@ window.PZ_MUZIEK_MAAK = (() => {
     // in elk deel (ook intro, brug en slot). window.PZ_MUZIEK_LEAD = false zet hem uit.
     { window.PZ_MUZIEK_LEAD = true;   // v093: altijd (de arpeggio's van v087 t/m v092 zijn eruit, Duncan: ze klonken vals)
       delen = delen.map(([nm, n, rol]) => [nm, n, (/[lLh]/.test(rol) ? rol : rol + 'l').replace(/[kK]/g, '')]); }   // v093 (Duncan: de lead moet weg, de arp moet in zo'n melodie): de melodie klinkt als de pluk/arpeggio (instrument 2) en de losse arpeggio's vervallen
-      if (genre === 'funk') delen = delen.map(([nm, n, rol]) => [nm, n, rol.replace(/[lLh]/g, '')]);
+      if (genre === 'funk' || genre === 'chip') delen = delen.map(([nm, n, rol]) => [nm, n, rol.replace(/[lLh]/g, '')]);   // v094 (Duncan: bij chiptune de lead weg): chiptune heeft net als funk geen melodie
     delen = delen.map(([nm, n, rol]) => [nm, n, rol.replace(/x/g, '')]);   /* v094 (Duncan: vergeet het tweede instrument na het tweede refrein, hou het op één melodie) */   // v093 (Duncan: bij funk de melodie weg, dat lost de valse noten op): funk heeft geen melodie en geen extra pluck, alleen pad, bas en slagwerk
     if (!window.PZ_MUZIEK_LEAD) delen = delen.map(([nm, n, rol]) => [nm, n, (/[lL]/.test(rol) && !/[kK]/.test(rol) ? rol + 'k' : rol).replace(/[lL]/g, '').replace('h', /e/.test(rol) ? '' : 'e')]);
     // ---- akkoorden per halve maat ----
@@ -6239,7 +6239,7 @@ window.PZ_MUZIEK_MAAK = (() => {
   // v093 (Duncan: minstens 6 verschillende tonen in de melodie, in elk deel): is een deel te arm, dan komt er een ander stuk uit hetzelfde zaad (de volgende, vaste afgeleide)
   return (zaad, spanning, rustig, vorige) => { let S;
     for (let k = 0; k < 60; k++) { S = maakStuk(k ? ((zaad >>> 0) + k * 7777) >>> 0 : zaad, spanning, rustig, vorige);
-      if (!window.PZ_MUZIEK_LEAD || S.genre === 'funk' || S.delen.every(([, m0, mn]) => new Set(S.noten.filter(x => x[4] === 2 && x[0] >= m0 * 16 && x[0] < (m0 + mn) * 16).map(x => x[2])).size >= 5)) break; }
+      if (!window.PZ_MUZIEK_LEAD || S.genre === 'funk' || S.genre === 'chip' || S.delen.every(([, m0, mn]) => new Set(S.noten.filter(x => x[4] === 2 && x[0] >= m0 * 16 && x[0] < (m0 + mn) * 16).map(x => x[2])).size >= 5)) break; }
     return S; };
 })();// ===== soundtrack-algoritme: klanken voor de sound engine (v085; v086; v087: klankfamilies met regels en balans) =====
 // Rekenwerk: welke klanken een stuk krijgt (PZ_MUZIEK_KLANKKEUZE) en de omzetting naar noten voor de engine (PZ_MUZIEK_PARTITUUR). PZ_SYNTH.tone vult de rest van
