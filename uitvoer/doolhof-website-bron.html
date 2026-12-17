@@ -6031,7 +6031,7 @@ window.PZ_MUZIEK_MAAK = (() => {
     // window.PZ_MUZIEK_LEAD = true zet de lead weer aan (de melodieregels blijven bestaan).
     // v093 (Duncan: te weinig tonen, het moet een echte melodie volgens de muziektheorie zijn, niet alleen een arpeggio): de lead staat weer standaard aan,
     // in elk deel (ook intro, brug en slot). window.PZ_MUZIEK_LEAD = false zet hem uit.
-    if (window.PZ_MUZIEK_LEAD !== false) { window.PZ_MUZIEK_LEAD = true; delen = delen.map(([nm, n, rol]) => [nm, n, /[lLh]/.test(rol) ? rol : rol + 'l']); }
+    if (window.PZ_MUZIEK_LEAD !== false) { window.PZ_MUZIEK_LEAD = true; delen = delen.map(([nm, n, rol]) => [nm, n, (/[lLh]/.test(rol) ? rol : rol + 'l').replace(/[kK]/g, '')]); }   // v093 (Duncan: de lead moet weg, de arp moet in zo'n melodie): de melodie klinkt als de pluk/arpeggio (instrument 2) en de losse arpeggio's vervallen
     if (!window.PZ_MUZIEK_LEAD) delen = delen.map(([nm, n, rol]) => [nm, n, (/[lL]/.test(rol) && !/[kK]/.test(rol) ? rol + 'k' : rol).replace(/[lL]/g, '').replace('h', /e/.test(rol) ? '' : 'e')]);
     // ---- akkoorden per halve maat ----
     const akk = [], lad = [], A = [], deelVan = [];
@@ -6122,7 +6122,7 @@ window.PZ_MUZIEK_MAAK = (() => {
       if (heeft('l') || heeft('L') || heeft('h')) { const b = nm[0] === 'B', T = thema(s0, b ? ideeB : ideeA, ideeC, b ? perB : perA, naarAkk(b ? 66 : 63, akk[m * 2]));   // per deel over de eigen akkoorden
         T.forEach(([s, d, mi, v], i) => { const p = s - s0; if (p >= n * 16 || (heeft('L') && p < 64) || (heeft('h') && (p & 63) >= 32)) return;
           const nx = T[i + 1]; if (heeft('h') && nx && ((nx[0] - s0) & 63) >= 32 && p % 8 === 0 && !akk[s >> 3].includes(mi % 12)) return;   // geen appoggiatura zonder oplossing
-          N(s, d, mi, hum(heeft('h') ? v * .82 : v), 3); for (let x = 0; x < d; x++) leadAan.add(s + x); }); }
+          N(s, d, mi, hum(heeft('h') ? v * .82 : v), window.PZ_MUZIEK_LEAD ? 2 : 3);   /* v093: met de lead aan klinkt de melodie als pluk (instrument 2) */ for (let x = 0; x < d; x++) leadAan.add(s + x); }); }
       const pv = di === delen.length - 1;
       for (let j = 0; j < n; j++, m++) { const sm = m * 16, laatste = j === n - 1, a = A[m * 2], a2 = A[m * 2 + 1], vn = A[m * 2 + 2] || a;
         // pad of akkoordstoten
@@ -6162,7 +6162,7 @@ window.PZ_MUZIEK_MAAK = (() => {
   // v093 (Duncan: minstens 6 verschillende tonen in de melodie, in elk deel): is een deel te arm, dan komt er een ander stuk uit hetzelfde zaad (de volgende, vaste afgeleide)
   return (zaad, spanning, rustig, vorige) => { let S;
     for (let k = 0; k < 12; k++) { S = maakStuk(k ? ((zaad >>> 0) + k * 7777) >>> 0 : zaad, spanning, rustig, vorige);
-      if (!window.PZ_MUZIEK_LEAD || S.delen.every(([, m0, mn]) => new Set(S.noten.filter(x => x[4] === 3 && x[0] >= m0 * 16 && x[0] < (m0 + mn) * 16).map(x => x[2])).size >= 6)) break; }
+      if (!window.PZ_MUZIEK_LEAD || S.delen.every(([, m0, mn]) => new Set(S.noten.filter(x => x[4] === 2 && x[0] >= m0 * 16 && x[0] < (m0 + mn) * 16).map(x => x[2])).size >= 6)) break; }
     return S; };
 })();// ===== soundtrack-algoritme: klanken voor de sound engine (v085; v086; v087: klankfamilies met regels en balans) =====
 // Rekenwerk: welke klanken een stuk krijgt (PZ_MUZIEK_KLANKKEUZE) en de omzetting naar noten voor de engine (PZ_MUZIEK_PARTITUUR). PZ_SYNTH.tone vult de rest van
