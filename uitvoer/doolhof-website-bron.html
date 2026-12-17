@@ -6042,7 +6042,7 @@ window.PZ_MUZIEK_MAAK = (() => {
     // in elk deel (ook intro, brug en slot). window.PZ_MUZIEK_LEAD = false zet hem uit.
     { window.PZ_MUZIEK_LEAD = true;   // v093: altijd (de arpeggio's van v087 t/m v092 zijn eruit, Duncan: ze klonken vals)
       delen = delen.map(([nm, n, rol]) => [nm, n, (/[lLh]/.test(rol) ? rol : rol + 'l').replace(/[kK]/g, '')]); }   // v093 (Duncan: de lead moet weg, de arp moet in zo'n melodie): de melodie klinkt als de pluk/arpeggio (instrument 2) en de losse arpeggio's vervallen
-      if (genre === 'funk' || genre === 'chip' || genre === 'synthwave') delen = delen.map(([nm, n, rol]) => [nm, n, rol.replace(genre === 'synthwave' ? /[lLhe]/g : /[lLh]/g, '')]);   /* v095 (Duncan: synthwave zonder melodie, alleen de pad, het ritme en de baslijn): ook geen bel */   // v094 (Duncan: bij chiptune de lead weg): chiptune heeft net als funk geen melodie
+      if (genre === 'funk' || genre === 'synthwave') delen = delen.map(([nm, n, rol]) => [nm, n, rol.replace(genre === 'synthwave' ? /[lLhe]/g : /[lLh]/g, '')]);   /* v095: chiptune heeft weer een melodie, in Tetris-stijl (Duncan) */   /* v095 (Duncan: synthwave zonder melodie, alleen de pad, het ritme en de baslijn): ook geen bel */   // v094 (Duncan: bij chiptune de lead weg): chiptune heeft net als funk geen melodie
     delen = delen.map(([nm, n, rol]) => [nm, n, rol.replace(/x/g, '')]);   /* v094 (Duncan: vergeet het tweede instrument na het tweede refrein, hou het op één melodie) */   // v093 (Duncan: bij funk de melodie weg, dat lost de valse noten op): funk heeft geen melodie en geen extra pluck, alleen pad, bas en slagwerk
     if (!window.PZ_MUZIEK_LEAD) delen = delen.map(([nm, n, rol]) => [nm, n, (/[lL]/.test(rol) && !/[kK]/.test(rol) ? rol + 'k' : rol).replace(/[lL]/g, '').replace('h', /e/.test(rol) ? '' : 'e')]);
     // ---- akkoorden per halve maat ----
@@ -6098,8 +6098,9 @@ window.PZ_MUZIEK_MAAK = (() => {
       if (periode) return [...speel(s0, I, m0), ...sloten(s0 + 32, C, m0, true), ...speel(s0 + 64, vari(I), m0), ...sloten(s0 + 96, C, m0, false)];
       return [...speel(s0, I, m0), ...speel(s0 + 32, vari(I), naarAkk(m0, AS((s0 + 32) >> 3))), ...speel(s0 + 64, vari(I), top, 16, .7), ...speel(s0 + 80, vari(I), naarMidi(naarIdx(top, LS((s0 + 80) >> 3)) + 1, LS((s0 + 80) >> 3)), 16, .74),
         ...sloten(s0 + 96, I, m0, false)]; };
+    const TET = [[0, 4, 6, 8, 12, 14], [0, 4, 6, 8, 10, 12, 14], [0, 2, 4, 8, 12, 14], [0, 4, 6, 8, 12, 13, 14]];   /* v095 (Duncan: chiptune als Tetris, maar niet de echte melodie): kwart- en achtste noten in een vaste maat, geen kopie van een bestaande melodie */
     const PAT = [[0, 3, 6, 9, 11, 14], [0, 3, 6, 10, 12, 14], [1, 3, 6, 9, 12, 14], [0, 3, 7, 10, 12, 14], [0, 2, 3, 6, 9, 10, 13, 14]];   // v093: één ritme van een maat voor de melodie van het hele stuk, met ongelijke afstanden (3 + 3 + 4 zestienden), niet alles op kwart of achtste noten
-    const patE = kies(r, [[0, 3, 6, 10], [0, 3, 6, 8, 11], [0, 3, 6, 10, 13], [0, 2, 6, 8, 11]]), patM = kies(r, PAT), patX = kies(r, [[2, 6, 10, 14], [1, 5, 9, 13], [3, 7, 11, 15], [2, 5, 10, 13]].filter(z => z.filter(q => patM.includes(q)).length <= 1));   // ritme van de bel (ook vast) en van de melodie
+    const patE = kies(r, [[0, 3, 6, 10], [0, 3, 6, 8, 11], [0, 3, 6, 10, 13], [0, 2, 6, 8, 11]]), patM = kies(r, genre === 'chip' ? TET : PAT), patX = kies(r, [[2, 6, 10, 14], [1, 5, 9, 13], [3, 7, 11, 15], [2, 5, 10, 13]].filter(z => z.filter(q => patM.includes(q)).length <= 1));   // ritme van de bel (ook vast) en van de melodie
     // v093 (Duncan: de melodie beweegt in een golf, dan komt er emotie in; nu leek ze willekeurig geplaatst): de toonhoogte volgt een golf (sinus met een tweede boventoon, per stuk een eigen lengte
     // van 1,5 tot 2,5 maat en een eigen vorm), per deel met een eigen middenhoogte en breedte (B en B2 hoger en breder); elke aanslag is de dichtstbijzijnde akkoordtoon bij de golf
     const GOLF = { lengte: kies(r, [64, 96, 128]), fase: r() * 6.283, fase2: r() * 6.283, breed: .9 + r() * .25 };
@@ -6158,7 +6159,7 @@ window.PZ_MUZIEK_MAAK = (() => {
           
           const CEN = ({ in: 61, A: 63, B: 65, br: 61, A2: 64, B2: 66, uit: 61 })[nm] ?? 63, AMP = (calm ? 3.6 : nm[0] === 'B' ? 5 : 4.3) * GOLF.breed, th = 2 * Math.PI * p / GOLF.lengte + GOLF.fase,
             rb = 36 + mod(AA(s >> 3).g - 36, 12),   // v093 (Duncan: gaat de bas omlaag, dan gaat de melodie omhoog en andersom): tegenbeweging, de melodie gaat tegen de hoogte van de basgrondtoon in
-            tg = klem(Math.round(CEN + AMP * (Math.sin(th) + .25 * Math.sin(2 * th + GOLF.fase2)) - 0 * (rb - 41.5)), LO, HI)   /* v094 (Duncan: de melodie volgt de hele golf, niet kort op en neer): geen tegenbeweging met de bas meer, die gaf per maat een sprong */, tl1 = rein(AS(s >> 3), LS(s >> 3)), mw = window.PZ_MUZIEK_LEAD ? naarAkk(tg, tl1.length ? tl1 : AS(s >> 3)) : mi;
+            tg = klem(Math.round(CEN + AMP * (Math.sin(th) + .25 * Math.sin(2 * th + GOLF.fase2)) - 0 * (rb - 41.5)), LO, HI)   /* v094 (Duncan: de melodie volgt de hele golf, niet kort op en neer): geen tegenbeweging met de bas meer, die gaf per maat een sprong */, tl1 = rein(AS(s >> 3), LS(s >> 3)), mw = window.PZ_MUZIEK_LEAD ? naarAkk(genre === 'chip' ? mi : tg, tl1.length ? tl1 : AS(s >> 3)) : mi;   /* v095: bij chiptune volgt de toon de stapsgewijze lijn van het idee (Tetris-stijl) */
           const vel = hum((heeft('h') ? v * .82 : v) * boog * (nm === 'uit' ? 1 - .35 * frac : 1 + .22 * frac));
           // v093 (Duncan: pluck-synths die het hele ritme vullen, niet een paar tonen en dan een lange pauze): een lange melodietoon (> 2 zestienden) wordt een doorlopende lijn van achtsten:
           // de toon zelf, daarna de akkoordtonen eromheen (op, over, terug) van het akkoord dat dan klinkt; de pluk sterft snel weg, dus zo blijft het ritme gevuld
@@ -6168,7 +6169,7 @@ window.PZ_MUZIEK_MAAK = (() => {
               N(sp, dur, x, k ? vel * .86 : vel, 2); } }
           else { const tn0 = AS(s >> 3), tl0 = rein(tn0, LS(s >> 3)), mA = window.PZ_MUZIEK_LEAD && !tl0.includes(mw % 12) ? naarAkk(mw, tl0.length ? tl0 : tn0) : mw, dA = window.PZ_MUZIEK_LEAD ? 1 : d;   // v093 (Duncan: de arps gaan mis, noten buiten het akkoord): elke toon een akkoordtoon van het akkoord dat klinkt, en niet over een akkoordwissel heen
             N(s, dA, mA, vel, window.PZ_MUZIEK_LEAD ? 2 : 3); }   /* v093: met de lead aan klinkt de melodie als pluk (instrument 2) */ for (let x = 0; x < d; x++) leadAan.add(s + x);
-          for (let q = k0; q < noten.length; q++) noten[q].dir = Math.sign(Math.cos(th) + .5 * Math.cos(2 * th + GOLF.fase2)); }); }
+          for (let q = k0; q < noten.length; q++) noten[q].dir = genre === 'chip' ? 0 : Math.sign(Math.cos(th) + .5 * Math.cos(2 * th + GOLF.fase2)); }); }
       const pv = di === delen.length - 1;
       for (let j = 0; j < n; j++, m++) { const sm = m * 16, laatste = j === n - 1, a = A[m * 2], a2 = A[m * 2 + 1], vn = A[m * 2 + 2] || a;
         // pad of akkoordstoten
@@ -6224,6 +6225,9 @@ window.PZ_MUZIEK_MAAK = (() => {
     noten.sort((x, y) => x[0] - y[0] || x[4] - y[4]);
     /* v094 (Duncan: nooit korte golven, de pluck volgt de hele golf; nooit drie dezelfde noten achter elkaar): de melodie gaat binnen een halve golf maar één kant op. Stijgt de golf, dan is elke toon
        gelijk aan of hoger dan de vorige (dalend: lager); de toon is de dichtstbijzijnde akkoordtoon in die richting. Een derde dezelfde toon wordt een stap verder in de richting van de golf */
+    if (genre === 'chip') { let b1 = -1, b2 = -2; for (const nt of noten) { if (nt[4] !== 2) continue;   /* v095: chiptune geen drie dezelfde noten achter elkaar; de lijn blijft stapsgewijs */
+        if (nt[2] === b1 && b1 === b2) { const tl = rein(AS(nt[0] >> 3), LS(nt[0] >> 3)), c = []; for (let x = LO; x <= HI; x++) if (tl.includes(x % 12) && x !== nt[2]) c.push(x); if (c.length) { c.sort((u, w) => Math.abs(u - nt[2]) - Math.abs(w - nt[2]) || u - w); nt[2] = c[0]; } }
+        b2 = b1; b1 = nt[2]; } }
     { let a1 = null, a2 = null, dv = '', de = 0, dw = 0; const LB = LO, UB = HI;
       for (const nt of noten) { if (nt[4] !== 2 || genre === 'funk' || !nt.dir) continue;
         const dl = deelVan[nt[0] >> 4]; if (dl !== dv) { dv = dl; de = nt.dir; dw = nt.dir; }   // een nieuw deel: de richting van de golf, maar de vorige noten tellen mee voor de herhaling
@@ -6242,7 +6246,7 @@ window.PZ_MUZIEK_MAAK = (() => {
   // v093 (Duncan: minstens 6 verschillende tonen in de melodie, in elk deel): is een deel te arm, dan komt er een ander stuk uit hetzelfde zaad (de volgende, vaste afgeleide)
   return (zaad, spanning, rustig, vorige) => { let S;
     for (let k = 0; k < 60; k++) { S = maakStuk(k ? ((zaad >>> 0) + k * 7777) >>> 0 : zaad, spanning, rustig, vorige);
-      if (!window.PZ_MUZIEK_LEAD || S.genre === 'funk' || S.genre === 'chip' || S.genre === 'synthwave' || S.delen.every(([, m0, mn]) => new Set(S.noten.filter(x => x[4] === 2 && x[0] >= m0 * 16 && x[0] < (m0 + mn) * 16).map(x => x[2])).size >= 5)) break; }
+      if (!window.PZ_MUZIEK_LEAD || S.genre === 'funk' || S.genre === 'synthwave' || S.delen.every(([, m0, mn]) => new Set(S.noten.filter(x => x[4] === 2 && x[0] >= m0 * 16 && x[0] < (m0 + mn) * 16).map(x => x[2])).size >= 5)) break; }
     return S; };
 })();// ===== soundtrack-algoritme: klanken voor de sound engine (v085; v086; v087: klankfamilies met regels en balans) =====
 // Rekenwerk: welke klanken een stuk krijgt (PZ_MUZIEK_KLANKKEUZE) en de omzetting naar noten voor de engine (PZ_MUZIEK_PARTITUUR). PZ_SYNTH.tone vult de rest van
