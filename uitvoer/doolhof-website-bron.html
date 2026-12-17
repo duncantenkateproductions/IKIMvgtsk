@@ -6016,8 +6016,8 @@ window.PZ_MUZIEK_MAAK = (() => {
   const getal = x => x.includes('~') ? null : x.includes('/') ? x.split('/')[0] / x.split('/')[1] : isNaN(+x) ? x : +x;
   const maakStuk = (zaad, spanning = .3, rustig = false, vorige = null) => {
     const r = toeval((zaad >>> 0) || 1), sp = klem(+spanning || 0, 0, 1), rust = !!rustig, hum = v => v * (.92 + r() * .16);
-    const kans = rust ? { citypop: 2, funk: 1, trance: 1 } : { funk: 1.2, citypop: 1.2, synthwave: 1 + .5 * sp, chip: .8 + 1.2 * sp,
-      trance: 1 + .3 * sp, techno: .4 + 1.6 * sp };   /* v091: zonder mysterie; v092: ook zonder lofi en new age (te langzaam) */
+    const kans = rust ? { citypop: 2, funk: 1 } : { funk: 1.2, citypop: 1.2, synthwave: 1 + .5 * sp, chip: .8 + 1.2 * sp,
+      techno: .4 + 1.6 * sp };   /* v094: trance eruit (Duncan); v091: zonder mysterie; v092: ook zonder lofi en new age (te langzaam) */
     if (vorige && vorige.genre && Object.keys(kans).length > 1) kans[vorige.genre] = 0;   // niet twee keer achter elkaar hetzelfde genre
     const genre = gewogen(r, kans), Gn = G[genre], ton = Gn.ton.split(' '), tw = {}; for (let i = 0; i < ton.length; i += 2) tw[ton[i]] = +ton[i + 1];
     const modus = gewogen(r, tw), L = LADDER[modus], kt = L[2] === 3 ? 'm' : 'M', pc = kies(r, [9, 11, 0, 2, 4, 5, 7]);
