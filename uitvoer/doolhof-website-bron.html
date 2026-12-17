@@ -6057,7 +6057,7 @@ window.PZ_MUZIEK_MAAK = (() => {
         if (d > 0) { const dir = kon[Math.min(kon.length - 1, Math.floor(p / lang * kon.length))], st = rit.length ? (Math.abs(v) >= 3 ? -Math.sign(v) : dir * kies(r, STAP[celN] || [1, 1, 1, 2, 0, 3])) : 0;
           rit.push([p, dd]); stp.push(st); v = st; }
         p += dd; }
-      return { rit, stp, app: rit.map(() => r() < +kApp), chr: rit.map(() => r() < +kChr) }; };
+      return { rit, stp, app: rit.map(() => r() < 0 * +kApp), chr: rit.map(() => r() < 0 * +kChr) }; };   // v093 (Duncan: alle lagen bij hetzelfde akkoord): geen appoggiatura's en geen chromatische aanlopen meer in de melodie
     // een idee spelen vanaf stap s0 met begintoon m0: stappen in de akkoordladder, op de zware tel (of een aanloop die over de tel klinkt) een akkoordtoon
     const LS = h => lad[Math.min(h, lad.length - 1)], AS = h => akk[Math.min(h, akk.length - 1)], AA = h => A[Math.min(h, A.length - 1)];   // ook voorbij het eind van een kort deel
     const speel = (s0, I, m0, tot = 99, vel = .66) => { let m = m0, los = null; const uit = [], opgelost = new Set();
@@ -6065,7 +6065,7 @@ window.PZ_MUZIEK_MAAK = (() => {
         if (los != null) opgelost.add(i); if (i) m = los ?? naarMidi(naarIdx(m, l) + I.stp[i], l); los = null;
         while (m > HI) m -= 12; while (m < LO) m += 12;
         const vooruit = p % 8 === 7 && Math.min(d, tot - p) >= 2, sterk = p % 8 === 0 || vooruit, tn = AS((s + (vooruit ? 1 : 0)) >> 3);
-        if ((sterk || !i) && !tn.includes(m % 12)) m = naarAkk(m, tn);   // de eerste toon en de zware tellen: een akkoordtoon
+        if ((sterk || !i || Math.min(d, tot - p) >= 2 || s % 4 === 0) && !tn.includes(m % 12)) m = naarAkk(m, tn);   /* v093: ook op een kwartnoot of een noot van 2 zestienden of langer een akkoordtoon: de melodie blijft bij het akkoord */   // de eerste toon en de zware tellen: een akkoordtoon
         const dd = Math.min(d, tot - p), hs = []; for (let h = (s + (vooruit ? 1 : 0)) >> 3; h <= (s + dd - 1) >> 3; h++) hs.push(h);
         if (!opgelost.has(i) && (dd >= 2 || s % 4 === 0) && !hs.every(h => goed(m % 12, h))) m = naarGoed(m, hs, sterk || !i ? hs[0] : -1);   // v088: geen vermijdtoon op een lange toon of een tel (op een zware tel blijft het een akkoordtoon)
         const p1 = i + 1 < I.rit.length ? I.rit[i + 1][0] : 99, s1 = s0 + p1;   // appoggiatura: alleen als de oplossing er komt en (op een zware tel) bij het akkoord past
@@ -6076,9 +6076,11 @@ window.PZ_MUZIEK_MAAK = (() => {
     const sloten = (s0, I, m0, open) => { const a = speel(s0, I, m0, 16), A2 = AA((s0 + 16) >> 3), kern = open ? [mod(pc + L[1], 12), mod(pc + L[4], 12)] : [A2.g, A2.t3].filter(x => x != null);
       const laatste = a.length ? a[a.length - 1][2] : m0, vk = kern.filter(x => A2.tn.includes(x)), h0 = (s0 + 16) >> 3;
       return a.concat([[s0 + 16, 12, naarGoed(naarAkk(laatste, A2.tn, vk.length ? vk : null), [h0, h0 + 1], h0), .62]]); };   // v088: past ook bij het akkoord van de tweede halve maat
+    // v093 (Duncan: tonen die steeds herhalen vertellen geen verhaal): elke frase van een thema is een variatie op het idee (zelfde ritme, hier en daar een andere ladderstap)
+    const vari = I => ({ ...I, stp: I.stp.map((x, i) => i && r() < .4 ? x + (r() < .5 ? 1 : -1) : x) });
     const thema = (s0, I, C, periode, m0) => { const top = naarMidi(naarIdx(m0, LS((s0 + 64) >> 3)) + 2, LS((s0 + 64) >> 3));
-      if (periode) return [...speel(s0, I, m0), ...sloten(s0 + 32, C, m0, true), ...speel(s0 + 64, I, m0), ...sloten(s0 + 96, C, m0, false)];
-      return [...speel(s0, I, m0), ...speel(s0 + 32, I, naarAkk(m0, AS((s0 + 32) >> 3))), ...speel(s0 + 64, I, top, 16, .7), ...speel(s0 + 80, I, naarMidi(naarIdx(top, LS((s0 + 80) >> 3)) + 1, LS((s0 + 80) >> 3)), 16, .74),
+      if (periode) return [...speel(s0, I, m0), ...sloten(s0 + 32, C, m0, true), ...speel(s0 + 64, vari(I), m0), ...sloten(s0 + 96, C, m0, false)];
+      return [...speel(s0, I, m0), ...speel(s0 + 32, vari(I), naarAkk(m0, AS((s0 + 32) >> 3))), ...speel(s0 + 64, vari(I), top, 16, .7), ...speel(s0 + 80, vari(I), naarMidi(naarIdx(top, LS((s0 + 80) >> 3)) + 1, LS((s0 + 80) >> 3)), 16, .74),
         ...sloten(s0 + 96, I, m0, false)]; };
     const ideeA = idee(32), ideeB = idee(32), ideeC = idee(32), perA = r() < +kPer, perB = r() < +kPer;
     // ---- v087: arpeggiator: de toetsen bij een akkoord, en één maat spelen (S = de stand binnen een deel: plek in het ritme en in de volgorde) ----
@@ -6111,6 +6113,8 @@ window.PZ_MUZIEK_MAAK = (() => {
     const B0 = 40 + mod(pc - 4, 12), kick = B0 - 12 > 35 ? B0 - 19 : B0 - 12, comp = Gn.comp ? Gn.comp.split('|') : null, arpRiff = [];
     let vor = null, bv = B0, m = 0;
     // v088: een chromatische aanloop kort; v089 (Duncan: geen vals klinkende noten): overal hooguit 1 zestiende, langer is hij diatonisch
+    // v093 (Duncan: alle lagen horen bij hetzelfde akkoord): de aanloop van de bas blijft in de ladder van het akkoord dat klinkt, anders de kwint van dat akkoord
+    const inL = (x, Ah) => Ah.lad.includes(x % 12) ? x : plaats(Ah.t5 ?? Ah.g, x, 36, 55);
     const aanloop = (doel, d, Ah) => { const o = r() < .6 || doel <= 36 ? -1 : 1; if (d <= 1) return doel - o < 36 ? doel + 1 : doel - o;   // kort chromatisch (een halve toon naast het doel), lang diatonisch
       const l = Ah.lad, x = naarMidi(naarIdx(doel, l) - o, l); return x < 36 ? naarMidi(naarIdx(doel, l) + 1, l) : x; };
     for (let di = 0; di < delen.length; di++) { const [nm, n, rol] = delen[di], heeft = c => rol.includes(c), s0 = m * 16, lv = heeft('D') ? Math.min(3, NIV + 1) : heeft('d') ? NIV : 0;
@@ -6122,7 +6126,18 @@ window.PZ_MUZIEK_MAAK = (() => {
       if (heeft('l') || heeft('L') || heeft('h')) { const b = nm[0] === 'B', T = thema(s0, b ? ideeB : ideeA, ideeC, b ? perB : perA, naarAkk(b ? 66 : 63, akk[m * 2]));   // per deel over de eigen akkoorden
         T.forEach(([s, d, mi, v], i) => { const p = s - s0; if (p >= n * 16 || (heeft('L') && p < 64) || (heeft('h') && (p & 63) >= 32)) return;
           const nx = T[i + 1]; if (heeft('h') && nx && ((nx[0] - s0) & 63) >= 32 && p % 8 === 0 && !akk[s >> 3].includes(mi % 12)) return;   // geen appoggiatura zonder oplossing
-          N(s, d, mi, hum(heeft('h') ? v * .82 : v), window.PZ_MUZIEK_LEAD ? 2 : 3);   /* v093: met de lead aan klinkt de melodie als pluk (instrument 2) */ for (let x = 0; x < d; x++) leadAan.add(s + x); }); }
+          // v093 (Duncan: een nummer vertelt één verhaal, de spanning bouwt op en er komt weer rust): per deel een eigen sterkte (intro zacht, B en B2 vol, brug en slot rustig),
+          // binnen een deel een groeiende of (slot) afnemende sterkte, en in de rustige delen zachter
+          const frac = p / (n * 16), calm = nm === 'in' || nm === 'br' || nm === 'uit', boog = ({ in: .62, A: .82, B: .96, br: .66, A2: .9, B2: 1.06, uit: .62 })[nm] ?? .85;
+          
+          const vel = hum((heeft('h') ? v * .82 : v) * boog * (nm === 'uit' ? 1 - .35 * frac : 1 + .22 * frac));
+          // v093 (Duncan: pluck-synths die het hele ritme vullen, niet een paar tonen en dan een lange pauze): een lange melodietoon (> 2 zestienden) wordt een doorlopende lijn van achtsten:
+          // de toon zelf, daarna de akkoordtonen eromheen (op, over, terug) van het akkoord dat dan klinkt; de pluk sterft snel weg, dus zo blijft het ritme gevuld
+          if (window.PZ_MUZIEK_LEAD && d > 2) { for (let k = 0; k * 2 < d; k++) { const sp = s + 2 * k, dur = Math.min(2, d - 2 * k), tn = AS(sp >> 3), ct = []; for (let x = LO; x <= HI; x++) if (tn.includes(x % 12)) ct.push(x);
+              let i0 = 0; ct.forEach((x, j) => { if (Math.abs(x - mi) < Math.abs(ct[i0] - mi)) i0 = j; });
+              const off = [0, 1, 2, 1][k % 4], x = k ? ct[Math.min(ct.length - 1, i0 + off)] : mi;
+              N(sp, dur, x, k ? vel * .86 : vel, 2); } }
+          else N(s, d, mi, vel, window.PZ_MUZIEK_LEAD ? 2 : 3);   /* v093: met de lead aan klinkt de melodie als pluk (instrument 2) */ for (let x = 0; x < d; x++) leadAan.add(s + x); }); }
       const pv = di === delen.length - 1;
       for (let j = 0; j < n; j++, m++) { const sm = m * 16, laatste = j === n - 1, a = A[m * 2], a2 = A[m * 2 + 1], vn = A[m * 2 + 2] || a;
         // pad of akkoordstoten
@@ -6136,7 +6151,7 @@ window.PZ_MUZIEK_MAAK = (() => {
           const ev = []; for (let p = 0; p < 16; p++) if (pat[p] !== '.') ev.push(p);
           ev.forEach((p, i) => { const c = pat[p], Ah = A[m * 2 + (p >> 3)], g = plaats(c === 'P' ? pc : Ah.g, bv, 36, 52), d = c === 'g' ? 1 : (ev[i + 1] ?? 16) - p;
             const laatsteEv = i === ev.length - 1, x = c === 'O' && g + 12 <= 60 ? g + 12 : c === 'A' && !laatsteEv && Ah.t5 != null ? plaats(Ah.t5, g + 4, 36, 55) : c === 'F' && Ah.t5 != null ? plaats(Ah.t5, g + 4, 36, 55) : c === 'T' && Ah.t3 != null ? plaats(Ah.t3, g + 3, 36, 55)
-              : c === 'S' && Ah.t7 != null ? plaats(Ah.t7, g + 8, 36, 55) : c === 'A' && laatsteEv && !laatste && vn.g !== Ah.g ? aanloop(plaats(vn.g, bv, 36, 52), d, Ah) : g;
+              : c === 'S' && Ah.t7 != null ? plaats(Ah.t7, g + 8, 36, 55) : c === 'A' && laatsteEv && !laatste && vn.g !== Ah.g ? inL(aanloop(plaats(vn.g, bv, 36, 52), d, Ah), Ah) : g;
             N(sm + p, heeft('B') && laatste ? Math.min(d, 12) : d, x, hum(c === 'g' ? .3 : !Ah.lad.includes(x % 12) ? .5 : i ? .62 : .76), 0);   /* v088: een chromatische aanloop zachter */ if (c === 'R' || c === 'P') bv = g; }); }   // de grondtoon volgt alleen de vorige grondtoon (geen octaafkruip)
         // pluk: de arpeggiator (v087; was een vaste stijl per genre)
         if (heeft('k') || heeft('K')) arpMaat(AS0, sm, PA, zachtArp ? .62 : 1, leadAan);
