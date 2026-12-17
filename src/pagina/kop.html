@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+3D Runner - The Game (website version). v066: de licentie staat in het spelbestand zelf, zodat ze meegaat met elke kopie.
+
+3D Runner License (MIT license with attribution)
+Version 1.0, December 2026
+
+Copyright (c) 2026 Duncan ten Kate Productions (3D Runner, 3drunner.store)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+1. The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+2. Attribution. Every work that uses the Software, or a modified version of it,
+   must visibly name "3D Runner" as its source and give the address of the
+   3D Runner website, 3drunner.store, for example in its credits, its
+   "about" text, its description or its documentation. Where clickable links are
+   not allowed (for example in a YouTube Playable), the name and the address as
+   plain text are enough.
+
+3. Name, logo and typefaces. This license covers the source code. It does not
+   cover the name "3D Runner" as a brand, the 3D Runner logo or the 3D Runner
+   typefaces: all rights to those are reserved. You may use the name only to
+   give the attribution of condition 2, and you may not suggest that your work
+   is made, sponsored or endorsed by 3D Runner.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
+<html lang="en" class="pz-boot" style="background:#0D0D0D">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- YouTube Playables SDK: moet vóór alle spelcode geladen worden (lokaal niet bereikbaar: alles is bewaakt) -->
+<!-- v046: het vangnet van v040 (testvakje onderin als het laden bleef hangen) is weg: niet meer nodig (Duncan) -->
+<!-- v001 websiteversie: geen YouTube-SDK --><script id="pzPauzeVoorwerk">/* playable v002: YouTube-pauze. Alleen ytgame onPause/onResume (via de wrapper: PZ_ZET_PAUZE). Tijdens pauze lopen
+   geen animatiebeelden, timers, CSS/WAAPI-animaties of invoer. Renderer zelf ongewijzigd.
+   v072 (Playables-regel: geen Page Visibility API, alleen onPause/onResume): het spel kijkt naar PZ_GEPAUZEERD en het event 'pz-pauze' op document
+   (basismodel v072); de zichtbaarheid van het tabblad wordt niet meer gebruikt of nagebootst. Esc gaat tijdens de pauze wel door naar de browser
+   (geen preventDefault op Esc: Playables-regel). */
+(() => {
+  let P = false; self.PZ_GEPAUZEERD = false;
+  const rAF = self.requestAnimationFrame.bind(self), cAF = self.cancelAnimationFrame.bind(self), wacht = new Map(), naPauze = new Map(); let id = 0;   /* v003: naPauze */
+  self.requestAnimationFrame = cb => { const n = ++id; const loop = () => wacht.set(n, rAF(t => { if (P) { wacht.set(n, -1); naPauze.set(n, loop); return; } wacht.delete(n); cb(t); }));
+    if (P) { wacht.set(n, -1); naPauze.set(n, loop); } else loop(); return n; };
+  self.cancelAnimationFrame = n => { const r = wacht.get(n); if (r > 0) cAF(r); wacht.delete(n); naPauze.delete(n); };
+  const sT = self.setTimeout.bind(self), sI = self.setInterval.bind(self), later = [];
+  self.PZ_ECHT_TIMEOUT = sT;   /* v072: voor de meldingen aan YouTube (firstFrameReady), die ook tijdens een pauze mogen */
+  self.setTimeout = (cb, ms, ...a) => sT(() => { if (typeof cb !== 'function') return; if (P) later.push(() => cb(...a)); else cb(...a); }, ms);
+  self.setInterval = (cb, ms, ...a) => sI(() => { if (!P && typeof cb === 'function') cb(...a); }, ms);
+  ['pointerdown', 'pointerup', 'click', 'keydown', 'keyup', 'wheel', 'touchstart'].forEach(t => addEventListener(t, e => { if (P) { e.stopImmediatePropagation(); if (e.key !== 'Escape') e.preventDefault(); } }, { capture: true, passive: false }));   /* v072: Esc niet tegenhouden */
+  let anims = [];
+  self.PZ_ZET_PAUZE = aan => { aan = !!aan; if (aan === P) return; P = aan; self.PZ_GEPAUZEERD = aan;
+    document.documentElement.classList.toggle('pz-pauze', aan);
+    if (aan) { anims = (document.getAnimations ? document.getAnimations() : []).filter(a => a.playState === 'running'); anims.forEach(a => a.pause()); }
+    else { anims.forEach(a => { try { a.play(); } catch (_) {} }); anims = []; later.splice(0).forEach(f => { try { f(); } catch (_) {} });
+      { const f = [...naPauze.values()]; naPauze.clear(); f.forEach(g => g()); } }   /* v003: bewaarde beeldvragen */
+    document.dispatchEvent(new Event('pz-pauze')); };   /* v072: eigen event (geen Page Visibility API) */
+  /* v003: Playables-regel: geen webopslag en geen cookies. Wat het spel vroeger in de browser bewaarde (taal, paneelstand, presets)
+     gaat naar PZ_GEHEUGEN: alleen in het geheugen, niets blijft bewaard. Voortgang gaat via ytgame.game.saveData (zie pz-levels). */
+  { const m = new Map(); self.PZ_GEHEUGEN = { getItem: k => m.has(String(k)) ? m.get(String(k)) : null, setItem: (k, v) => { m.set(String(k), String(v)); },
+      removeItem: k => { m.delete(String(k)); }, clear: () => m.clear() }; }
+})();
+</script>
+<title>3D Runner Maze – Playable v007</title>

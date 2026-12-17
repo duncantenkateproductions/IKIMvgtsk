@@ -1,0 +1,4 @@
+#code, .na-winst, body.gewonnen .na-winst { display: none !important; }
+#meerPuzzels, #pzTaalKies { display: none !important; }   /* geen externe links; taal = YouTube-instelling */
+html.pz-yt #vspPaneel { display: none !important; }   /* developer console niet in de uitgave */
+html.pz-pauze *, html.pz-pauze *::before, html.pz-pauze *::after { animation-play-state: paused !important; }

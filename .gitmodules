@@ -1,0 +1,30 @@
+[submodule "onderdelen/basis-model"]
+	path = onderdelen/basis-model
+	url = https://github.com/duncantenkateproductions/digitaal-3d-doolhof-basis-model
+[submodule "onderdelen/standaard"]
+	path = onderdelen/standaard
+	url = https://github.com/duncantenkateproductions/digitaal-3D-doolhof-standaard-moeilijkheid-algoritme
+[submodule "onderdelen/1-richting-verkeer"]
+	path = onderdelen/1-richting-verkeer
+	url = https://github.com/duncantenkateproductions/digitaal-3D-doolhof-1-richting-verkeer-moeilijkheid-algoritme
+[submodule "onderdelen/cilinder"]
+	path = onderdelen/cilinder
+	url = https://github.com/duncantenkateproductions/digitaal-3D-doolhof-cilinder-moeilijkheid-algoritme
+[submodule "onderdelen/blokken"]
+	path = onderdelen/blokken
+	url = https://github.com/duncantenkateproductions/digitaal-3D-doolhof-blokken-moeilijkheid-algoritme
+[submodule "onderdelen/blokken-met-knop"]
+	path = onderdelen/blokken-met-knop
+	url = https://github.com/duncantenkateproductions/digitaal-3D-doolhof-blokken-met-knop-moeilijkheid-algoritme
+[submodule "onderdelen/1-richting-cilinder"]
+	path = onderdelen/1-richting-cilinder
+	url = https://github.com/duncantenkateproductions/digitaal-3D-doolhof-1-richting-cilinder-moeilijkheid-algoritme
+[submodule "onderdelen/huisstijl"]
+	path = onderdelen/huisstijl
+	url = https://github.com/duncantenkateproductions/3d-runner-huisstijl
+[submodule "onderdelen/soundtrack-algoritme"]
+	path = onderdelen/soundtrack-algoritme
+	url = https://github.com/duncantenkateproductions/Music-Algorithm
+[submodule "onderdelen/sound-engine"]
+	path = onderdelen/sound-engine
+	url = https://github.com/duncantenkateproductions/Sound-Engine

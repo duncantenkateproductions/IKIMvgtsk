@@ -1,0 +1,258 @@
+{
+  "uitleg": "Volgorde van de onderdelen in het spelbestand. onderdeel = map in onderdelen/ (git-submodule) of eigen (deze repository); tekst = letterlijke HTML ertussen.",
+  "onderdelen": {
+    "huisstijl": "duncantenkateproductions/3d-runner-huisstijl",
+    "basis-model": "duncantenkateproductions/digitaal-3d-doolhof-basis-model",
+    "standaard": "duncantenkateproductions/digitaal-3D-doolhof-standaard-moeilijkheid-algoritme",
+    "1-richting-verkeer": "duncantenkateproductions/digitaal-3D-doolhof-1-richting-verkeer-moeilijkheid-algoritme",
+    "cilinder": "duncantenkateproductions/digitaal-3D-doolhof-cilinder-moeilijkheid-algoritme",
+    "blokken": "duncantenkateproductions/digitaal-3D-doolhof-blokken-moeilijkheid-algoritme",
+    "blokken-met-knop": "duncantenkateproductions/digitaal-3D-doolhof-blokken-met-knop-moeilijkheid-algoritme",
+    "1-richting-cilinder": "duncantenkateproductions/digitaal-3D-doolhof-1-richting-cilinder-moeilijkheid-algoritme",
+    "soundtrack-algoritme": "duncantenkateproductions/Music-Algorithm",
+    "sound-engine": "duncantenkateproductions/Sound-Engine"
+  },
+  "lijst": [
+    {
+      "onderdeel": "eigen",
+      "bestand": "src/pagina/kop.html"
+    },
+    {
+      "tekst": "<style id=\"huisstijl\">\n"
+    },
+    {
+      "onderdeel": "huisstijl",
+      "bestand": "src/lettertype.css"
+    },
+    {
+      "onderdeel": "huisstijl",
+      "bestand": "src/kleuren.css"
+    },
+    {
+      "tekst": "</style>\n"
+    },
+    {
+      "tekst": "<script>\n"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/js/pixel-en-teksten.js"
+    },
+    {
+      "tekst": "</script>\n"
+    },
+    {
+      "tekst": "<style>\n"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/stijl/basis.css"
+    },
+    {
+      "tekst": "</style>\n"
+    },
+    {
+      "tekst": "<style id=\"playable\">\n"
+    },
+    {
+      "onderdeel": "eigen",
+      "bestand": "src/stijl/playable.css"
+    },
+    {
+      "tekst": "</style>\n"
+    },
+    {
+      "tekst": "<style id=\"pz-v007\">\n"
+    },
+    {
+      "onderdeel": "eigen",
+      "bestand": "src/stijl/playable-v007.css"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/stijl/plattegrond-functies.css"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/stijl/spelverloop.css"
+    },
+    {
+      "tekst": "</style>\n"
+    },
+    {
+      "tekst": "<script id=\"pz-een-spel\">\n"
+    },
+    {
+      "onderdeel": "blokken",
+      "bestand": "src/blok-regels.js"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/js/functies-spel.js"
+    },
+    {
+      "tekst": "</script>\n</head>\n"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/pagina/lichaam.html"
+    },
+    {
+      "tekst": "<script>\n"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/js/achtergrond-zaklamp.js"
+    },
+    {
+      "tekst": "</script>\n"
+    },
+    {
+      "tekst": "<script id=\"gen-core\">\n"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/js/kern.js"
+    },
+    {
+      "onderdeel": "standaard",
+      "bestand": "src/standaard-algoritme.js"
+    },
+    {
+      "tekst": "</script>\n<script>\n"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/js/plattegrond.js"
+    },
+    {
+      "tekst": "</script>\n<!-- v38: oude scènebouwer (cube-core: voxels, bouwCube, spiegelingen) verwijderd -->\n"
+    },
+    {
+      "tekst": "<script>\n"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/js/motor-3d.js"
+    },
+    {
+      "tekst": "</script>\n"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/dev/instelpaneel.html"
+    },
+    {
+      "tekst": "<script>\n"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/dev/instelpaneel.js"
+    },
+    {
+      "tekst": "</script>\n"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/pagina/na-motor.html"
+    },
+    {
+      "tekst": "<script id=\"pz-een-gen\">\n"
+    },
+    {
+      "onderdeel": "standaard",
+      "bestand": "src/doolhof-kern.js"
+    },
+    {
+      "onderdeel": "1-richting-verkeer",
+      "bestand": "src/eenrichting-algoritme.js"
+    },
+    {
+      "tekst": "\n</script>\n"
+    },
+    {
+      "tekst": "<script id=\"pz-blok-levels\">\n"
+    },
+    {
+      "onderdeel": "cilinder",
+      "bestand": "src/cilinder-levels.js"
+    },
+    {
+      "onderdeel": "blokken",
+      "bestand": "src/blokken-levels.js"
+    },
+    {
+      "onderdeel": "blokken-met-knop",
+      "bestand": "src/knop-levels.js"
+    },
+    {
+      "onderdeel": "1-richting-cilinder",
+      "bestand": "src/een-cil-levels.js"
+    },
+    {
+      "onderdeel": "1-richting-verkeer",
+      "bestand": "src/een-levels.js"
+    },
+    {
+      "tekst": "</script>\n"
+    },
+    {
+      "tekst": "<script id=\"pz-basis-spel\">\n"
+    },
+    {
+      "onderdeel": "soundtrack-algoritme",
+      "bestand": "src/muziek-maker.js"
+    },
+    {
+      "onderdeel": "soundtrack-algoritme",
+      "bestand": "src/soundtrack-klanken.js"
+    },
+    {
+      "onderdeel": "sound-engine",
+      "bestand": "src/worklet-bron.js"
+    },
+    {
+      "onderdeel": "sound-engine",
+      "bestand": "src/sound-engine.js"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/js/geluid.js"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/js/laden-en-overgang.js"
+    },
+    {
+      "onderdeel": "basis-model",
+      "bestand": "src/js/alle-lagen.js"
+    },
+    {
+      "tekst": "</script>\n"
+    },
+    {
+      "tekst": "<script id=\"pz-levels\">\n"
+    },
+    {
+      "onderdeel": "eigen",
+      "bestand": "src/js/levels-en-uitleg.js"
+    },
+    {
+      "tekst": "</script>\n"
+    },
+    {
+      "tekst": "<script id=\"pz-website\">\n"
+    },
+    {
+      "onderdeel": "eigen",
+      "bestand": "src/js/website-knop.js"
+    },
+    {
+      "tekst": "</script>\n"
+    },
+    {
+      "onderdeel": "eigen",
+      "bestand": "src/pagina/einde.html"
+    }
+  ]
+}
