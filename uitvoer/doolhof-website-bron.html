@@ -6194,7 +6194,7 @@ window.PZ_MUZIEK_MAAK = (() => {
               ks.forEach((a0, i) => { const b0 = i + 1 < ks.length ? ks[i + 1] : ks[0] + 16; if (b0 - a0 < 2) return; const mid = Math.round((a0 + b0) / 2); if (mid >= 16) return;
                 if (hl2.some(h => h[mid] && h[mid] !== '.')) return; N(sm + mid, 1, 80, hum(.42), 6); }); } }
           if (rol8) for (const [p, v] of [[8, .4], [10, .45], [12, .52], [13, .58], [14, .66], [15, .76]]) N(sm + p, 1, 55, hum(v), 5);
-          if (heeft('c') && j === 0) N(sm, 1, 80, .9, 9); }
+          if (heeft('c') && j === 0) N(sm, 1, 81, .9, 9); }   /* v094: het bekken (crash) heeft midi 81, de open hihat 80 */
         if (!rust && heeft('r') && laatste) for (let p = 0; p < 16; p++) N(sm + p, 1, 55, .2 + p * .04, 5);
         if (!rust && heeft('g') && laatste && (nm !== 'in' || genre !== 'lofi' || sp > .25)) N(sm, 12, 60, .55 + .3 * sp, 8); }
     }
@@ -6371,11 +6371,13 @@ window.PZ_MUZIEK_MAAK = (() => {
     const six = 60 / stuk.bpm / 4, sw = (stuk.swing || 0) * six, duur = opties.duur || 1e9, vanaf = opties.vanaf || 0, maat = six * 16;
     const kl = stuk.klank || KEUZE(stuk.genre || 'lofi', stuk.spanning || 0, lcg(stuk.zaad || 1), null, stuk.comp || 'lang'), t = window.PZ_SYNTH.tone;
     const K = [kl.bas, kl.pad, kl.pluk, kl.lead, kl.kick, kl.snare, kl.hat, kl.bel, { ...GOLFP, fA: maat * .75, aA: maat * .7 }, kl.open].map(p => t(p));
+    /* v094 (Duncan: de crash veel langer laten doorgaan, minstens 2 maten release): eigen bekkenklank met hoge sustain en een release van 2 maten */
+    const CRASH = t(lees('n1 la0 hp3500 c10000 aa.002 ad.5 as.45 ar' + (maat * 2).toFixed(2) + ' s.05 g.1').p);
     const tijd = s => s * six + (s % 2 === 1 ? sw : 0), alle = [], br = kl.padBreed || .75;   // swing: de oneven zestienden iets later
     let wissel = 0;
     for (const [stap, d, midi, v, ins] of stuk.noten) {
       if (opties.rustig && (ins === 4 || ins === 5 || ins === 8)) continue;   /* v093: hihat en open hihat blijven in een rustig stuk, bassdrum en snare niet */
-      const time = tijd(stap), n = { time, duration: DRUM[ins] || tijd(stap + d) - time, midi, patch: K[ins], part: Math.min(ins, 7), velocity: v };
+      const crash = ins === 9 && midi === 81, time = tijd(stap), n = { time, duration: crash ? .35 : DRUM[ins] || tijd(stap + d) - time, midi, patch: crash ? CRASH : K[ins], part: Math.min(ins, 7), velocity: v };
       if (ins === 1) n.pan = Math.max(-br, Math.min(br, (midi - 61) / 12));   // pad: laag links, hoog rechts
       else if (ins === 2 || ins === 7) n.pan = wissel++ & 1 ? .55 : -.55; else if (ins === 6) n.pan = Math.floor(stap) & 2 ? .5 : -.45;
       else if (ins === 9) n.pan = Math.floor(stap) & 4 ? .3 : -.3; else if (ins === 3) n.pan = .08; else if (ins === 5) n.pan = .05;
