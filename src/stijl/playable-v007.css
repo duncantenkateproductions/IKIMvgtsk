@@ -249,3 +249,7 @@ body.gewonnen #done.pz-eind { animation: none; }
 #pzStap { top: calc(max(12px, env(safe-area-inset-top)) + 48px); transform: translateY(calc(-100% - 72px)); }
 #pzBest { top: calc(max(12px, env(safe-area-inset-top)) + 94px); transform: translateY(calc(-100% - 118px)); }
 #pzStap.aan, #pzBest.aan { transform: translateY(0); }
+
+/* v087 (Duncan): rechtsboven alleen tekst: het level (bv. LEVEL 1 · 2×2×2) en daaronder de stappen (en de beste score), zonder rond vak en zonder achtergrondkleur.
+   Een donkere schaduw houdt de tekst leesbaar op het doolhof. Geldt ook voor de teller in de uitlegkaart. */
+#pzLvl, #pzStap, #pzBest, #pzUitleg .pu-teller { background: none; border-radius: 0; padding-left: 0; padding-right: 0; text-shadow: 0 1px 3px #000, 0 0 6px #000; }

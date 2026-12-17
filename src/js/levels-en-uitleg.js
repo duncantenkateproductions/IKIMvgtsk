@@ -516,24 +516,25 @@
         if (!await wacht(tg ? ms + 650 : ms) || id !== demo.id) return false;
         if (key(pos) !== key(n)) { if (++fout > 6) return true; if (fout % 3 === 0) terugNaarStart(); break; } } }
     return true; };
-  let uitlegSoort = null, uitlegStap = 0, naUitleg = null;
+  let uitlegSoort = null, uitlegStap = 0, naUitleg = null, hulp = false;   /* v002 (websiteversie): hulp = de knop How to play: alleen de kaarten van de basisuitleg, zonder demo's en zonder iets aan het doolhof te veranderen */
   /* v007: mini-knoppen op schaal van de echte: zelfde verhouding tussenruimte/knop en hoekradius/knop (30 px = één echte pijlknop) */
   const miniMaat = () => { const b = document.getElementById('dir0'), B = b && b.offsetWidth, G = window.PZ_SNAP_INFO && PZ_SNAP_INFO.G; if (!B || !(G >= 0)) return;
     const k = 30 / B; kaart.style.setProperty('--pu-gap', (G * k).toFixed(2) + 'px'); kaart.style.setProperty('--pu-r', ((parseFloat(getComputedStyle(b).borderTopLeftRadius) || 0) * k).toFixed(2) + 'px'); };
-  const toonStap = () => { miniMaat(); const L = T(), S = STAPPEN[uitlegSoort], st = S[uitlegStap]; naastZet(!!st.naast); const tx = (uitlegSoort === 'basis' ? L.b : uitlegSoort === 'cil' ? L.c : uitlegSoort === 'blok' ? L.k : uitlegSoort === 'knop' ? L.q : L.e)[uitlegStap];
+  const toonStap = () => { miniMaat(); const L = T(), S = STAPPEN[uitlegSoort], st = S[uitlegStap]; naastZet(!hulp && !!st.naast); const tx = (uitlegSoort === 'basis' ? L.b : uitlegSoort === 'cil' ? L.c : uitlegSoort === 'blok' ? L.k : uitlegSoort === 'knop' ? L.q : L.e)[uitlegStap];
     const vis = kaart.querySelector('.pu-vis'); vis.innerHTML = VIS[st.vis]();
-    const kl = vis.querySelector('.klik'); if (kl && st.klik) kl.onclick = () => { if (kl.closest('.pz-kopie') && window.pzKnopDruk) pzKnopDruk(kl, 220); else { kl.classList.add('druk'); setTimeout(() => kl.classList.remove('druk'), 220); } st.klik(); };
+    const kl = vis.querySelector('.klik'); if (kl && st.klik && !hulp) kl.onclick = () => { if (kl.closest('.pz-kopie') && window.pzKnopDruk) pzKnopDruk(kl, 220); else { kl.classList.add('druk'); setTimeout(() => kl.classList.remove('druk'), 220); } st.klik(); };
     kaart.querySelector('.pu-titel').textContent = tx[0]; kaart.querySelector('.pu-zin').textContent = tx[1]; kaart.querySelector('.pu-toets').textContent = tx[2] || '';
     const tk = kaart.querySelector('.pu-tekst'); tk.classList.remove('pu-stap'); void tk.offsetWidth; tk.classList.add('pu-stap');
-    kaart.querySelector('.pu-skip').textContent = L.skip; kaart.querySelector('.pu-volg').textContent = uitlegStap === S.length - 1 ? L.start : L.volg;
+    kaart.querySelector('.pu-skip').textContent = L.skip; kaart.querySelector('.pu-volg').textContent = uitlegStap === S.length - 1 ? ((hulp && window.PZ_HULP_SLUIT && PZ_HULP_SLUIT[window.PZ_TAAL || 'en']) || L.start) : L.volg;
     kaart.querySelector('.pu-skip').style.visibility = uitlegStap === S.length - 1 ? 'hidden' : '';
     { const tg = kaart.querySelector('.pu-terug'); tg.textContent = L.terug; tg.hidden = uitlegStap === 0; }   /* v042: Back (niet bij de eerste stap) */
     kaart.querySelector('.pu-stip').innerHTML = S.map((_, i) => `<i class="${i === uitlegStap ? 'aan' : ''}"></i>`).join('');
     window.PZ_UITLEG_STAP = uitlegSoort + ':' + uitlegStap;
     stopDemo(); const idD = demo.id; let nogmaals = 5;
     const startDemo = () => { Promise.resolve(st.demo()).catch(e => { try { console.warn('[v013] demo hervat na fout', e); } catch (_) {} if (nogmaals-- > 0) setTimeout(() => { if (idD === demo.id) startDemo(); }, 800); }); };   /* v013 */
-    startDemo(); };
-  const uitlegKlaar = () => { stopDemo(); naastZet(false); kaart.classList.remove('in'); kaart.classList.add('uit'); terugNaarStart();
+    if (!hulp) startDemo(); };
+  const uitlegKlaar = () => { if (hulp) { hulp = false; stopDemo(); kaart.classList.remove('in'); kaart.classList.add('uit'); window.PZ_UITLEG_STAP = null; setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 380); return; }   /* v002: How to play sluiten: het doolhof blijft zoals het was */
+    stopDemo(); naastZet(false); kaart.classList.remove('in'); kaart.classList.add('uit'); terugNaarStart();
     stand.gezien[uitlegSoort] = 1; bewaar(); window.PZ_UITLEG_STAP = null;
     setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 380);
     const f = naUitleg; naUitleg = null; if (f) f(); };
@@ -545,6 +546,8 @@
     const tw = document.getElementById('pzTaalW'); if (tw && tw.classList.contains('open')) return; uitlegKlaar(); });
   const startKaart = (soort, klaar) => { uitlegSoort = soort; uitlegStap = 0; naUitleg = klaar; rotStart = rot;
     kaart.hidden = false; kaart.classList.remove('uit'); kaart.classList.add('in'); plaatsKaart(); toonStap(); };
+
+  window.PZ_HULP = () => { if (!kaart.hidden || document.body.classList.contains('uitleg') || !document.body.classList.contains('gespeeld') || (window.PZ_BEZIG && PZ_BEZIG())) return false; hulp = true; startKaart('basis', null); return true; };   /* v002: voor de knop How to play (website-knop.js) */
 
   /* ---------- ontgrendeld ---------- */
   const ontg = document.createElement('div'); ontg.id = 'pzOntgrendel'; ontg.hidden = true; document.body.appendChild(ontg);
