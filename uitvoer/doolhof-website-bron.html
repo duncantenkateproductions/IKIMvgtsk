@@ -2835,8 +2835,8 @@ function tryMove(i) {
   const d = worldDelta(i);
   const n = [pos[0] + d[0], pos[1] + d[1], pos[2] + d[2]];
   const geluid = s => { try { window.PZ_GELUID && PZ_GELUID(s); } catch (_) {} };
-  if (!inside(n) || !passage(pos, n)) { geluid('blocked'); return; }
-  if (!PZ_EEN_MAG(pos, n)) { geluid('blocked'); window.PZ_EEN_GEBLOKT = (window.PZ_EEN_GEBLOKT | 0) + 1; return; }   /* v003: tegen de pijlen in */
+  if (!inside(n) || !passage(pos, n)) { /* v086 (Duncan): geen geluid als de bal niet verder kan */ return; }
+  if (!PZ_EEN_MAG(pos, n)) { window.PZ_EEN_GEBLOKT = (window.PZ_EEN_GEBLOKT | 0) + 1; return; }   /* v003: tegen de pijlen in */
   PZ_BLOK_DUW(pos, n);   /* v007: staat er een grijs blok, dan schuift dat één vak mee */
   pos = n;
   viewZ = n[2];
@@ -7581,7 +7581,7 @@ window.PZ_SYNTH = (() => {
   const EIGEN = { rotR: 'draai', pzPlay: 'play' };
   addEventListener('click', e => { const b = e.isTrusted && e.target && e.target.closest ? e.target.closest('button, a.knop, summary') : null; if (!b || b.disabled) return;   // alleen een echte klik of tik (niet knop.click() uit de code)
     if (b.id === 'pzPlay' && document.body.classList.contains('speelklaar') && !window.PZ_MUZIEK_ZELF) window.PZ_MUZIEK('spel');   /* v082: PZ_MUZIEK_ZELF = de versie start de muziek zelf (na het landen van het doolhof) */
-    const n = b.dataset.geluid; if (n === '-' || b.closest('#controls, .grp-laag')) return;   /* v052: omhoog/omlaag staan nu in .grp-laag */
+    const n = b.dataset.geluid; if (n === '-' || b.id === 'rotR' || b.closest('#controls, .grp-laag')) return;   /* v086 (Duncan): de draaiknop maakt geen geluid meer */   /* v052: omhoog/omlaag staan nu in .grp-laag */
     const t0 = teller, was2d = !!document.querySelector('#stage.mode-2d');   // 2D/3D: de stand van vóór de klik bepaalt het geluid (de klasse wisselt pas na de overgang)
     setTimeout(() => { if (teller === t0) window.PZ_GELUID(n || EIGEN[b.id] || (b.id === 'modeSwitch' ? (was2d ? 'naar3d' : 'naar2d') : 'knop')); }, 0); }, true);
 })();
