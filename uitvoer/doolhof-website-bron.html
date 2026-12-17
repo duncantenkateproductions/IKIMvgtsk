@@ -5961,7 +5961,7 @@ window.PZ_MUZIEK_MAAK = (() => {
       bas: ['R.......R.......', 'R.O.R.O.R.O.R.O.|R...O.R...R.O.A.', 'R.O.R.O.F.O.A.O.|R.O.gOR.R.O.gOA.', 'R.ORgOR.R.OFgOA.'],
       dr: ['k=x...x...x...x... s=....x.......x... h=..o...o...o...o.', 'k=x...x...x...x... s=....x.......x... h=gogogogogogogogo o=..x...x...x...x.', 'k=x...x...x...x... s=....x.......x..g h=xgogxgogxgogxgog o=..x...x...x...x.'],
       niv: sp => 1 + (sp > .4), vorm: 'in:4 pbeK|A:8 pbdl|B:8 pbDl|br:4 pek|A2:8 pbDlc|B2:8 pbDlx|uit:4 pbeK' },
-    synthwave: { t: [86, 108], sw: [0, 0], ton: 'mineur 3 dorisch 1 majeur .6', hr: 1, stem: 'pop', echo: [3, 2], arp: 'v=op|opneer|zig t=1 o=2 g=.4~.7 n=akk b=57 h=a r=recht|galop|gate|acht; v=op|duim t=1 o=2 g=.35~.6 n=drie b=57 h=d r=zes|drie; v=op|opneer t=1 o=2 g=.3~.5 n=akk b=57 h=a r=poortC|stootB', mel: 'synth .2 0 .5',
+    synthwave: { comp: '..x..x..x..x..x.|x..x..x...x..x..|..x...x...x...x.', t: [86, 108], sw: [0, 0], ton: 'mineur 3 dorisch 1 majeur .6', hr: 1, stem: 'pop', echo: [3, 2], arp: 'v=op|opneer|zig t=1 o=2 g=.4~.7 n=akk b=57 h=a r=recht|galop|gate|acht; v=op|duim t=1 o=2 g=.35~.6 n=drie b=57 h=d r=zes|drie; v=op|opneer t=1 o=2 g=.3~.5 n=akk b=57 h=a r=poortC|stootB', mel: 'synth .2 0 .5',
       m: 'i VI VII VI|i VIM7 VII VIM7|i VI III VII|VI VII i i|i7 iv7 VII7 I7|i bII VI V|i VII VI VII|VI VII i III|i iv VII III', M: 'I vi iii vi|vi IV I V|IV V vi vi|I V vi IV',   /* v095: akkoordschema's uit het onderzoek (anthem, euforisch, lift, cirkel) */
       bas: ['R.......R.......', 'R.R.R.R.R.R.R.R.|R.R.O.R.R.R.O.R.', 'RRRRRRRRRRRRRRRR|R.RRR.RRO.RRR.RA', 'RRORRRORRRORRROA'],
       dr: ['k=x.......x....... s=....x.......x... h=o.o.o.o.o.o.o.o.', 'k=x.......x.x..... s=....x.......x... h=xoxoxoxoxoxoxoxo', 'k=x...x...x...x... s=....x.......x... h=xoxoxoxoxoxoxoxo o=..............x.'],
@@ -6042,7 +6042,7 @@ window.PZ_MUZIEK_MAAK = (() => {
     // in elk deel (ook intro, brug en slot). window.PZ_MUZIEK_LEAD = false zet hem uit.
     { window.PZ_MUZIEK_LEAD = true;   // v093: altijd (de arpeggio's van v087 t/m v092 zijn eruit, Duncan: ze klonken vals)
       delen = delen.map(([nm, n, rol]) => [nm, n, (/[lLh]/.test(rol) ? rol : rol + 'l').replace(/[kK]/g, '')]); }   // v093 (Duncan: de lead moet weg, de arp moet in zo'n melodie): de melodie klinkt als de pluk/arpeggio (instrument 2) en de losse arpeggio's vervallen
-      if (genre === 'funk' || genre === 'chip') delen = delen.map(([nm, n, rol]) => [nm, n, rol.replace(/[lLh]/g, '')]);   // v094 (Duncan: bij chiptune de lead weg): chiptune heeft net als funk geen melodie
+      if (genre === 'funk' || genre === 'chip' || genre === 'synthwave') delen = delen.map(([nm, n, rol]) => [nm, n, rol.replace(genre === 'synthwave' ? /[lLhe]/g : /[lLh]/g, '')]);   /* v095 (Duncan: synthwave zonder melodie, alleen de pad, het ritme en de baslijn): ook geen bel */   // v094 (Duncan: bij chiptune de lead weg): chiptune heeft net als funk geen melodie
     delen = delen.map(([nm, n, rol]) => [nm, n, rol.replace(/x/g, '')]);   /* v094 (Duncan: vergeet het tweede instrument na het tweede refrein, hou het op één melodie) */   // v093 (Duncan: bij funk de melodie weg, dat lost de valse noten op): funk heeft geen melodie en geen extra pluck, alleen pad, bas en slagwerk
     if (!window.PZ_MUZIEK_LEAD) delen = delen.map(([nm, n, rol]) => [nm, n, (/[lL]/.test(rol) && !/[kK]/.test(rol) ? rol + 'k' : rol).replace(/[lL]/g, '').replace('h', /e/.test(rol) ? '' : 'e')]);
     // ---- akkoorden per halve maat ----
@@ -6242,7 +6242,7 @@ window.PZ_MUZIEK_MAAK = (() => {
   // v093 (Duncan: minstens 6 verschillende tonen in de melodie, in elk deel): is een deel te arm, dan komt er een ander stuk uit hetzelfde zaad (de volgende, vaste afgeleide)
   return (zaad, spanning, rustig, vorige) => { let S;
     for (let k = 0; k < 60; k++) { S = maakStuk(k ? ((zaad >>> 0) + k * 7777) >>> 0 : zaad, spanning, rustig, vorige);
-      if (!window.PZ_MUZIEK_LEAD || S.genre === 'funk' || S.genre === 'chip' || S.delen.every(([, m0, mn]) => new Set(S.noten.filter(x => x[4] === 2 && x[0] >= m0 * 16 && x[0] < (m0 + mn) * 16).map(x => x[2])).size >= 5)) break; }
+      if (!window.PZ_MUZIEK_LEAD || S.genre === 'funk' || S.genre === 'chip' || S.genre === 'synthwave' || S.delen.every(([, m0, mn]) => new Set(S.noten.filter(x => x[4] === 2 && x[0] >= m0 * 16 && x[0] < (m0 + mn) * 16).map(x => x[2])).size >= 5)) break; }
     return S; };
 })();// ===== soundtrack-algoritme: klanken voor de sound engine (v085; v086; v087: klankfamilies met regels en balans) =====
 // Rekenwerk: welke klanken een stuk krijgt (PZ_MUZIEK_KLANKKEUZE) en de omzetting naar noten voor de engine (PZ_MUZIEK_PARTITUUR). PZ_SYNTH.tone vult de rest van
