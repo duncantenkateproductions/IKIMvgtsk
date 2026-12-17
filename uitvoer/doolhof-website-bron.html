@@ -2840,7 +2840,7 @@ function tryMove(i) {
   PZ_BLOK_DUW(pos, n);   /* v007: staat er een grijs blok, dan schuift dat één vak mee */
   pos = n;
   viewZ = n[2];
-  geluid(i === 4 ? 'omhoog' : i === 5 ? 'omlaag' : 'move');   /* v005: knikkergeluid; omhoog/omlaag eigen toonhoogte */
+  /* v087 (Duncan): geen geluid meer van het bewegen zelf; alleen een vak dat iets doet (wisselvak, draaivak, schuifvak, knop, blok) of de finish klinkt */   /* v005: knikkergeluid; omhoog/omlaag eigen toonhoogte */
   PZ_EEN_LAND(n);   /* v003: wisselvak: alle eenrichtingspaden om */
   if (key(pos) === key(exit)) won = true;
   renderAll();
