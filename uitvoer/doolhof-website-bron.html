@@ -6177,8 +6177,8 @@ window.PZ_MUZIEK_MAAK = (() => {
         // slagwerk
         // v093 (Duncan: het slagwerk begint uiterlijk in maat 4; voor een refrein gaat het slagwerk sneller en ritmisch anders, voor een mooie overgang): in de laatste maat van een intro valt het slagwerk in,
         // en in de laatste twee maten voor een refrein komen er hihats op alle zestienden bij en de laatste maat krijgt de roffel
-        const lj = lv || (nm === 'in' && m === 3 ? NIV : 0), volgB = delen[di + 1] && delen[di + 1][0][0] === 'B', voorB = volgB && j >= n - 2;
-        if (!rust && lj) { const rol8 = laatste && n >= 8 && (lj >= 2 || volgB), dr = Gn.dr[lj - 1].split(' ');
+        const mini = !lv && nm !== 'in', lj = lv || (nm === 'in' && m === 3 ? NIV : mini ? 1 : 0),   /* v093 (Duncan: het slagwerk niet compleet laten ophouden): in brug en slot blijven bassdrum en hihat spelen */ volgB = delen[di + 1] && delen[di + 1][0][0] === 'B', voorB = volgB && j >= n - 2;
+        if (!rust && lj) { const rol8 = laatste && n >= 8 && (lj >= 2 || volgB), dr = Gn.dr[lj - 1].split(' ').filter(x => !mini || x.startsWith('k=') || x.startsWith('h=') || x.startsWith('o='));
           if (voorB) { const hl = dr.find(x => x.startsWith('h=')), hp = hl ? hl.slice(2) : ''; for (let p = 0; p < 16; p++) if (!hp[p] || hp[p] === '.') N(sm + p, 1, 80, hum(p % 2 ? .3 : .38), 6); }
           for (const lijn of dr) { const [k, pat] = lijn.split('='), ins = { k: 4, s: 5, r: 5, h: 6, o: 9 }[k];
             for (let p = 0; p < 16; p++) { const c = pat[p]; if (c === '.' || (rol8 && (k === 's' || (k === 'k' && p >= 8)))) continue;
