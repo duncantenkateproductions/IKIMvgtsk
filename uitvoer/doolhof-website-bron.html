@@ -6205,7 +6205,7 @@ window.PZ_MUZIEK_MAAK = (() => {
               ks.forEach((a0, i) => { const b0 = i + 1 < ks.length ? ks[i + 1] : ks[0] + 16; if (b0 - a0 < 2) return; const mid = Math.round((a0 + b0) / 2); if (mid >= 16) return;
                 if (hl2.some(h => h[mid] && h[mid] !== '.')) return; N(sm + mid, 1, 80, hum(.42), 6); }); } }
           if (rol8) for (const [p, v] of [[8, .4], [10, .45], [12, .52], [13, .58], [14, .66], [15, .76]]) N(sm + p, 1, 55, hum(v), 5);
-          if (heeft('c') && j === 0) N(sm, 1, 81, .9, 9); }   /* v094: het bekken (crash) heeft midi 81, de open hihat 80 */
+          /* v094 (Duncan: de crash mag weg, de wind blijft): geen bekken meer aan het begin van een deel */ }   /* v094: het bekken (crash) heeft midi 81, de open hihat 80 */
         if (!rust && heeft('r') && laatste) for (let p = 0; p < 16; p++) N(sm + p, 1, 55, .2 + p * .04, 5);
         /* v094 (Duncan: voor een crash een aanloop, een windgeluid dat steeds luider wordt tot de crash): in de laatste maat voor een deel met een bekken zwelt een ruisgolf (instrument 8) aan tot het bekken; waar al een ruisgolf ('g') ligt, niet dubbel */
         if (!rust && laatste && !heeft('g') && delen[di + 1] && delen[di + 1][2].includes('c')) N(sm, 16, 60, .6, 8);
