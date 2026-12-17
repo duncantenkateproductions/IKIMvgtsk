@@ -647,14 +647,14 @@
     document.getElementById('pzWeer').onclick = () => { eindId++; d.style.display = 'none'; d.classList.remove('pz-eind'); document.body.classList.remove('gewonnen', 'pz-einde'); won = false; window.PZ_EINDE = false; stand.overslaan = true; scNul(); bewaar(); naar(1); }; };
   // winst: na renderAll() kijken of de bal op de finish staat (v017: haak; de omhulling van renderAll zit in het basismodel)
   PZ_NA_RENDER.push(() => { if (won && !winGemeld && !window.PZ_DEMO && huidig >= 0 && REEKS[huidig] && REEKS[huidig].n) { winGemeld = true; gewonnen(); } });
-  const gewonnen = () => { const L = T(), nr = levelNr(huidig), d = document.getElementById('done');
+  const gewonnen = () => { const L = T(), nr = levelNr(huidig), d = document.getElementById('done'); d.style.animation = ''; d.style.transition = '';
     scBewaar();   /* v035: stappen en tijd mee bewaren met de voortgang */
     if (REEKS[huidig + 1] && REEKS[huidig + 1].einde) { stand.best = Math.max(stand.best || 0, nr); stand.stap = huidig + 1; bewaar(); if (YT) yt(() => YT.engagement.sendScore({ value: stand.best }).catch(() => {})); huidig++; PZ_GELUID('finish'); const hE = huidig; setTimeout(() => { if (huidig === hE) einde(); }, 400); return; }   /* v021: niet als er intussen een andere stap gekozen is */
     stand.best = Math.max(stand.best || 0, nr); stand.stap = huidig + 1; bewaar();
     if (YT) yt(() => YT.engagement.sendScore({ value: stand.best }).catch(() => {}));
     PZ_GELUID('finish'); window.PZ_LEVEL_KLAAR = nr;
     winVak().innerHTML = `<span class="pz-w-t">${L.klaar.replace('{n}', nr)}</span><button type="button" id="pzVolgende">${L.verder} ›</button>`;
-    document.getElementById('pzVolgende').onclick = () => { d.style.display = 'none'; document.body.classList.remove('gewonnen'); won = false; naar(huidig + 1); }; };
+    document.getElementById('pzVolgende').onclick = e => { const kn = e && e.currentTarget; if (kn && kn.blur) kn.blur(); d.style.animation = 'none'; d.style.transition = 'none'; d.style.display = 'none'; winVak().innerHTML = ''; document.body.classList.remove('gewonnen'); won = false; naar(huidig + 1); }; };   /* v008 (Duncan: na OK blijft een donkere rechthoek van de knop achter): de knop en de kaart direct weg, zonder animatie of overgang, en de focus van de knop af */
 
   /* ---------- 2D: alle lagen tegelijk en 'naast' (v017: zit in het basismodel, alle-lagen.js) ---------- */
   const inLevel = () => { const s = REEKS[huidig]; if (window.PZ_UITLEG_STAP === 'basis:3' && !PZ_BEZIG()) return true;   // ook in de uitlegstap '3D of plattegrond'
