@@ -6094,7 +6094,7 @@ window.PZ_MUZIEK_MAAK = (() => {
     const patE = kies(r, [[0, 3, 6, 10], [0, 3, 6, 8, 11], [0, 3, 6, 10, 13], [0, 2, 6, 8, 11]]), patM = kies(r, PAT), patX = kies(r, [[2, 6, 10, 14], [1, 5, 9, 13], [3, 7, 11, 15], [2, 5, 10, 13]].filter(z => z.filter(q => patM.includes(q)).length <= 1));   // ritme van de bel (ook vast) en van de melodie
     // v093 (Duncan: de melodie beweegt in een golf, dan komt er emotie in; nu leek ze willekeurig geplaatst): de toonhoogte volgt een golf (sinus met een tweede boventoon, per stuk een eigen lengte
     // van 1,5 tot 2,5 maat en een eigen vorm), per deel met een eigen middenhoogte en breedte (B en B2 hoger en breder); elke aanslag is de dichtstbijzijnde akkoordtoon bij de golf
-    const GOLF = { lengte: kies(r, [24, 32, 40]), fase: r() * 6.283, fase2: r() * 6.283, breed: .9 + r() * .25 };
+    const GOLF = { lengte: kies(r, [64, 96, 128]), fase: r() * 6.283, fase2: r() * 6.283, breed: .9 + r() * .25 };
     const ideeA = idee(32, patM), ideeB = idee(32, patM), ideeK = ideeA, ideeC = idee(32, patM), perA = r() < +kPer, perB = r() < +kPer;
     // ---- v087: arpeggiator: de toetsen bij een akkoord, en één maat spelen (S = de stand binnen een deel: plek in het ritme en in de volgorde) ----
     const arpTonen = (Ah, P) => { const { g, t3, t5 } = Ah, uit = [];
@@ -6205,6 +6205,12 @@ window.PZ_MUZIEK_MAAK = (() => {
         if (!rust && heeft('g') && laatste && (nm !== 'in' || genre !== 'lofi' || sp > .25)) N(sm, 12, 60, .55 + .3 * sp, 8); }
     }
     noten.sort((x, y) => x[0] - y[0] || x[4] - y[4]);
+    /* v094 (Duncan: nooit korte golven in de melodie, alleen lange golven; nooit drie noten achter elkaar op dezelfde toonhoogte): de golf is 4 tot 8 maten lang; komt een derde dezelfde toon achter elkaar,
+       dan wordt die de dichtstbijzijnde andere akkoordtoon van het akkoord dat dan klinkt */
+    { let a1 = -1, a2 = -2; for (const nt of noten) { if (nt[4] !== 2 || (genre === 'funk')) continue;
+        if (nt[2] === a1 && a1 === a2) { const tl = rein(AS(nt[0] >> 3), LS(nt[0] >> 3)), c = []; for (let x = LO; x <= HI; x++) if (tl.includes(x % 12) && x !== nt[2]) c.push(x);
+          if (c.length) { c.sort((u, w) => Math.abs(u - nt[2]) - Math.abs(w - nt[2]) || u - w); nt[2] = c[0]; } }
+        a2 = a1; a1 = nt[2]; } }
     const st = { bpm, maten: maatN, herhaal: info[1] ? info[1][1] : 0, stappen: maatN * 16, noten, naam: `${NAAM[pc]} ${modus} · ${genre}, ${bpm} bpm`, genre, modus, toon: B0,
       ladder: L.slice(), spanning: sp, rustig: rust, swing, echo, comp: Gn.comp ? 'stoot' : 'lang', delen: info, arp: { ...AP, ritA, ritB }, prog: { A: pA, B: pB, br: pBr, uit: pSl }, akk, lad, zaad: zaad >>> 0 };   // v089: prog = de gekozen schema's
     const kk = window.PZ_MUZIEK_KLANKKEUZE; st.klank = kk ? kk(genre, sp, toeval(((zaad >>> 0) ^ 0x9E3779B9) >>> 0), vorige && vorige.klank, st.comp) : null;
@@ -6212,7 +6218,7 @@ window.PZ_MUZIEK_MAAK = (() => {
   };
   // v093 (Duncan: minstens 6 verschillende tonen in de melodie, in elk deel): is een deel te arm, dan komt er een ander stuk uit hetzelfde zaad (de volgende, vaste afgeleide)
   return (zaad, spanning, rustig, vorige) => { let S;
-    for (let k = 0; k < 12; k++) { S = maakStuk(k ? ((zaad >>> 0) + k * 7777) >>> 0 : zaad, spanning, rustig, vorige);
+    for (let k = 0; k < 60; k++) { S = maakStuk(k ? ((zaad >>> 0) + k * 7777) >>> 0 : zaad, spanning, rustig, vorige);
       if (!window.PZ_MUZIEK_LEAD || S.genre === 'funk' || S.delen.every(([, m0, mn]) => new Set(S.noten.filter(x => x[4] === 2 && x[0] >= m0 * 16 && x[0] < (m0 + mn) * 16).map(x => x[2])).size >= 5)) break; }
     return S; };
 })();// ===== soundtrack-algoritme: klanken voor de sound engine (v085; v086; v087: klankfamilies met regels en balans) =====
