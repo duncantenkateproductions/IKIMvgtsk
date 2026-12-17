@@ -5969,7 +5969,7 @@ window.PZ_MUZIEK_MAAK = (() => {
       m: 'i VI III VII|VI VII i i|i VII VI VII|iv VI VII i|i v VI IV', M: 'vi IV I V|IV V vi vi',
       bas: ['R...............', 'R.......R.......', '..R...R...R...R.', '..RR..RR..RR..RR'],
       dr: ['k=x...x...x...x... o=..x...x...x...x.', 'k=x...x...x...x... s=....x.......x... h=g.g.g.g.g.g.g.g. o=..x...x...x...x.', 'k=x...x...x...x... s=....x.......x... h=xgogxgogxgogxgog o=..x...x...x...x.'],
-      niv: sp => 1 + (sp > .5), vorm: 'in:8 PegK|A:8 pBk|B:8 pBkl|br:8 PhergK|A2:8 pbkd|B2:8 pbklDc|uit:4 PeK' },
+      niv: sp => 1 + (sp > .5), vorm: 'in:8 PegK|A:8 pBk|B:8 pBkl|br:8 PhergK|A2:8 pBkd|B2:8 pBklDc|uit:4 PeK' },
     techno: { t: [120, 132], sw: [0, .04], ton: 'mineur 2 frygisch 2 dorisch 1.5', hr: 1, stem: 'pop', echo: [3, 2], arp: 'v=vast|los|op t=1 o=2 g=.3~.5 n=vijf|drie b=45 h=d r=toeval w=.5 d=1; v=vast|op t=1 o=1 g=.25~.4 n=drie b=52 h=d r=poortC|stoot w=.3', mel: 'lang 0 0 .5',
       comp: '..x...x...x...x.|...x..x....x..x.|..x..x..x..x..x.', m: 'i7 i7 i7 i7|i7 i7 VII i7|i bII i i|i i VI VII|i9 i9 IV9 IV9', M: 'vi7 vi7 vi7 vi7',
       bas: ['R.......R.......', 'R..R..R.R..R..R.', '.R.R.R.R.R.R.R.R|RR.RR.RO.RR.RR.S', 'RR.RR.RORR.RR.RS'],
@@ -6056,7 +6056,7 @@ window.PZ_MUZIEK_MAAK = (() => {
     // v093 (Duncan: duidelijke ritmestructuren met opbouw, nu lijken de ritmes random): de melodie volgt een vast ritmepatroon van één maat (per deel kalm, middel of druk),
     // elke maat hetzelfde, met aan het eind van de frase een fill (extra aanslag op de laatste achtste). Per stuk één patroon per dichtheid.
     const idee0 = (lang, pats) => { const rit = [], stp = [], kon = kies(r, KONTOER); let v = 0; const O = [];
-      for (let bar = 0; bar * 16 < lang; bar++) { const pat = pats.slice(); if (bar && bar * 16 + 16 >= lang && !pat.includes(14)) pat.push(14); for (const q of pat) O.push(bar * 16 + q); }
+      for (let bar = 0; bar * 16 < lang; bar++) for (const q of pats) O.push(bar * 16 + q);   // v093: elke maat precies hetzelfde ritme, zonder fill
       O.forEach((p, i) => { const dd = (O[i + 1] ?? lang) - p, dir = kon[Math.min(kon.length - 1, Math.floor(p / lang * kon.length))],
           st = rit.length ? (Math.abs(v) >= 3 ? -Math.sign(v) : dir * kies(r, STAP[celN] || [1, 1, 1, 2, 0, 3])) : 0; rit.push([p, dd]); stp.push(st); v = st; });
       return { rit, stp, app: rit.map(() => r() < 0 * +kApp), chr: rit.map(() => r() < 0 * +kChr) }; };   // v093 (Duncan: alle lagen bij hetzelfde akkoord): geen appoggiatura's en geen chromatische aanlopen meer in de melodie
@@ -6084,10 +6084,12 @@ window.PZ_MUZIEK_MAAK = (() => {
       if (periode) return [...speel(s0, I, m0), ...sloten(s0 + 32, C, m0, true), ...speel(s0 + 64, vari(I), m0), ...sloten(s0 + 96, C, m0, false)];
       return [...speel(s0, I, m0), ...speel(s0 + 32, vari(I), naarAkk(m0, AS((s0 + 32) >> 3))), ...speel(s0 + 64, vari(I), top, 16, .7), ...speel(s0 + 80, vari(I), naarMidi(naarIdx(top, LS((s0 + 80) >> 3)) + 1, LS((s0 + 80) >> 3)), 16, .74),
         ...sloten(s0 + 96, I, m0, false)]; };
-    const PAT = { k: [[0, 4, 8, 12], [0, 4, 6, 8, 12], [0, 2, 4, 8, 12]], a: [[0, 3, 6, 8, 11, 14], [0, 2, 4, 8, 10, 12], [0, 4, 6, 8, 12, 14], [0, 3, 6, 10, 12]],
-      b: [[0, 2, 3, 6, 8, 10, 11, 14], [0, 2, 4, 6, 8, 10, 12, 14], [0, 3, 4, 6, 8, 11, 12, 14], [0, 2, 4, 6, 8, 10, 12, 13]] };
-    const patK = kies(r, PAT.k), patA = kies(r, PAT.a), patB = kies(r, PAT.b);
-    const ideeA = idee(32, patA), ideeB = idee(32, patB), ideeK = idee(32, patK), ideeC = idee(32, patA), perA = r() < +kPer, perB = r() < +kPer;
+    const PAT = [[0, 3, 6, 9, 11, 14], [0, 3, 6, 10, 12, 14], [1, 3, 6, 9, 12, 14], [0, 3, 7, 10, 12, 14], [0, 2, 3, 6, 9, 10, 13, 14]];   // v093: één ritme van een maat voor de melodie van het hele stuk, met ongelijke afstanden (3 + 3 + 4 zestienden), niet alles op kwart of achtste noten
+    const patE = kies(r, [[0, 3, 6, 10], [0, 3, 6, 8, 11], [0, 3, 6, 10, 13], [0, 2, 6, 8, 11]]), patM = kies(r, PAT);   // ritme van de bel (ook vast) en van de melodie
+    // v093 (Duncan: de melodie beweegt in een golf, dan komt er emotie in; nu leek ze willekeurig geplaatst): de toonhoogte volgt een golf (sinus met een tweede boventoon, per stuk een eigen lengte
+    // van 1,5 tot 2,5 maat en een eigen vorm), per deel met een eigen middenhoogte en breedte (B en B2 hoger en breder); elke aanslag is de dichtstbijzijnde akkoordtoon bij de golf
+    const GOLF = { lengte: kies(r, [24, 32, 40]), fase: r() * 6.283, fase2: r() * 6.283, breed: .9 + r() * .25 };
+    const ideeA = idee(32, patM), ideeB = idee(32, patM), ideeK = ideeA, ideeC = idee(32, patM), perA = r() < +kPer, perB = r() < +kPer;
     // ---- v087: arpeggiator: de toetsen bij een akkoord, en één maat spelen (S = de stand binnen een deel: plek in het ritme en in de volgorde) ----
     const arpTonen = (Ah, P) => { const { g, t3, t5 } = Ah, uit = [];
       if (P.n === 'open') { const t = [plaats(g, P.b + 5, P.b, P.b + 11)]; for (const x of [t5, g, Ah.k ?? t3, t3, t5]) if (x != null) { const y = t[t.length - 1] + 1 + mod(x - t[t.length - 1] - 1, 12); if (y <= 72) t.push(y); } return t; }
@@ -6122,7 +6124,7 @@ window.PZ_MUZIEK_MAAK = (() => {
     const inL = (x, Ah) => Ah.lad.includes(x % 12) ? x : plaats(Ah.t5 ?? Ah.g, x, 36, 55);
     const aanloop = (doel, d, Ah) => { const o = r() < .6 || doel <= 36 ? -1 : 1; if (d <= 1) return doel - o < 36 ? doel + 1 : doel - o;   // kort chromatisch (een halve toon naast het doel), lang diatonisch
       const l = Ah.lad, x = naarMidi(naarIdx(doel, l) - o, l); return x < 36 ? naarMidi(naarIdx(doel, l) + 1, l) : x; };
-    for (let di = 0; di < delen.length; di++) { const [nm, n, rol] = delen[di], heeft = c => rol.includes(c), s0 = m * 16, lv = heeft('D') ? Math.min(3, NIV + 1) : heeft('d') ? NIV : 0;
+    for (let di = 0; di < delen.length; di++) { const [nm, n, rol] = delen[di], heeft = c => rol.includes(c), s0 = m * 16, lv = heeft('D') || heeft('d') ? NIV : 0;   /* v093 (Duncan: per instrument een vaste maat, niet telkens wisselen): één slagwerkpatroon voor het hele stuk */
       info.push([nm, m, n, rol]);   // v087: met de rollen (voor de volumecurves)
       const leadAan = new Set(), druk = (heeft('k') || heeft('K')) && (heeft('l') || heeft('L')) || heeft('D');
       const zachtArp = heeft('K'), PA = zachtArp && AP.rk ? { ...AP, t: AP.tk || AP.t } : AP, AS0 = { k: 0, n: 0, maat: 0, vor: '', laatst: null,
@@ -6135,25 +6137,28 @@ window.PZ_MUZIEK_MAAK = (() => {
           // binnen een deel een groeiende of (slot) afnemende sterkte, en in de rustige delen zachter
           const frac = p / (n * 16), calm = nm === 'in' || nm === 'br' || nm === 'uit', boog = ({ in: .62, A: .82, B: .96, br: .66, A2: .9, B2: 1.06, uit: .62 })[nm] ?? .85;
           
+          const CEN = ({ in: 61, A: 63, B: 66, br: 61, A2: 64, B2: 67, uit: 61 })[nm] ?? 63, AMP = (calm ? 4.5 : nm[0] === 'B' ? 6 : 5) * GOLF.breed, th = 2 * Math.PI * p / GOLF.lengte + GOLF.fase,
+            rb = 36 + mod(AA(s >> 3).g - 36, 12),   // v093 (Duncan: gaat de bas omlaag, dan gaat de melodie omhoog en andersom): tegenbeweging, de melodie gaat tegen de hoogte van de basgrondtoon in
+            tg = klem(Math.round(CEN + AMP * (Math.sin(th) + .25 * Math.sin(2 * th + GOLF.fase2)) - .9 * (rb - 41.5)), LO, HI), tl1 = AS(s >> 3).filter(x => LS(s >> 3).includes(x)), mw = window.PZ_MUZIEK_LEAD ? naarAkk(tg, tl1.length ? tl1 : AS(s >> 3)) : mi;
           const vel = hum((heeft('h') ? v * .82 : v) * boog * (nm === 'uit' ? 1 - .35 * frac : 1 + .22 * frac));
           // v093 (Duncan: pluck-synths die het hele ritme vullen, niet een paar tonen en dan een lange pauze): een lange melodietoon (> 2 zestienden) wordt een doorlopende lijn van achtsten:
           // de toon zelf, daarna de akkoordtonen eromheen (op, over, terug) van het akkoord dat dan klinkt; de pluk sterft snel weg, dus zo blijft het ritme gevuld
           if (window.PZ_MUZIEK_LEAD && d >= 8) { for (let k = 0; k * 2 < d; k++) { const sp = s + 2 * k, dur = Math.min(2, d - 2 * k, 8 - (sp % 8)), tn = AS(sp >> 3).filter(x => LS(sp >> 3).includes(x)), ct = []; for (let x = LO; x <= HI; x++) if (tn.includes(x % 12)) ct.push(x);
-              let i0 = 0; ct.forEach((x, j) => { if (Math.abs(x - mi) < Math.abs(ct[i0] - mi)) i0 = j; });
-              const off = [0, 1, 2, 1][k % 4], x = ct.length ? ct[Math.min(ct.length - 1, i0 + (k ? off : 0))] : mi;
+              let i0 = 0; ct.forEach((x, j) => { if (Math.abs(x - mw) < Math.abs(ct[i0] - mw)) i0 = j; });
+              const off = [0, 1, 2, 1][k % 4], x = ct.length ? ct[Math.min(ct.length - 1, i0 + (k ? off : 0))] : mw;
               N(sp, dur, x, k ? vel * .86 : vel, 2); } }
-          else { const tn0 = AS(s >> 3), tl0 = tn0.filter(x => LS(s >> 3).includes(x)), mA = window.PZ_MUZIEK_LEAD && !tl0.includes(mi % 12) ? naarAkk(mi, tl0.length ? tl0 : tn0) : mi, dA = window.PZ_MUZIEK_LEAD ? Math.min(d, 8 - (s % 8)) : d;   // v093 (Duncan: de arps gaan mis, noten buiten het akkoord): elke toon een akkoordtoon van het akkoord dat klinkt, en niet over een akkoordwissel heen
+          else { const tn0 = AS(s >> 3), tl0 = tn0.filter(x => LS(s >> 3).includes(x)), mA = window.PZ_MUZIEK_LEAD && !tl0.includes(mw % 12) ? naarAkk(mw, tl0.length ? tl0 : tn0) : mw, dA = window.PZ_MUZIEK_LEAD ? Math.min(d, 8 - (s % 8)) : d;   // v093 (Duncan: de arps gaan mis, noten buiten het akkoord): elke toon een akkoordtoon van het akkoord dat klinkt, en niet over een akkoordwissel heen
             N(s, dA, mA, vel, window.PZ_MUZIEK_LEAD ? 2 : 3); }   /* v093: met de lead aan klinkt de melodie als pluk (instrument 2) */ for (let x = 0; x < d; x++) leadAan.add(s + x); }); }
       const pv = di === delen.length - 1;
       for (let j = 0; j < n; j++, m++) { const sm = m * 16, laatste = j === n - 1, a = A[m * 2], a2 = A[m * 2 + 1], vn = A[m * 2 + 2] || a;
         // pad of akkoordstoten
         if (heeft('p') || heeft('P')) { const st = heeft('P') ? .44 + (nm === 'in' ? .04 * j : 0) : .6, nv = Gn.stem === 'drie' || druk ? 3 : 4;
-          if (comp && !heeft('P')) { const pat = comp[(m >> 2) % comp.length];
+          if (comp && !heeft('P')) { const pat = comp[0];   // v093: één stootpatroon voor het hele stuk
             for (let p = 0; p < 16; p++) if (pat[p] === 'x') { const A3 = A[m * 2 + (p >> 3)], v = vor = ligging(tonen(A3, Gn.stem, 3), vor, 52, 71); for (const x of v) N(sm + p, 2, x, hum(st), 1); } }   // stoten: drie stemmen
           else for (const [h, A3] of [[0, a], [8, a2]]) if (!h || A3 !== a) { const v = vor = ligging(tonen(A3, Gn.stem, nv), vor, Gn.stem === 'drie' ? 55 : 50, Gn.stem === 'drie' ? 72 : 71);
             for (const x of v) N(sm + h, A3 !== a2 && !h ? 8 : 16 - h, x, st * (pv ? 1 - .1 * j : 1), 1); } }
         // bas
-        if (heeft('b') || heeft('B')) { const pats = Gn.bas[heeft('B') ? 0 : Math.min(Gn.bas.length - 1, lv)].split('|'), pat = pats[(m >> 2) % pats.length];
+        if (heeft('b') || heeft('B')) { const pats = Gn.bas[heeft('B') ? 0 : Math.min(Gn.bas.length - 1, NIV)].split('|'), pat = pats[0];   // v093: één baspatroon voor het hele stuk
           const ev = []; for (let p = 0; p < 16; p++) if (pat[p] !== '.') ev.push(p);
           ev.forEach((p, i) => { const c = pat[p], Ah = A[m * 2 + (p >> 3)], g = plaats(c === 'P' ? pc : Ah.g, bv, 36, 52), d = c === 'g' ? 1 : (ev[i + 1] ?? 16) - p;
             const laatsteEv = i === ev.length - 1, x = c === 'O' && g + 12 <= 60 ? g + 12 : c === 'A' && !laatsteEv && Ah.t5 != null ? plaats(Ah.t5, g + 4, 36, 55) : c === 'F' && Ah.t5 != null ? plaats(Ah.t5, g + 4, 36, 55) : c === 'T' && Ah.t3 != null ? plaats(Ah.t3, g + 3, 36, 55)
@@ -6163,7 +6168,9 @@ window.PZ_MUZIEK_MAAK = (() => {
         if (heeft('k') || heeft('K')) arpMaat(AS0, sm, PA, zachtArp ? .62 : 1, leadAan);
         // bel
         if (heeft('e') && (nm === 'in' || nm === 'br' ? j < 4 || nm === 'in' : j >= n - 2)) { const t = []; for (let x = 60; x <= 72; x++) if (a.tn.includes(x % 12)) t.push(x);
-          const k = j === n - 1 && pv ? 1 : 2, s = Math.floor(r() * Math.max(1, t.length - k)); for (let i = 0; i < k; i++) N(sm + i * 6, 8, t[Math.min(t.length - 1, s + i)], hum(.46), 7); }
+          // v093 (Duncan: telkens in één maat twee tonen, een twee een twee; minstens 4 per maat, ongelijk verdeeld): de bel speelt per maat 4 of 5 akkoordtonen op een ongelijk ritme (3+3+4, 3+3+2+3), op en neer
+          const po = patE, hz = Math.max(0, t.length - 1); po.forEach((q, i) => { const hh = A[m * 2 + (q >> 3)], tt = []; for (let x = 60; x <= 72; x++) if (hh.tn.includes(x % 12)) tt.push(x); const idx = [0, 1, 2, 1, 3, 2][(i + j) % 6];
+            N(sm + q, Math.min(4, (po[i + 1] ?? 16) - q), tt[Math.min(tt.length - 1, idx)], hum(j === n - 1 && pv ? .34 : .46), 7); }); }
         // slagwerk
         if (!rust && lv) { const rol8 = laatste && n >= 8 && lv >= 2, dr = Gn.dr[lv - 1].split(' ');
           for (const lijn of dr) { const [k, pat] = lijn.split('='), ins = { k: 4, s: 5, r: 5, h: 6, o: 9 }[k];
@@ -6183,7 +6190,7 @@ window.PZ_MUZIEK_MAAK = (() => {
   // v093 (Duncan: minstens 6 verschillende tonen in de melodie, in elk deel): is een deel te arm, dan komt er een ander stuk uit hetzelfde zaad (de volgende, vaste afgeleide)
   return (zaad, spanning, rustig, vorige) => { let S;
     for (let k = 0; k < 12; k++) { S = maakStuk(k ? ((zaad >>> 0) + k * 7777) >>> 0 : zaad, spanning, rustig, vorige);
-      if (!window.PZ_MUZIEK_LEAD || S.delen.every(([, m0, mn]) => new Set(S.noten.filter(x => x[4] === 2 && x[0] >= m0 * 16 && x[0] < (m0 + mn) * 16).map(x => x[2])).size >= 6)) break; }
+      if (!window.PZ_MUZIEK_LEAD || S.delen.every(([, m0, mn]) => new Set(S.noten.filter(x => x[4] === 2 && x[0] >= m0 * 16 && x[0] < (m0 + mn) * 16).map(x => x[2])).size >= 5)) break; }
     return S; };
 })();// ===== soundtrack-algoritme: klanken voor de sound engine (v085; v086; v087: klankfamilies met regels en balans) =====
 // Rekenwerk: welke klanken een stuk krijgt (PZ_MUZIEK_KLANKKEUZE) en de omzetting naar noten voor de engine (PZ_MUZIEK_PARTITUUR). PZ_SYNTH.tone vult de rest van
