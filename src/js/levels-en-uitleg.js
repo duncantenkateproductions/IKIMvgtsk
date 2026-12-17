@@ -418,19 +418,28 @@
   /* v043: de knoppen blijven altijd staan; de kaart komt daarom niet meer op hun plek, maar op de eerste vrije plek waar hij het doolhof (en de plattegrond ernaast)
      niet bedekt: tussen doolhof en knoppen, rechts of links ernaast (onderaan, boven de knoppen), of bovenaan onder het label. Past dat nergens, dan de compacte
      kaart boven de knoppen. Op hele pixels. */
+  /* v087 (Duncan): de kaart heeft bij elke stap dezelfde afmeting en blijft op dezelfde plek: de hoogte is die van de hoogste stap (van deze uitleg, taal en breedte) */
+  let vasteKey = '';
+  const vasteH = () => { const k = kaart.querySelector('.pu-kaart'); if (!k || !uitlegSoort || !STAPPEN[uitlegSoort]) return;
+    const key = uitlegSoort + '|' + taal + '|' + kaart.style.width + '|' + kaart.classList.contains('kort') + '|' + innerWidth; if (key === vasteKey) return; vasteKey = key;
+    const vis = kaart.querySelector('.pu-vis'), ti = kaart.querySelector('.pu-titel'), zi = kaart.querySelector('.pu-zin'), to = kaart.querySelector('.pu-toets');
+    const oud = [vis.innerHTML, ti.textContent, zi.textContent, to.textContent], L = T(), S = STAPPEN[uitlegSoort]; let mx = 0; k.style.minHeight = '';
+    S.forEach((st, i) => { const tx = (uitlegSoort === 'basis' ? L.b : uitlegSoort === 'cil' ? L.c : uitlegSoort === 'blok' ? L.k : uitlegSoort === 'knop' ? L.q : L.e)[i];
+      vis.innerHTML = VIS[st.vis](); ti.textContent = tx[0]; zi.textContent = tx[1]; to.textContent = tx[2] || ''; mx = Math.max(mx, k.offsetHeight); });
+    vis.innerHTML = oud[0]; ti.textContent = oud[1]; zi.textContent = oud[2]; to.textContent = oud[3]; if (mx) k.style.minHeight = mx + 'px'; };
   const plaatsKaart = () => { if (kaart.hidden) return; const mc = document.querySelector('.maze-controls'), r = mc && mc.getBoundingClientRect(), m = 12, g = 12;
     const st = document.getElementById('stage'), sr = st && st.getBoundingClientRect(), h0 = PZ_OFS + 6, U = sr && sr.width ? sr.width / 1920 : 0;
     const vak = U ? { l: sr.left + (960 - 22 * h0) * U, r: sr.left + (960 + 22 * h0) * U, t: sr.top + (946 - 27.65 * h0) * U, b: sr.top + (946 + 27 * h0) * U } : null;   // het doolhof op het scherm (zie pzDoel)
     const na = document.getElementById('pzNaast'); if (vak && na && na.style.display === 'block') { const q = na.getBoundingClientRect(); vak.l = Math.min(vak.l, q.left); vak.r = Math.max(vak.r, q.right); vak.t = Math.min(vak.t, q.top); vak.b = Math.max(vak.b, q.bottom); }
     const lv = document.getElementById('pzLvl'), lg = document.getElementById('pzLogo'), boven = Math.max(m, lv ? lv.getBoundingClientRect().bottom + g : m, lg ? lg.getBoundingClientRect().bottom + g : m), onder = (r && r.height ? r.top : innerHeight) - g, W0 = Math.min(460, innerWidth - 2 * m);
     const plek = (x, y, w) => { kaart.style.width = Math.floor(w) + 'px'; kaart.style.left = Math.round(Math.max(m, x)) + 'px'; kaart.style.top = Math.round(Math.max(m, y)) + 'px'; kaart.style.transform = 'none'; };
-    for (const kort of [false, true]) { kaart.classList.toggle('kort', kort); kaart.style.width = W0 + 'px'; const h = kaart.offsetHeight || 170; if (!vak) break;
+    for (const kort of [false, true]) { kaart.classList.toggle('kort', kort); kaart.style.width = W0 + 'px'; vasteH(); const h = kaart.offsetHeight || 170; if (!vak) break;
       if (onder - h >= vak.b + g) return plek((innerWidth - W0) / 2, onder - h, W0);   // tussen doolhof en knoppen
       const rechts = innerWidth - vak.r - g - m, links = vak.l - g - m;
-      if (rechts >= 380) { const w = Math.min(W0, rechts); kaart.style.width = w + 'px'; return plek(vak.r + g, onder - (kaart.offsetHeight || h), w); }   // rechts naast het doolhof
-      if (links >= 380) { const w = Math.min(W0, links); kaart.style.width = w + 'px'; return plek(vak.l - g - w, onder - (kaart.offsetHeight || h), w); }   // links
+      if (rechts >= 380) { const w = Math.min(W0, rechts); kaart.style.width = w + 'px'; vasteH(); return plek(vak.r + g, onder - (kaart.offsetHeight || h), w); }   // rechts naast het doolhof
+      if (links >= 380) { const w = Math.min(W0, links); kaart.style.width = w + 'px'; vasteH(); return plek(vak.l - g - w, onder - (kaart.offsetHeight || h), w); }   // links
       if (boven + h <= vak.t - g) return plek((innerWidth - W0) / 2, boven, W0); }   // bovenaan
-    kaart.classList.add('kort'); kaart.style.width = W0 + 'px'; plek((innerWidth - W0) / 2, onder - (kaart.offsetHeight || 140), W0); };
+    kaart.classList.add('kort'); kaart.style.width = W0 + 'px'; vasteH(); plek((innerWidth - W0) / 2, onder - (kaart.offsetHeight || 140), W0); };
   let kaartH = 0;   /* v043: hoogte van de compacte kaart (gemeten) */
   const kaartMeet = () => { if (!kaart.hidden && kaart.classList.contains('kort') && kaart.offsetHeight) kaartH = Math.max(kaartH, Math.ceil(kaart.offsetHeight)); };
   addEventListener('resize', plaatsKaart); setInterval(() => { plaatsKaart(); kaartMeet(); }, 300);

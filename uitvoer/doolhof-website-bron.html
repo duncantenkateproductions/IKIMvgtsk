@@ -5886,7 +5886,7 @@ window.PZ_EENPOOL = {
 // ===== soundtrack-algoritme: muziekmaker (v087) =====
 // v082: na elk level en bij Nieuw een ander muziekje (Duncan). v084: eigen repository. v086: downtempo voor de sound engine.
 // v087 (Duncan, 2 dec 2026): elk stuk een ander genre, met de compositieregels van dat genre, zodat het gevoel heeft en niet als losse akkoordtonen klinkt:
-//   lofi (v086), funky jazz, Japanse city pop, new age, synthwave, chiptune, langzame trance en techno (v091: mysterie eruit). Majeur mag ook.
+//   funky jazz, Japanse city pop, synthwave, chiptune, trance en techno (v091: mysterie eruit; v092: lofi en new age eruit, geen langzame genres). Majeur mag ook.
 //   - Akkoorden: progressies in romeinse cijfers met alle gangbare akkoordsoorten (zie 'akkoord'), bv. het Japanse 'royal road'-schema IVM7 V7 iii7 vi7,
 //     de Mario-cadens bVI bVII I, de dorische funk-vamp i9 IV9 of de Tetris-harmonie i V i iv (harmonisch mineur). Per akkoord een akkoordladder: de ladder
 //     van het stuk met de akkoordtonen op hun plek (E7 in C groot geeft G# in plaats van G).
@@ -5955,11 +5955,6 @@ window.PZ_MUZIEK_MAAK = (() => {
   // vorm: de delen met hun maten en rollen (P/p pad zacht/gewoon, b bas, B lange bas, k/K pluk gewoon/zacht, l lead, L lead in de tweede helft,
   // h lead half en zacht, e bel, d/D slagwerk op niveau / een hoger, g ruisgolf naar het volgende deel, r roffel, c bekken).
   const G = {
-    lofi: { t: [74, 90], sw: [.06, .16], ton: 'dorisch 2 mineur 2 majeur 1.5', hr: 1, stem: 'jazz', echo: [3, 4], arp: 'v=op|zig|duim t=1 o=2 g=.55~.85 n=akk b=57 h=a r=lofi1|lofi2|lofi3; v=op|duim t=1 o=2 g=.5~.8 n=akk b=57 h=a r=zes|tres; v=op t=1 o=1 g=.4~.6 n=akk b=57 h=a r=stoot|stootB', mel: 'lied .2 .15 .5',
-      m: 'i9 iv9 VIIM9 IIIM7|iih7 V7 i9 i9|VIM7 V7 i9 iv9|i9 IV9 i9 IV9|iv9 VII9 IIIM7 VIM7', M: 'IVM9 iii7 vi9 vi9|IM9 vi9 ii9 V9|IVM7 V7 iii7 vi7|ii9 V9 IM9 IM9|IM7 IVM7 iii7 vi7',
-      bas: ['R...............|R...........F...', 'R.........F.....|R.....O...R.....|R..R......F.....', 'R..R..O...F...A.|R.....R..O..F.A.|R.....O.R...F.A.', 'R..R..O.R.gF..A.|R.gR..O...R.F.A.'],
-      dr: ['k=x.........x..... r=....o.......o... h=..o...o...o...o.', 'k=x.......x.x..... s=....x.......x... h=o.x.o.x.o.x.o.x.', 'k=x..x......x..x.. s=....x..g....x..g h=xgogxgogxgogxgog'],
-      niv: sp => sp < .15 ? 0 : sp < .45 ? 1 : sp < .75 ? 2 : 3, vorm: 'in:4 Peg|A:8 pbkdg|B:8 pblD|br:8 pBhg|A2:8 pbkLDg|B2:8 pblD|uit:4 pBKe' },
     funk: { t: [94, 110], sw: [.04, .1], ton: 'dorisch 3 mixolydisch 1.5 mineur 1', hr: 1, stem: 'jazz', echo: [3], arp: 'v=op|kaats t=1 o=1 g=.3~.5 n=gids b=58 h=a r=clav|tres16|funk1; v=op t=1 o=1 g=.25~.4 n=akk b=58 h=a r=clavC|funkC', mel: 'funk .1 .3 .7',
       comp: 'x..x..x...x..x..|..x..x....x..x..|x.....x.x.....x.',
       m: 'i9 IV9 i9 IV9|i7 i7 IV9 IV9|i9 VII9 i9 IV9|iv9 VII13 IIIM9 VIM7|i9 iv9 i9 V7', M: 'I9 IV9 I9 IV9|ii9 V13 IM9 vi9|IM9 bVII9 IM9 bVII9|I7 I7 IV9 IV9',
@@ -5971,11 +5966,6 @@ window.PZ_MUZIEK_MAAK = (() => {
       bas: ['R.......R.......', 'R.O.R.O.R.O.R.O.|R...O.R...R.O.A.', 'R.O.R.O.F.O.A.O.|R.O.gOR.R.O.gOA.', 'R.ORgOR.R.OFgOA.'],
       dr: ['k=x...x...x...x... s=....x.......x... h=..o...o...o...o.', 'k=x...x...x...x... s=....x.......x... h=gogogogogogogogo o=..x...x...x...x.', 'k=x...x...x...x... s=....x.......x..g h=xgogxgogxgogxgog o=..x...x...x...x.'],
       niv: sp => 1 + (sp > .4), vorm: 'in:4 pbe|A:8 pbdl|B:8 pbDl|br:4 pek|A2:8 pbDlc|B2:8 pbDl|uit:4 pbe' },
-    newage: { t: [64, 80], sw: [0, 0], ton: 'majeur 2 lydisch 1 mineur 2 dorisch 1.5', hr: .5, stem: 'open', echo: [4, 6], arp: 'v=opneer|zig|kaats t=2 o=1 g=1 n=open b=43 h=a r=open8|open8b; v=opneer|kaats t=4/3 o=1 g=1 n=open b=43 h=a r=trip|trip2|trip3', mel: 'lang .3 0 .3',
-      m: 'i9 VIM7 IIIM7 VIIsus2|i9 i9 VIM9 VIM9|iv9 i9 VIM7 VIIadd9|i9 VIIadd9 VIM7 IVadd9', M: 'Iadd9 Vsus4 vi7 IVM7|IVM7 Iadd9 IVM7 Iadd9|vi7 IVM9 Iadd9 Vsus2|IM7 II IM7 II',
-      bas: ['P...............', 'R...............|R.......F.......', 'R.......F.......', 'R...F...R...F...'],
-      dr: ['h=..g...g...g...g.', 'k=x.........x..... h=..g...g...g...g.', 'k=x.........x..... h=g.g.g.g.g.g.g.g.'],
-      niv: () => 0, vorm: 'in:4 Pk|A:8 pBk|B:8 pBkl|br:8 Pe|A2:8 pBkl|uit:4 Pke' },
     synthwave: { t: [86, 108], sw: [0, 0], ton: 'mineur 3 dorisch 1 majeur .6', hr: 1, stem: 'pop', echo: [3, 2], arp: 'v=op|opneer|zig t=1 o=2 g=.4~.7 n=akk b=57 h=a r=recht|galop|gate|acht; v=op|duim t=1 o=2 g=.35~.6 n=drie b=57 h=d r=zes|drie; v=op|opneer t=1 o=2 g=.3~.5 n=akk b=57 h=a r=poortC|stootB', mel: 'synth .2 0 .5',
       m: 'i VI VII VI|i VIM7 VII VIM7|i VI III VII|VI VII i i|i7 iv7 VII7 I7|i bII VI V', M: 'I vi iii vi|vi IV I V|IV V vi vi',
       bas: ['R.......R.......', 'R.R.R.R.R.R.R.R.|R.R.O.R.R.R.O.R.', 'RRRRRRRRRRRRRRRR|R.RRR.RRO.RRR.RA', 'RRORRRORRRORRROA'],
@@ -5996,7 +5986,7 @@ window.PZ_MUZIEK_MAAK = (() => {
       bas: ['R.......R.......', 'R..R..R.R..R..R.', '.R.R.R.R.R.R.R.R|RR.RR.RO.RR.RR.S', 'RR.RR.RORR.RR.RS'],
       dr: ['k=x...x...x...x... o=..x...x...x...x.', 'k=x...x...x...x... s=....x.......x... h=gggggggggggggggg o=..x...x...x...x.', 'k=x...x...x...x... s=....x.......x... r=..g..g....g..g.. h=gogggogggogggogg o=..x...x...x...x.'],
       niv: sp => 2 + (sp > .6), vorm: 'in:4 bd|A:8 bdk|B:8 bdkp|br:4 Pkrg|A2:8 bdkpDc|B2:8 bdplD|uit:4 bd' },
-    /* v091: genre mysterie eruit (Duncan, 17 dec 2026) */ };
+    /* v091: genre mysterie eruit (Duncan, 17 dec 2026); v092: ook lofi en new age eruit (Duncan: geen langzame genres meer) */ };
   const SLOT = { M: ['IVM7 V7sus4 IM9 IM9', 'ii9 V9 IM9 IM9', 'IVM9 bVII9 IM9 IM9'], m: ['VIM7 VII9 i9 i9', 'iv9 V7 i9 i9', 'iv9 VII9 i9 i9'] };   // v089: zonder V7b9 (klonk het snelst vals)   // slot: zacht naar de grondtoon
   const CEL = { lied: [[4, 2, 2], [6, 2], [3, 3, 2], [2, 2, 4], [8], [-2, 2, 4], [4, 4], [2, 6], [-4, 4]],
     funk: [[1, 1, 2], [3, 1], [2, 1, 1], [-1, 1, 2], [3, 3, 2], [-2, 2], [1, 2, 1], [4], [-3, 1]],
@@ -6031,8 +6021,8 @@ window.PZ_MUZIEK_MAAK = (() => {
   const getal = x => x.includes('~') ? null : x.includes('/') ? x.split('/')[0] / x.split('/')[1] : isNaN(+x) ? x : +x;
   return (zaad, spanning = .3, rustig = false, vorige = null) => {
     const r = toeval((zaad >>> 0) || 1), sp = klem(+spanning || 0, 0, 1), rust = !!rustig, hum = v => v * (.92 + r() * .16);
-    const kans = rust ? { lofi: 2, newage: 3, trance: 1 } : { lofi: 2 - sp, funk: 1.2, citypop: 1.2, newage: 1.5 - sp, synthwave: 1 + .5 * sp, chip: .8 + 1.2 * sp,
-      trance: 1 + .3 * sp, techno: .4 + 1.6 * sp };   /* v091: zonder mysterie */
+    const kans = rust ? { citypop: 2, funk: 1, trance: 1 } : { funk: 1.2, citypop: 1.2, synthwave: 1 + .5 * sp, chip: .8 + 1.2 * sp,
+      trance: 1 + .3 * sp, techno: .4 + 1.6 * sp };   /* v091: zonder mysterie; v092: ook zonder lofi en new age (te langzaam) */
     if (vorige && vorige.genre && Object.keys(kans).length > 1) kans[vorige.genre] = 0;   // niet twee keer achter elkaar hetzelfde genre
     const genre = gewogen(r, kans), Gn = G[genre], ton = Gn.ton.split(' '), tw = {}; for (let i = 0; i < ton.length; i += 2) tw[ton[i]] = +ton[i + 1];
     const modus = gewogen(r, tw), L = LADDER[modus], kt = L[2] === 3 ? 'm' : 'M', pc = kies(r, [9, 11, 0, 2, 4, 5, 7]);
@@ -6268,7 +6258,7 @@ window.PZ_MUZIEK_MAAK = (() => {
       shaker: 'n1 la0 hp2500 c5500 aa.012 ad.05 as0 ar.03 s.04 g.252 @gny' },
     open: { open: 'n1 la0 hp4000 c8000 aa.003 ad.22 as0 ar.1 s.05 g.072 @glfjnsctxy' } };
   const ATTR = {}; for (const rol in FAM) { ATTR[rol] = {}; for (const n in FAM[rol]) ATTR[rol][n] = lees(FAM[rol][n]).a; }
-  const GL = { lofi: 'l', funk: 'f', citypop: 'j', newage: 'n', synthwave: 's', chip: 'c', trance: 't', techno: 'x', mysterie: 'y' };
+  const GL = { lofi: 'l', funk: 'f', citypop: 'j', newage: 'n', synthwave: 's', chip: 'c', trance: 't', techno: 'x' };
   // echo en LFO per genre (v087, Duncan): stereo-echo (links en rechts elk een eigen echotijd, zie PARTITUUR) met een lange terugkoppeling fb (de echo loopt
   // door tot hij niet meer te horen is) en wet w. In de lus een lowpass (hi), een highpass (lc) en een bandpass (midden bc Hz, lichte resonantie bq) die met een
   // eigen sinus-LFO beweegt (bs Hz, bo octaven; phaser-achtig): elke herhaling is zachter, dunner en doffer (vervaagt). De send per instrument is laag
@@ -8205,19 +8195,28 @@ function pzAlleLagen(opt = {}) {
   /* v043: de knoppen blijven altijd staan; de kaart komt daarom niet meer op hun plek, maar op de eerste vrije plek waar hij het doolhof (en de plattegrond ernaast)
      niet bedekt: tussen doolhof en knoppen, rechts of links ernaast (onderaan, boven de knoppen), of bovenaan onder het label. Past dat nergens, dan de compacte
      kaart boven de knoppen. Op hele pixels. */
+  /* v087 (Duncan): de kaart heeft bij elke stap dezelfde afmeting en blijft op dezelfde plek: de hoogte is die van de hoogste stap (van deze uitleg, taal en breedte) */
+  let vasteKey = '';
+  const vasteH = () => { const k = kaart.querySelector('.pu-kaart'); if (!k || !uitlegSoort || !STAPPEN[uitlegSoort]) return;
+    const key = uitlegSoort + '|' + taal + '|' + kaart.style.width + '|' + kaart.classList.contains('kort') + '|' + innerWidth; if (key === vasteKey) return; vasteKey = key;
+    const vis = kaart.querySelector('.pu-vis'), ti = kaart.querySelector('.pu-titel'), zi = kaart.querySelector('.pu-zin'), to = kaart.querySelector('.pu-toets');
+    const oud = [vis.innerHTML, ti.textContent, zi.textContent, to.textContent], L = T(), S = STAPPEN[uitlegSoort]; let mx = 0; k.style.minHeight = '';
+    S.forEach((st, i) => { const tx = (uitlegSoort === 'basis' ? L.b : uitlegSoort === 'cil' ? L.c : uitlegSoort === 'blok' ? L.k : uitlegSoort === 'knop' ? L.q : L.e)[i];
+      vis.innerHTML = VIS[st.vis](); ti.textContent = tx[0]; zi.textContent = tx[1]; to.textContent = tx[2] || ''; mx = Math.max(mx, k.offsetHeight); });
+    vis.innerHTML = oud[0]; ti.textContent = oud[1]; zi.textContent = oud[2]; to.textContent = oud[3]; if (mx) k.style.minHeight = mx + 'px'; };
   const plaatsKaart = () => { if (kaart.hidden) return; const mc = document.querySelector('.maze-controls'), r = mc && mc.getBoundingClientRect(), m = 12, g = 12;
     const st = document.getElementById('stage'), sr = st && st.getBoundingClientRect(), h0 = PZ_OFS + 6, U = sr && sr.width ? sr.width / 1920 : 0;
     const vak = U ? { l: sr.left + (960 - 22 * h0) * U, r: sr.left + (960 + 22 * h0) * U, t: sr.top + (946 - 27.65 * h0) * U, b: sr.top + (946 + 27 * h0) * U } : null;   // het doolhof op het scherm (zie pzDoel)
     const na = document.getElementById('pzNaast'); if (vak && na && na.style.display === 'block') { const q = na.getBoundingClientRect(); vak.l = Math.min(vak.l, q.left); vak.r = Math.max(vak.r, q.right); vak.t = Math.min(vak.t, q.top); vak.b = Math.max(vak.b, q.bottom); }
     const lv = document.getElementById('pzLvl'), lg = document.getElementById('pzLogo'), boven = Math.max(m, lv ? lv.getBoundingClientRect().bottom + g : m, lg ? lg.getBoundingClientRect().bottom + g : m), onder = (r && r.height ? r.top : innerHeight) - g, W0 = Math.min(460, innerWidth - 2 * m);
     const plek = (x, y, w) => { kaart.style.width = Math.floor(w) + 'px'; kaart.style.left = Math.round(Math.max(m, x)) + 'px'; kaart.style.top = Math.round(Math.max(m, y)) + 'px'; kaart.style.transform = 'none'; };
-    for (const kort of [false, true]) { kaart.classList.toggle('kort', kort); kaart.style.width = W0 + 'px'; const h = kaart.offsetHeight || 170; if (!vak) break;
+    for (const kort of [false, true]) { kaart.classList.toggle('kort', kort); kaart.style.width = W0 + 'px'; vasteH(); const h = kaart.offsetHeight || 170; if (!vak) break;
       if (onder - h >= vak.b + g) return plek((innerWidth - W0) / 2, onder - h, W0);   // tussen doolhof en knoppen
       const rechts = innerWidth - vak.r - g - m, links = vak.l - g - m;
-      if (rechts >= 380) { const w = Math.min(W0, rechts); kaart.style.width = w + 'px'; return plek(vak.r + g, onder - (kaart.offsetHeight || h), w); }   // rechts naast het doolhof
-      if (links >= 380) { const w = Math.min(W0, links); kaart.style.width = w + 'px'; return plek(vak.l - g - w, onder - (kaart.offsetHeight || h), w); }   // links
+      if (rechts >= 380) { const w = Math.min(W0, rechts); kaart.style.width = w + 'px'; vasteH(); return plek(vak.r + g, onder - (kaart.offsetHeight || h), w); }   // rechts naast het doolhof
+      if (links >= 380) { const w = Math.min(W0, links); kaart.style.width = w + 'px'; vasteH(); return plek(vak.l - g - w, onder - (kaart.offsetHeight || h), w); }   // links
       if (boven + h <= vak.t - g) return plek((innerWidth - W0) / 2, boven, W0); }   // bovenaan
-    kaart.classList.add('kort'); kaart.style.width = W0 + 'px'; plek((innerWidth - W0) / 2, onder - (kaart.offsetHeight || 140), W0); };
+    kaart.classList.add('kort'); kaart.style.width = W0 + 'px'; vasteH(); plek((innerWidth - W0) / 2, onder - (kaart.offsetHeight || 140), W0); };
   let kaartH = 0;   /* v043: hoogte van de compacte kaart (gemeten) */
   const kaartMeet = () => { if (!kaart.hidden && kaart.classList.contains('kort') && kaart.offsetHeight) kaartH = Math.max(kaartH, Math.ceil(kaart.offsetHeight)); };
   addEventListener('resize', plaatsKaart); setInterval(() => { plaatsKaart(); kaartMeet(); }, 300);
