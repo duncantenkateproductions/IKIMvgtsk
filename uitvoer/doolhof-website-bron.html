@@ -6035,7 +6035,8 @@ window.PZ_MUZIEK_MAAK = (() => {
     // in elk deel (ook intro, brug en slot). window.PZ_MUZIEK_LEAD = false zet hem uit.
     { window.PZ_MUZIEK_LEAD = true;   // v093: altijd (de arpeggio's van v087 t/m v092 zijn eruit, Duncan: ze klonken vals)
       delen = delen.map(([nm, n, rol]) => [nm, n, (/[lLh]/.test(rol) ? rol : rol + 'l').replace(/[kK]/g, '')]); }   // v093 (Duncan: de lead moet weg, de arp moet in zo'n melodie): de melodie klinkt als de pluk/arpeggio (instrument 2) en de losse arpeggio's vervallen
-      if (genre === 'funk') delen = delen.map(([nm, n, rol]) => [nm, n, rol.replace(/[lLhx]/g, '')]);   // v093 (Duncan: bij funk de melodie weg, dat lost de valse noten op): funk heeft geen melodie en geen extra pluck, alleen pad, bas en slagwerk
+      if (genre === 'funk') delen = delen.map(([nm, n, rol]) => [nm, n, rol.replace(/[lLh]/g, '')]);
+    delen = delen.map(([nm, n, rol]) => [nm, n, rol.replace(/x/g, '')]);   /* v094 (Duncan: vergeet het tweede instrument na het tweede refrein, hou het op één melodie) */   // v093 (Duncan: bij funk de melodie weg, dat lost de valse noten op): funk heeft geen melodie en geen extra pluck, alleen pad, bas en slagwerk
     if (!window.PZ_MUZIEK_LEAD) delen = delen.map(([nm, n, rol]) => [nm, n, (/[lL]/.test(rol) && !/[kK]/.test(rol) ? rol + 'k' : rol).replace(/[lL]/g, '').replace('h', /e/.test(rol) ? '' : 'e')]);
     // ---- akkoorden per halve maat ----
     const akk = [], lad = [], A = [], deelVan = [];
@@ -6136,6 +6137,11 @@ window.PZ_MUZIEK_MAAK = (() => {
         pat: [...(zachtArp && AP.rk ? RIT[AP.rk] : nm[0] === 'B' ? ritB : ritA)] };   // v087: stand van de arpeggiator in dit deel
       // lead: het thema van A of B (elk een eigen idee), de tweede helft (L) of half en zacht (h)
       if (heeft('l') || heeft('L') || heeft('h')) { const b = nm[0] === 'B', T = thema(s0, b ? ideeB : (nm === 'in' || nm === 'br' || nm === 'uit') ? ideeK : ideeA, ideeC, b ? perB : perA, naarAkk(b ? 66 : 63, akk[m * 2]));   // per deel over de eigen akkoorden
+        /* v094 (Duncan: geen rustpunt na de frase, maar direct een bruggetje naar de volgende frase van 4 maten): in de laatste maat van elke frase van 4 maten krijgen de noten een brugritme
+           met stappen van 2 zestienden naar het eind van de maat, zodat de volgende frase er zonder pauze op aansluit */
+        for (let b = 3; b * 16 < n * 16; b += 4) { const ix = []; T.forEach((x, i) => { if (x[0] >= s0 + b * 16 && x[0] < s0 + b * 16 + 16) ix.push(i); });
+          const nn = ix.length; if (nn < 4 || ix.some(i => T[i][1] >= 8)) continue;
+          for (let k = 3; k < nn; k++) { const hl = 3 * (nn - k - 1), tf = 14 - 2 * (k - 1); if (hl + 2 <= tf || k === nn - 1) { const ps = []; for (let q = 0; q < nn - k; q++) ps.push(3 * q); for (let q = 0; q < k; q++) ps.push(tf + 2 * q); ix.forEach((i, q) => { T[i][0] = s0 + b * 16 + ps[q]; }); break; } } }
         T.forEach(([s, d, mi, v], i) => { const p = s - s0; if (p >= n * 16 || (heeft('L') && p < 64) || (heeft('h') && (p & 63) >= 32)) return;
           const nx = T[i + 1]; if (heeft('h') && nx && ((nx[0] - s0) & 63) >= 32 && p % 8 === 0 && !akk[s >> 3].includes(mi % 12)) return;   // geen appoggiatura zonder oplossing
           // v093 (Duncan: een nummer vertelt één verhaal, de spanning bouwt op en er komt weer rust): per deel een eigen sterkte (intro zacht, B en B2 vol, brug en slot rustig),
