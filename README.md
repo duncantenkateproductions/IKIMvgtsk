@@ -13,4 +13,5 @@ v008: de knop Instructions toont alle uitleg tot en met het huidige level (vanaf
 - **v012:** `bouw.py` zet het spel ook in `docs/index.html`, met `docs/CNAME` (game.3drunner.store) en `docs/.nojekyll`. GitHub Pages serveert `main`, map `/docs`. Commit `docs/` mee na elke bouw.
 - **v013:** in de licentie (LICENSE, bovenaan de code en de zichtbare regel) staat overal de naam Duncan ten Kate.
 - **v014:** onder de copyrightregel in LICENSE en bovenaan de code staat ook "Concept and design: Duncan ten Kate".
+- **Online (Actions):** GitHub Pages via `.github/workflows/pages.yml`: bij elke push naar `main` wordt `uitvoer/doolhof-website.html` de `index.html` op https://game.3drunner.store (`CNAME`). Bij one.com staat een DNS-record CNAME `game` → `duncantenkateproductions.github.io`. In de repository-instellingen: Pages, bron 'GitHub Actions', eigen domein `game.3drunner.store`, Enforce HTTPS aan.
 - **Niet hier:** de kortingscode-versie (`digitaal-3D-doolhof-website-korting-model`).
