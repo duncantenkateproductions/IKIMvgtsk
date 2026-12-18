@@ -12,7 +12,7 @@
     en: ['Go to the site', 'Explore more puzzles', 'Instructions', 'Close'], nl: ['Naar de site', 'Ontdek meer puzzels', 'Instructies', 'Sluiten'],
     de: ['Zur Website', 'Entdecke mehr Rätsel', 'Anleitung', 'Schließen'], fr: ['Aller sur le site', 'Découvre plus d’énigmes', 'Instructions', 'Fermer'],
     es: ['Ir al sitio', 'Descubre más puzzles', 'Instrucciones', 'Cerrar'] };
-  const COPY = '© 2026 Duncan ten Kate. ', RECHT = { en: 'All rights reserved.', nl: 'Alle rechten voorbehouden.', de: 'Alle Rechte vorbehalten.', fr: 'Tous droits réservés.', es: 'Todos los derechos reservados.' };   /* v010 */
+  const COPY = '© 2026 Duncan ten Kate · ', RECHT = { en: 'MIT License', nl: 'MIT-licentie', de: 'MIT-Lizenz', fr: 'Licence MIT', es: 'Licencia MIT' };   /* v010; v011: MIT in plaats van All rights reserved (Duncan) */
   const NAMEN = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español' };
   window.PZ_HULP_SLUIT = { en: 'Close', nl: 'Sluiten', de: 'Schließen', fr: 'Fermer', es: 'Cerrar' };
   const st = document.createElement('style'); st.id = 'pz-website-css';
