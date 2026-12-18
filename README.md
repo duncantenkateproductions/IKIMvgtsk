@@ -8,4 +8,5 @@ v008: de knop Instructions toont alle uitleg tot en met het huidige level (vanaf
 - **v004:** Go to the site verschijnt vervagend na Play en als het doolhof geladen is; daarna pas de dubbele pijl en de knipperende tekst. Alles blijft staan bij Instructions. Geen onderstreping, behalve bij aanwijzen.
 - **v005:** uitlegkaart op een vaste plek met een vaste hoogte; muziek v092 (zonder lofi en new age).
 - **v006:** 1-richting en cilinder zo moeilijk mogelijk (zelfde vensters als de playable v089/v090).
+- **v010:** rechtsonder een kleine copyrightregel '© 2026 Duncan ten Kate. All rights reserved.' (vertaald in nl, de, fr en es; niet aanklikbaar; staat net boven de knoppen onder de puzzel als hij erop zou vallen). Dezelfde regel staat bovenaan de code (`src/pagina/kop.html`).
 - **Niet hier:** de kortingscode-versie (`digitaal-3D-doolhof-website-korting-model`).

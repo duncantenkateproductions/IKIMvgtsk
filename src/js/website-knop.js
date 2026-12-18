@@ -4,13 +4,15 @@
    v002: een pijltje (omhoog, naar de knop) dat met de tekst meeknippert, beide horizontaal midden onder de knop; linksonder een kleine taalknop
    (alleen tekst, klapt omhoog uit) en daarboven Instructions (v003: was How to play)
    v004: Go to the site verschijnt vervagend na Play en zodra het doolhof geladen is, een tel later pas de dubbele pijl en de knipperende tekst; alles blijft staan bij Instructions;
-   de taallijst staat vast boven de knop; de twee knoppen staan boven de uitlegkaart als die erop valt (een tik viel daar op Overslaan) (alleen de uitlegkaarten, in een gewoon klein lettertype, niet het displaylettertype). */
+   de taallijst staat vast boven de knop; de twee knoppen staan boven de uitlegkaart als die erop valt (een tik viel daar op Overslaan) (alleen de uitlegkaarten, in een gewoon klein lettertype, niet het displaylettertype).
+   v010 (Duncan): rechtsonder een kleine copyrightregel '© 2026 Duncan ten Kate. All rights reserved.' (vertaald), niet aanklikbaar; valt hij op de knoppen onder de puzzel, dan staat hij er net boven. */
 (() => {
   const SITE = 'https://3drunner.store';
   const TXT = {
     en: ['Go to the site', 'Explore more puzzles', 'Instructions', 'Close'], nl: ['Naar de site', 'Ontdek meer puzzels', 'Instructies', 'Sluiten'],
     de: ['Zur Website', 'Entdecke mehr Rätsel', 'Anleitung', 'Schließen'], fr: ['Aller sur le site', 'Découvre plus d’énigmes', 'Instructions', 'Fermer'],
     es: ['Ir al sitio', 'Descubre más puzzles', 'Instrucciones', 'Cerrar'] };
+  const COPY = '© 2026 Duncan ten Kate. ', RECHT = { en: 'All rights reserved.', nl: 'Alle rechten voorbehouden.', de: 'Alle Rechte vorbehalten.', fr: 'Tous droits réservés.', es: 'Todos los derechos reservados.' };   /* v010 */
   const NAMEN = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español' };
   window.PZ_HULP_SLUIT = { en: 'Close', nl: 'Sluiten', de: 'Schließen', fr: 'Fermer', es: 'Cerrar' };
   const st = document.createElement('style'); st.id = 'pz-website-css';
@@ -40,7 +42,9 @@ body.gespeeld:not(.uitleg) #pzHulpKnop { display: block !important; }
 #pzTaalS .lijst { position: fixed; z-index: 20; left: 8px; bottom: 56px; display: none; flex-direction: column; background: #0D0D0D; border: 1px solid var(--hs-wit); }
 #pzTaalS.open .lijst { display: flex; }
 #pzTaalS .lijst button { text-shadow: none; white-space: nowrap; padding: 0 14px; }
-#pzTaalS .lijst button.nu { color: var(--hs-accent); }`;
+#pzTaalS .lijst button.nu { color: var(--hs-accent); }
+#pzCopy { position: fixed; z-index: 3; right: max(8px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); margin: 0; pointer-events: none; user-select: none;
+  color: var(--hs-tekst); opacity: .6; text-shadow: 0 1px 3px #000, 0 0 6px #000; font: 400 11px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; white-space: nowrap; }`;   /* v010: copyrightregel */
   document.head.appendChild(st);
   const d = document.createElement('div'); d.id = 'pzSite';
   d.innerHTML = '<a href="' + SITE + '" target="_blank" rel="noopener"></a><svg class="pz-pijl" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 10 11 3 18 10M4 18 11 11 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg><span class="pz-ex"></span>';
@@ -49,6 +53,7 @@ body.gespeeld:not(.uitleg) #pzHulpKnop { display: block !important; }
   const o = document.createElement('div'); o.id = 'pzOnder';
   o.innerHTML = '<button type="button" id="pzHulpKnop"></button><div id="pzTaalS"><div class="lijst" role="listbox">' + Object.keys(NAMEN).map(c => `<button type="button" role="option" data-t="${c}">${NAMEN[c]}</button>`).join('') + '</div><button type="button" id="pzTaalKnopS" aria-haspopup="listbox" aria-expanded="false"></button></div>';
   document.body.appendChild(o);
+  const cp = document.createElement('footer'); cp.id = 'pzCopy'; document.body.appendChild(cp);   /* v010: copyrightregel */
   const hk = o.querySelector('#pzHulpKnop'), ts = o.querySelector('#pzTaalS'), tk = o.querySelector('#pzTaalKnopS');
   const sluitTaal = () => { ts.classList.remove('open'); tk.setAttribute('aria-expanded', 'false'); };
   tk.onclick = () => { const aan = !ts.classList.contains('open'); if (aan) { const R = tk.getBoundingClientRect(), l = ts.querySelector('.lijst'); l.style.left = Math.round(R.left) + 'px'; l.style.bottom = Math.round(innerHeight - R.top) + 'px'; }   /* v004: de lijst staat vast boven de knop */
@@ -62,6 +67,10 @@ body.gespeeld:not(.uitleg) #pzHulpKnop { display: block !important; }
   const zet = () => { const L = document.getElementById('pzLogo'), c = document.documentElement.lang, t = TXT[c] || TXT.en;
     if (a.textContent !== t[0]) { a.textContent = t[0]; ex.textContent = t[1]; }
     if (hk.textContent !== t[2]) hk.textContent = t[2];
+    { const ct = COPY + (RECHT[c] || RECHT.en); if (cp.textContent !== ct) cp.textContent = ct;   /* v010: valt de regel op een knop onder de puzzel, dan net boven die knoppen */
+      cp.style.bottom = ''; const cr = cp.getBoundingClientRect();
+      const kn = [...document.querySelectorAll('.maze-controls button')].map(b => b.getBoundingClientRect()).filter(q => q.width && q.left < cr.right && q.right > cr.left && q.top < cr.bottom && q.bottom > cr.top);
+      if (kn.length) cp.style.bottom = Math.round(innerHeight - Math.min(...kn.map(q => q.top)) + 4) + 'px'; }
     const nm = NAMEN[c] || NAMEN.en; if (tk.textContent !== nm) { tk.textContent = nm; ts.querySelectorAll('.lijst button').forEach(b => b.classList.toggle('nu', b.dataset.t === (TXT[c] ? c : 'en'))); }
     /* op een smal scherm staan de pijlknoppen linksonder: dan komen de twee knoppen er net boven te staan (v003) */
     const P = document.querySelector('.maze-controls .grp-pijl'), pr = P && P.getBoundingClientRect(), ob = o.querySelector('#pzTaalS').offsetWidth + 20;
