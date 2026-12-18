@@ -537,6 +537,10 @@ button:not(#vspPaneel *) > span, a.knop > span { display: block; line-height: 1;
 .pz-kopie > .cel { flex: none; }
 /* v059: de span die PZ_TEKST_MIDDEN om losse knoptekst zet, vangt geen klikken: een klik op de tekst is een klik op de knop zelf (e.target = de knop) */
 button > .pz-tw { pointer-events: none; }
+/* v088 (Duncan): telefoon dwars: de knoppen als kolom rechts naast het doolhof (pzLayoutLig in motor-3d.js). top: auto = de plek waar de balk anders zou
+   beginnen (onder het doolhof); translateY(-100%) zet zijn onderkant daar, zodat hij naast het doolhof staat. */
+html.mobiel.pz-liggend .maze-controls { position: absolute; left: calc(100% + var(--pz-lig-gap, 24px)); top: auto; transform: translateY(-100%); width: max-content; flex-direction: column; align-items: center; }
+html.mobiel.pz-liggend body:not(.pz-knoppen-uit) .maze-game { left: calc(var(--game-x) - var(--pz-lig-dx, 0px)); }
 </style>
 <style id="playable">
 #code, .na-winst, body.gewonnen .na-winst { display: none !important; }
@@ -2447,6 +2451,27 @@ function pzLayoutMob(g, dpr, vw, vh, wacht) {   // telefoon: knoppen onderaan op
   lijnUit(); if (!wacht && typeof renderPlan === 'function' && passages) renderPlan();
   return true;
 }
+/* v088 (Duncan): telefoon dwars (liggend): de knoppen staan rechts naast het doolhof, niet eronder. De knoppenbalk wordt een kolom (pijlen boven, omhoog/omlaag
+   en de kolom eronder; CSS html.pz-liggend) en staat absoluut rechts van het spel, met zijn onderkant op dezelfde lijn als waar hij anders zou beginnen (C).
+   Het doolhof is zo groot als de hoogte toelaat; doolhof en knoppen staan samen in het midden (--pz-lig-dx schuift het spel naar links). Zijn de knoppen weg
+   (pz-knoppen-uit, bv. de uitleg van een versie), dan staat het doolhof zelf op --game-x. De rest van de indeling (PZ_LAY, pzDoel, plattegrond) werkt zoals staand. */
+function pzLayoutLig(g, dpr, vw, vh) {
+  const mc = g.querySelector('.maze-controls'); if (!mc) return false;
+  const zij = (window.PZ_MOB_MARGE_K ?? 0.1) * PZ_PX_PER_INCH, M2 = window.PZ_M2PX ?? 19, gap = Math.round(zij * 1.5), rechts = +window.PZ_LIG_RECHTS || 0;   // PZ_LIG_RECHTS: ruimte die een versie rechts vrij wil (css-px)
+  const kw = mc.offsetWidth, C = Math.round((vh - zij) * dpr) / dpr, bodem = C - M2 - Math.round(Math.max(0, +window.PZ_ONDER_RUIMTE || 0) * dpr) / dpr;
+  const breed = vw - 2 * zij - kw - gap - rechts, hoog = bodem - zij, h0 = PZ_OFS + 6;
+  /* de grootste stap waarbij het doolhof (zoals op het scherm, zie pzDoel: van 946 - 27,65 h0 tot 946 + 27 h0, en 44 h0 breed, in 1920-sten van #stage) past */
+  let k = pzStap(Math.max(80, breed) * dpr, dpr);
+  for (; k > 4; k--) { pzZetK(g, k, dpr); const U = PZ_U * PZ_S / dpr / 1920; if (54.65 * h0 * U <= hoog && 44 * h0 * U <= breed) break; }
+  const cs = pzPlanCs(PZ_MW() * PZ_S / dpr * dpr + 1), T = pzPlanT(cs), P = (cs * N + T) / dpr;
+  pzZetK(g, k, dpr); g.style.transform = 'translateX(-50%)';
+  const top = Math.round((C - pzMcOff(g, mc)) * dpr) / dpr; g.style.top = top + 'px';
+  const dx = Math.round(((kw + gap) / 2 + rechts / 2) * dpr) / dpr; g.style.setProperty('--pz-lig-dx', dx + 'px'); g.style.setProperty('--pz-lig-gap', gap + 'px');
+  window.PZ_LAY = { C, bottom: bodem, cs, ratio: 1, P };
+  window.PZ_MOB_INFO2D = { cs, marge: (vw - P) / 2 }; window.PZ_MOB_INFO3D = { k, marge: (vw - PZ_MW() * PZ_S / dpr) / 2, wens: 0 };
+  lijnUit(); if (typeof renderPlan === 'function' && passages) renderPlan();
+  return true;
+}
 function pzLayoutDesk(alleenAlsAnders) {   // desktop: schaal zoals altijd (of de slider), plattegrond even breed als 3D, onderkant op vaste ruimte boven de knoppen
   const g = document.getElementById('maze-game'), mc = g && g.querySelector('.maze-controls'); if (!mc || document.body.classList.contains('gewonnen')) return;
   const dpr = devicePixelRatio || 1, C = g.getBoundingClientRect().top + pzMcOff(g, mc), M2 = window.PZ_M2PX ?? 19;
@@ -2468,7 +2493,9 @@ function kiesMaat() {
   const dpr = window.devicePixelRatio || 1, vw = document.documentElement.clientWidth, vh = window.innerHeight, klein = vw <= 640;
   if (document.body && document.body.classList.contains('gewonnen') && window.PZ_LAY) return;
   const wacht = !document.body || document.body.classList.contains('wacht');
-  if (window.PZ_MOB) { if (pzLayoutMob(g, dpr, vw, vh, wacht)) return;
+  if (window.PZ_MOB) { const lig = vw > vh && !wacht; document.documentElement.classList.toggle('pz-liggend', lig);   /* v088: telefoon dwars: knoppen rechts */
+    if (lig && pzLayoutLig(g, dpr, vw, vh)) return; g.style.removeProperty('--pz-lig-dx');
+    if (pzLayoutMob(g, dpr, vw, vh, wacht)) return;
     g.style.top = ''; g.style.transform = ''; { let tw = vw; try { tw = window.top.document.documentElement.clientWidth || vw; } catch (_) {} pzZetK(g, pzStap((tw - 32) * dpr, dpr), dpr); } lijnUit(); return; }   /* v015: mobiel ook één schaal (browserbreedte) */
   g.style.transform = '';   /* v064: top blijft: daar staat de verschuiving voor de marge onder de schuine pijlen (pzMargeOnder) */
   const VT = (() => { try { const t = window.top; return Math.min(t.document.documentElement.clientWidth || t.innerWidth, t.innerHeight); } catch (_) { return PZ_VMIN(); } })();   /* gecombineerd v015: één schaal, gemeten aan het browservenster */
@@ -5031,7 +5058,7 @@ var balKZ;
       const animeert = () => !!(mc.getAnimations && mc.getAnimations({ subtree: true }).some(an => an.playState === 'running' && an.effect && isFinite(an.effect.getComputedTiming().endTime)));
       const snap = () => { const a = document.getElementById('dir0'), st = document.getElementById('stage'); if (!mc || !a || !st || animeert()) return; const dp = devicePixelRatio || 1; snapB(dp); const gpP = mc.querySelector('.grp-pijl'), gpT = gpP ? gpP.style.transform : ''; if (gpP) { gpP.style.transform = 'none'; gpP.style.translate = ''; }   /* v005: de verschuiving (zie hieronder) telt niet mee bij het centreren van de balk */   /* v163: centreren zonder de platte projectie */
         let L = 1e9, Rr = -1e9; for (const el of mc.querySelectorAll('#controls button, .grp-laag button, .pcol button')) { const q = el.getBoundingClientRect(); if (!q.width) continue; const cs = getComputedStyle(el), x = cs.outlineStyle === 'none' ? 0 : parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset); L = Math.min(L, q.left - x); Rr = Math.max(Rr, q.right + x); }
-        const sr = st.getBoundingClientRect(), doel = (sr.left + sr.right) / 2, mid = (L + Rr) / 2 - vx;   // zichtbare knoppen midden op de as van het doolhof/de plattegrond
+        const sr = st.getBoundingClientRect(), mid = (L + Rr) / 2 - vx, doel = document.documentElement.classList.contains('pz-liggend') ? mid : (sr.left + sr.right) / 2;   /* v088: telefoon dwars: de balk staat naast het doolhof (niet centreren) */   // zichtbare knoppen midden op de as van het doolhof/de plattegrond
         const r = (mc.querySelector('.grp-rechts') || a).getBoundingClientRect(), bx = r.left - vx, by = r.top - vy,   /* v052: hele schermpixels gemeten aan de (niet schuine) rechtergroep */ cx = doel - mid, nx = Math.round((bx + cx) * dp) / dp - bx, ny = Math.round(by * dp) / dp - by;
         if (gpP) gpP.style.transform = gpT; if (Math.abs(nx - vx) > 1e-3 || Math.abs(ny - vy) > 1e-3) { vx = nx; vy = ny; mc.style.translate = `${vx}px ${vy}px`; }
         if (gpP) { gpP.style.translate = ''; let l = 1e9, b = -1e9; for (const el of gpP.querySelectorAll('button')) { const q = el.getBoundingClientRect(); if (q.width) { l = Math.min(l, q.left); b = Math.max(b, q.bottom); } }   /* v005: schuine pijlen niet afgesneden door de schermrand */
@@ -8342,7 +8369,7 @@ function pzAlleLagen(opt = {}) {
   let splitAan = false, splitRuimte = 0;
   const liggend = () => innerWidth > innerHeight;
   const splitMaat = () => { const mob = !!window.PZ_MOB, m = mob ? 16 : 32, top0 = Math.max(12, 0) + 40 + (mob ? 20 : 28);   // onder het levelbordje rechtsboven (40 px hoog)
-    if (liggend()) { const x = Math.round(innerWidth / 2), w = Math.min(620, innerWidth - x - 2 * m); return { lig: true, x, kx: x + m, ky: top0, kw: w }; }
+    if (liggend()) { const x = Math.round(innerWidth / 2), w = Math.min(620, innerWidth - x - 2 * m - (+window.PZ_LIG_RECHTS || 0));   /* v017: telefoon dwars: niet onder Instructions en de taalknop rechts */ return { lig: true, x, kx: x + m, ky: top0, kw: w }; }
     kaart.style.width = (innerWidth - 2 * m) + 'px'; vasteH(); const h = kaart.offsetHeight || 260, y = Math.round(innerHeight - h - m - 8);
     return { lig: false, y, kx: m, ky: y + m, kw: innerWidth - 2 * m }; };
   const splitIndeling = () => { const g = document.getElementById('maze-game'); if (!g) return;
@@ -8783,6 +8810,7 @@ function pzAlleLagen(opt = {}) {
   const NAMEN = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español' };
   window.PZ_WEB_TXT = TXT;   /* v015: ook voor levels-en-uitleg.js (Instructions en Back to the game) */
   window.PZ_HULP_SLUIT = Object.fromEntries(Object.entries(TXT).map(([k, v]) => [k, v[2]]));   /* v015: de laatste knop van Instructions = Back to the game */
+  if (window.PZ_MOB) window.PZ_LIG_RECHTS = 56;   /* v017: telefoon dwars: rechts ruimte voor Instructions en de taalknop (basismodel v088 zet de knoppen naast het doolhof) */
   const MOB = !!window.PZ_MOB, SYS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
   const st = document.createElement('style'); st.id = 'pz-website-css';
   st.textContent = `html body #pzTaalW { display: none !important; }

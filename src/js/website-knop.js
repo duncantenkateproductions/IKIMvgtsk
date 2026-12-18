@@ -23,6 +23,7 @@
   const NAMEN = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español' };
   window.PZ_WEB_TXT = TXT;   /* v015: ook voor levels-en-uitleg.js (Instructions en Back to the game) */
   window.PZ_HULP_SLUIT = Object.fromEntries(Object.entries(TXT).map(([k, v]) => [k, v[2]]));   /* v015: de laatste knop van Instructions = Back to the game */
+  if (window.PZ_MOB) window.PZ_LIG_RECHTS = 56;   /* v017: telefoon dwars: rechts ruimte voor Instructions en de taalknop (basismodel v088 zet de knoppen naast het doolhof) */
   const MOB = !!window.PZ_MOB, SYS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
   const st = document.createElement('style'); st.id = 'pz-website-css';
   st.textContent = `html body #pzTaalW { display: none !important; }

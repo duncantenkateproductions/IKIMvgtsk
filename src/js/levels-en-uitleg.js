@@ -443,7 +443,7 @@
   let splitAan = false, splitRuimte = 0;
   const liggend = () => innerWidth > innerHeight;
   const splitMaat = () => { const mob = !!window.PZ_MOB, m = mob ? 16 : 32, top0 = Math.max(12, 0) + 40 + (mob ? 20 : 28);   // onder het levelbordje rechtsboven (40 px hoog)
-    if (liggend()) { const x = Math.round(innerWidth / 2), w = Math.min(620, innerWidth - x - 2 * m); return { lig: true, x, kx: x + m, ky: top0, kw: w }; }
+    if (liggend()) { const x = Math.round(innerWidth / 2), w = Math.min(620, innerWidth - x - 2 * m - (+window.PZ_LIG_RECHTS || 0));   /* v017: telefoon dwars: niet onder Instructions en de taalknop rechts */ return { lig: true, x, kx: x + m, ky: top0, kw: w }; }
     kaart.style.width = (innerWidth - 2 * m) + 'px'; vasteH(); const h = kaart.offsetHeight || 260, y = Math.round(innerHeight - h - m - 8);
     return { lig: false, y, kx: m, ky: y + m, kw: innerWidth - 2 * m }; };
   const splitIndeling = () => { const g = document.getElementById('maze-game'); if (!g) return;
