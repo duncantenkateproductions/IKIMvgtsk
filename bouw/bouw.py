@@ -2,6 +2,7 @@
 # bouw.py — stelt de websiteversie samen uit de onderdelen (git-submodules in onderdelen/) en het eigen deel (src/), in de volgorde van
 # bouw/onderdelen.json. Gebruik: git submodule update --init; (cd bouw && npm install); python3 bouw/bouw.py
 # Uitvoer: uitvoer/doolhof-website.html (verkleind, zonder ontwikkelbalk) en uitvoer/doolhof-website-bron.html (leesbaar).
+# v012: ook docs/index.html (zelfde bestand), docs/CNAME (game.3drunner.store) en docs/.nojekyll voor GitHub Pages (main, map /docs).
 # v001: gebaseerd op de YouTube-playable (v086), zonder de YouTube-controles: een website mag een link naar buiten hebben (src/js/website-knop.js).
 import json, os, subprocess, sys
 HIER = os.path.dirname(os.path.abspath(__file__)); WORTEL = os.path.dirname(HIER)
@@ -25,3 +26,9 @@ t = open(klein, encoding='utf-8').read()
 t = t.replace('</head>', '<style id="pz-uitgave">html body #pdev,html body #vspPaneel{display:none!important}</style></head>', 1)
 open(klein, 'w', encoding='utf-8').write(t)
 print('websiteversie:', klein, len(t.encode('utf-8')), 'bytes; ontwikkelbalk en -panelen uit')
+# v012: GitHub Pages serveert main, map /docs, op https://game.3drunner.store
+docs = os.path.join(WORTEL, 'docs'); os.makedirs(docs, exist_ok=True)
+open(os.path.join(docs, 'index.html'), 'w', encoding='utf-8').write(t)
+open(os.path.join(docs, 'CNAME'), 'w', encoding='utf-8').write('game.3drunner.store\n')
+open(os.path.join(docs, '.nojekyll'), 'w', encoding='utf-8').write('')
+print('GitHub Pages:', os.path.join(docs, 'index.html'))
