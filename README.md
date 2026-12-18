@@ -12,4 +12,5 @@ v008: de knop Instructions toont alle uitleg tot en met het huidige level (vanaf
 - **v011:** de copyrightregel is nu '© 2026 Duncan ten Kate · MIT License' (vertaald), en bovenaan de code 'Copyright (c) 2026 Duncan ten Kate. MIT License', in plaats van All rights reserved (Duncan).
 - **v012:** `bouw.py` zet het spel ook in `docs/index.html`, met `docs/CNAME` (game.3drunner.store) en `docs/.nojekyll`. GitHub Pages serveert `main`, map `/docs`. Commit `docs/` mee na elke bouw.
 - **v013:** in de licentie (LICENSE, bovenaan de code en de zichtbare regel) staat overal de naam Duncan ten Kate.
+- **v014:** onder de copyrightregel in LICENSE en bovenaan de code staat ook "Concept and design: Duncan ten Kate".
 - **Niet hier:** de kortingscode-versie (`digitaal-3D-doolhof-website-korting-model`).
