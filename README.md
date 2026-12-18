@@ -10,4 +10,5 @@ v008: de knop Instructions toont alle uitleg tot en met het huidige level (vanaf
 - **v006:** 1-richting en cilinder zo moeilijk mogelijk (zelfde vensters als de playable v089/v090).
 - **v010:** rechtsonder een kleine copyrightregel '© 2026 Duncan ten Kate. All rights reserved.' (vertaald in nl, de, fr en es; niet aanklikbaar; staat net boven de knoppen onder de puzzel als hij erop zou vallen). Dezelfde regel staat bovenaan de code (`src/pagina/kop.html`).
 - **v011:** de copyrightregel is nu '© 2026 Duncan ten Kate · MIT License' (vertaald), en bovenaan de code 'Copyright (c) 2026 Duncan ten Kate. MIT License', in plaats van All rights reserved (Duncan).
+- **v012 (GitHub Pages):** `bouw.py` zet de verkleinde uitvoer ook in `docs/index.html`, met `docs/CNAME` (game.3drunner.store) en `docs/.nojekyll`. GitHub Pages publiceert vanaf `main`, map `/docs`. Bij one.com staat een CNAME-record `game` naar `duncantenkateproductions.github.io`. Commit `docs/` mee na elke bouw.
 - **Niet hier:** de kortingscode-versie (`digitaal-3D-doolhof-website-korting-model`).
