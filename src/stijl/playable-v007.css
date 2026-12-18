@@ -1,0 +1,255 @@
+/* ===== playable v007 (basis v005) ===== */
+/* v005: lettertype 3D Runner Editor Black (alleen letters, cijfers en accenten: leestekens vallen terug op het systeemlettertype); v026: kleuren via var(--hs-...) uit de huisstijl */
+/* v026: het lettertype (@font-face '3DR') en --fnt komen uit de huisstijl-repository (src/lettertype.css) */
+html body { font-family: var(--fnt); }
+#vspPaneel, #pdev { font-family: system-ui, -apple-system, sans-serif; }
+/* geen 'nieuw doolhof', geen terugknop, geen taalmenu, geen 'meer besturing', geen externe links (Playables). v004: reset is terug (level opnieuw) */
+#pzTerug, #pzTaalKies, #meerPuzzels, .na-winst, .hint.meer, .tik-hint, #code { display: none !important; }
+html.pz-yt #vspPaneel, html.pz-yt #pdev { display: none !important; }
+html.pz-pauze *, html.pz-pauze *::before, html.pz-pauze *::after { animation-play-state: paused !important; }
+#pzLogo { transition: opacity .5s ease; }
+/* v004: geen starttekst (alleen Play) */
+.pz-start-titel { display: none !important; }
+/* v004: geen dubbele rand meer om knoppen (ook niet in het scherpe pijlen-canvas: dat leest de outline uit de stijl) */
+html body button, html body a.knop, html body .pz-taal, html body .pu-k { outline: none !important; }
+/* winnen: knoppen houden hun plek (geen verspringend doolhof); v043: en blijven zichtbaar (uitgeschakeld). Pas na het laatste level (einde) gaan ze weg */
+body.gewonnen .maze-controls { display: flex !important; }
+/* v053: na het laatste level gaan de knoppen weg met PZ_KNOPPEN_WEG (geanimeerd), niet meer in één keer onzichtbaar */
+/* uitleg: speelindeling; v043: de knoppen blijven zichtbaar, maar doen niets (de kaart heeft eigen voorbeeldknoppen) */
+body.uitleg #controls > *, body.uitleg .maze-controls > .grp-rechts { pointer-events: none !important; }
+body.uitleg .maze-game h1 { visibility: hidden; }
+/* niveau-label */
+#pzLvl { position: fixed; z-index: 6; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translate(-50%, calc(-100% - 24px)); display: flex; align-items: center; gap: .5em;
+  padding: 6px 14px; border-radius: 999px; background: rgba(13, 31, 63, .82); color: var(--hs-tekst); font: 600 13px/1 var(--fnt); letter-spacing: .02em;
+  transition: transform .6s cubic-bezier(.34, 1.56, .64, 1); pointer-events: none; white-space: nowrap; }
+#pzLvl.aan { transform: translate(-50%, 0); }
+#pzLvl .lv-n { color: var(--hs-accent); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+#pzLvl .lv-een, #pzLvl .lv-cil { display: none; width: 1.3em; height: 1.3em; }
+#pzLvl.een .lv-een, #pzLvl.cil .lv-cil { display: block; }
+/* uitlegkaart (op de plek van de knoppen) */
+#pzUitleg { position: fixed; z-index: 10000; left: 50%; width: min(460px, calc(100vw - 2 * var(--zij, 16px))); transform: translate(-50%, 0); pointer-events: none; }
+#pzUitleg[hidden] { display: none; }
+#pzUitleg .pu-kaart { pointer-events: auto; background: rgba(9, 20, 42, .9); border: 4px solid var(--hs-tekst); border-radius: 14px; padding: 14px 14px 12px;   /* v036: dikke rand zoals de laag bij 'alle lagen' (4 px), in het wit van de uitlegtekst */
+  color: var(--hs-tekst); font-family: var(--fnt); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+#pzUitleg.in .pu-kaart { animation: puIn .55s cubic-bezier(.34, 1.56, .64, 1) both; }
+#pzUitleg.uit .pu-kaart { animation: puUit .38s cubic-bezier(.55, 0, .9, .4) both; }
+@keyframes puIn { from { opacity: 0; transform: translateY(40px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes puUit { to { opacity: 0; transform: translateY(60px) scale(.94); } }
+#pzUitleg .pu-rij { display: flex; gap: 14px; align-items: center; }
+#pzUitleg .pu-vis { flex: none; width: 112px; min-height: 84px; display: flex; align-items: center; justify-content: center; }
+#pzUitleg .pu-tekst { flex: 1; min-width: 0; }
+#pzUitleg .pu-titel { font-weight: 700; font-size: 16px; margin: 0 0 4px; }
+#pzUitleg .pu-zin { font-size: 14px; line-height: 1.4; opacity: .92; }
+#pzUitleg .pu-toets { font-size: 12px; opacity: .65; margin-top: 4px; }
+#pzUitleg .pu-toets:empty { display: none; }
+@media (hover: none), (pointer: coarse) { #pzUitleg .pu-toets { display: none; } }
+#pzUitleg .pu-stap { animation: puStap .35s ease both; }
+@keyframes puStap { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+#pzUitleg .pu-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+#pzUitleg .pu-nav button { height: 48px; padding: 0 20px; font-size: 15px; font-weight: 700; }   /* v075: minstens 48 px hoog (Google/YouTube: aanraakdoelen; was 34 px) */
+#pzUitleg .pu-skip { background: transparent !important; color: var(--hs-tekst) !important; opacity: .7; }
+/* v031: geluidsknop op de uitlegkaart (rechtsboven): opent het menu van het basismodel met muziek en effecten */
+#pzUitleg .pu-kaart { position: relative; }
+#pzUitleg .pu-titel { padding-right: 42px; }   /* v075: de titel loopt niet onder het raakvlak van de geluidsknop */
+#pzUitleg .pu-geluid { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; background: transparent !important; color: var(--hs-tekst) !important; opacity: .8; outline: none; }
+#pzUitleg .pu-geluid svg { width: 20px; height: 20px; display: block; }
+#pzUitleg .pu-geluid { z-index: 2; } #pzUitleg .pu-geluid::before { content: ''; position: absolute; inset: -8px; }   /* v075: het pictogram blijft 32 px, maar het raakvlak is 48 x 48 px (Google/YouTube: aanraakdoelen); er staat niets anders naast. ::after is de binnenlamp van het basismodel */
+#pzUitleg .pu-geluid.open, #pzUitleg .pu-geluid:focus-visible { opacity: 1; background: rgba(207, 227, 247, .16) !important; }
+@media (hover: hover) { #pzUitleg .pu-geluid:hover { opacity: 1; background: rgba(207, 227, 247, .16) !important; } }
+#pzUitleg .pu-volg { background: var(--ijs, var(--hs-knop)) !important; color: var(--hs-knop-tekst); }
+#pzUitleg .pu-knoppen { display: flex; gap: 8px; }   /* v042: Back naast Next */
+#pzUitleg .pu-terug { background: transparent !important; color: var(--hs-tekst) !important; box-shadow: inset 0 0 0 2px rgba(230, 239, 255, .5); }
+#pzUitleg .pu-terug[hidden] { display: none; }
+@media (hover: hover) { html body #pzUitleg .pu-terug:hover { box-shadow: inset 0 0 0 2px var(--hs-accent); color: var(--hs-accent) !important; } }
+#pzUitleg .pu-stip { display: flex; gap: 6px; }
+#pzUitleg .pu-stip i { width: 7px; height: 7px; border-radius: 50%; background: var(--hs-tekst); opacity: .28; transition: opacity .3s, background-color .3s; }
+#pzUitleg .pu-stip i.aan { opacity: 1; background: var(--hs-accent); }
+/* compacte kaart (lage schermen, bv. 854x480 of 32:9): kleiner beeldje, kleinere letters, geen toetsenregel */
+#pzUitleg.kort .pu-kaart { padding: 9px 12px 8px; border-radius: 12px; }
+#pzUitleg.kort .pu-rij { gap: 10px; }
+#pzUitleg.kort .pu-vis { zoom: .72; }
+#pzUitleg.kort .pu-titel { font-size: 14px; margin-bottom: 2px; }
+#pzUitleg.kort .pu-zin { font-size: 12.5px; line-height: 1.32; }
+#pzUitleg.kort .pu-toets { display: none; }
+#pzUitleg.kort .pu-nav { margin-top: 7px; }
+#pzUitleg.kort .pu-nav button { height: 48px; padding: 0 18px; font-size: 14px; }   /* v075: was 30 px */
+/* mini-knoppen in de uitleg: zelfde stijl als de echte (zonder dubbele rand) */
+.pu-k { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 7px; background: var(--ijs, var(--hs-knop));
+  color: var(--hs-knop-tekst); font: 700 11px/1 var(--fnt); transition: background-color .12s, transform .12s; }
+.pu-k svg { width: 15px; height: 15px; display: block; }
+.pu-k.druk { background: var(--knop); transform: scale(.92); }
+.pu-k.nee { background: var(--hs-nee); }
+.pu-k.rond { border-radius: 50%; width: 30px; padding: 0; }
+.pu-k.klik { cursor: pointer; }
+/* pijlen: ruimte ertussen; altijd schuin in het vloervlak zoals de echte pijlknoppen (de uitleg is altijd isometrisch) */
+.pu-pad { display: grid; grid-template-columns: repeat(3, 30px); grid-auto-rows: 30px; gap: 7px; transition: transform .45s cubic-bezier(.3, 0, .2, 1);
+  transform: matrix(0.8944, 0.4472, -0.5547, 0.8321, 0, 0); }
+.pu-kol { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+/* omhoog/omlaag in de uitleg: vierkante knoppen met een zwarte driehoek (zoals de echte knoppen) */
+.pu-k.pu-drie { width: 30px; padding: 0; }
+.pu-k.pu-drie svg { width: var(--pu-dr, 12px); height: var(--pu-dr, 12px); }   /* v051: grootte van de echte driehoek (was 20 px, bijna twee keer te groot) */
+.pu-pad .pu-k svg { width: var(--pu-pijl, 15px); height: var(--pu-pijl, 15px); }   /* v051: pijl zo groot als op de echte knop */
+.pu-tik { position: relative; width: 56px; height: 56px; }
+.pu-tik { display: block; overflow: visible; }   /* v060: svg: stip en ring delen hun middelpunt */
+.pu-tik circle { fill: var(--hs-accent); }
+.pu-tik .pu-tik-r { fill: none; stroke: var(--hs-accent); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: puRimpel 1.4s ease-out infinite; }
+@keyframes puRimpel { from { transform: scale(.6); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+/* finish: zelfde groen als in het spel (kleuren van het finishblok: boven, links, rechts), knippert zoals het blok */
+.pu-fin { width: 54px; height: 54px; animation: goalPulseUit 1.8s ease-in-out infinite; }
+@keyframes goalPulseUit { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.pu-band { position: relative; width: 104px; height: 30px; background: rgba(13, 31, 63, .9); overflow: hidden; border-radius: 3px; }
+.pu-band svg { position: absolute; left: -15px; top: 0; width: 140px; height: 30px; animation: puBand .9s linear infinite; }
+@keyframes puBand { from { transform: translateX(0); } to { transform: translateX(15px); } }
+.pu-wis { width: 48px; height: 48px; }
+.pu-wis path { animation: puKnip 1.1s ease-in-out infinite; }
+@keyframes puKnip { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.pu-cil { width: 112px; height: 84px; }
+/* v005: afbeeldingen van vloerobjecten in dezelfde isometrische projectie als het spel (dezelfde matrix als de pijlknoppen) */
+.pu-band, .pu-wis, .pu-tik { transform: matrix(0.8944, 0.4472, -0.5547, 0.8321, 0, 0); }
+.pu-band { transform: matrix(0.8944, 0.4472, -0.5547, 0.8321, 0, 0) scale(.8); }
+/* ontgrendeld */
+#pzOntgrendel { position: fixed; z-index: 8; left: 50%; top: 22%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; color: var(--hs-wit); font-family: var(--fnt); }
+#pzOntgrendel[hidden] { display: none; }
+#pzOntgrendel .on-k { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--hs-accent); font-weight: 700; }
+#pzOntgrendel .on-t { font-size: clamp(22px, 5vw, 34px); font-weight: 800; margin-top: 6px; text-shadow: 0 0 18px rgba(0, 236, 192, .55); }
+#pzOntgrendel.aan { animation: onIn 2.4s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes onIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } 26% { transform: translate(-50%, -50%) scale(1); }
+  82% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -62%) scale(.98); } }
+/* winst */
+#done > :not(#pzWin) { display: none !important; }
+#done { padding: 18px 22px 16px; border-radius: 16px; background: rgba(9, 20, 42, .82); text-shadow: none !important; }
+#done .pz-w-t { display: block; font-size: var(--korting-f, 18px); font-weight: 700; margin-bottom: 12px; }
+#done .pz-w-s { display: block; font-size: 13px; opacity: .8; margin: -6px 0 12px; }
+#done button { height: max(48px, var(--rij, 40px));   /* v075: minstens 48 px */ padding: 0 22px; font-size: var(--knop-font, 13px); font-weight: 700; background: var(--ijs, var(--hs-knop)) !important; color: var(--hs-knop-tekst); }
+body.gewonnen #done { animation: doneIn .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes doneIn { from { opacity: 0; transform: translate(-50%, -40%) scale(.9); } to { opacity: 1; transform: translate(-50%, -50%); } }
+/* TIJDELIJK (PZ_SKIP_KNOP), v021: ontwikkelbalk linksboven: naar een stap, Oplossen, Opnieuw, levens, timer-schuif (uiterlijk niet belangrijk) */
+#pzDev { position: fixed; z-index: 9994; left: 8px; top: calc(8px + env(safe-area-inset-top)); display: none; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  max-width: min(440px, calc(100vw - 16px)); padding: 5px 7px; border-radius: 8px; background: rgba(13, 31, 63, .92); color: var(--hs-tekst); font: 12px/1.3 system-ui, sans-serif; }
+html body.gespeeld #pzDev { display: flex; }
+html body #pzDev button, html body #pzDev select { font: inherit; height: auto; min-height: 0; padding: 2px 7px; border: 0; border-radius: 5px; background: var(--hs-wit); color: var(--hs-knop-tekst); box-shadow: none; }
+#pzDev select { max-width: 190px; }
+#pzDev input { width: 92px; vertical-align: middle; }
+#pzDev .d-i { flex-basis: 100%; opacity: .8; font-size: 11px; }
+html.mobiel #pzDev { top: calc(86px + env(safe-area-inset-top)); }
+/* v035: stappenteller rechtsboven (levens en timer zijn weg); dezelfde opmaak in de uitleg (.pu-teller) */
+#pzStap, #pzUitleg .pu-teller { display: flex; align-items: center; gap: .5em; padding: 6px 14px; border-radius: 999px; background: rgba(13, 31, 63, .82); color: var(--hs-tekst); font: 600 13px/1 var(--fnt); letter-spacing: .02em; white-space: nowrap; }
+#pzStap { position: fixed; z-index: 6; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); pointer-events: none; transform: translateY(calc(-100% - 24px)); transition: transform .6s cubic-bezier(.34, 1.56, .64, 1); }
+#pzStap.aan { transform: translateY(0); }
+#pzStap .st-l, #pzUitleg .pu-teller .st-l { color: var(--hs-accent); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+#pzStap .st-n, #pzUitleg .pu-teller .st-n { min-width: 1.4em; text-align: right; font-variant-numeric: tabular-nums; }
+/* v035: eindscherm: tijd, stappen en beste score */
+#done .pz-w-sc { display: flex; flex-direction: column; gap: 5px; margin: 0 0 14px; }
+#done .pz-w-r { display: flex; justify-content: space-between; gap: 22px; font-size: 14px; }
+#done .pz-w-r i { font-style: normal; opacity: .75; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; align-self: center; }
+#done .pz-w-r b { font-weight: 700; font-variant-numeric: tabular-nums; }
+#done .pz-w-r.nw b { color: var(--hs-accent); }
+/* playable-ontwikkelpaneel (alleen lokaal) */
+#pdev { position: fixed; left: 8px; bottom: 8px; z-index: 9995; background: rgba(13, 31, 63, .94); color: var(--hs-tekst); border-radius: 8px; padding: 6px 10px; font: 12px/1.35 system-ui, sans-serif; max-width: 300px; }
+#pdev.dicht > div { display: none; }
+#pdev button, #pdev select { font: inherit; }
+#pdev > button { background: var(--hs-wit); color: var(--hs-knop-tekst); border-radius: 6px; padding: 3px 8px; }
+#pdev label { display: block; margin: 6px 0; }
+#pdev .pd-info { opacity: .75; margin-top: 4px; white-space: pre-wrap; }
+/* ontwikkelknoppen (alleen lokaal) op de telefoon rechtsboven: niet over het niveau-label of de knoppen */
+html.mobiel #vspPaneel.dicht { left: auto !important; right: 8px !important; transform: none !important; top: calc(8px + env(safe-area-inset-top)) !important; }
+html.mobiel #pdev { left: auto; right: 8px; bottom: auto; top: calc(52px + env(safe-area-inset-top)); }
+/* ===== v007 ===== */
+/* alle knoppen dezelfde hoekradius (ook de draaiknop: een afgeronde vierkante knop zoals de andere) */
+/* groen oplichten bij de muis erover: ook Play, Volgende/Start in de uitleg en Verder/Opnieuw spelen na winst */
+@media (hover: hover) { html body #pzPlay:hover, html body #pzUitleg .pu-volg:hover, html body #done button:hover { background: var(--vul, var(--knop)) !important; } }
+/* startscherm: grote titel + lokzin boven het doolhof; Play flink groter */
+#pzKop { position: fixed; z-index: 4; left: 0; right: 0; margin: 0 auto; top: calc(env(safe-area-inset-top) + 2.5vh); width: max-content; max-width: calc(100vw - 24px); text-align: center; pointer-events: none;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; --kopL: clamp(88px, 11vw, 136px); column-gap: calc(var(--kopL) * .26); visibility: hidden; }   /* v039: logo + titel + lokzin; geen transform, zodat het logo de plek kan meten */   /* v041: plek en maat uit pasKop(); meer ruimte tussen logo en titel */
+#pzKop.zicht { visibility: visible; }
+body.gespeeld #pzKop { opacity: 0; transition: opacity .45s ease; }
+#pzKop .k0 { display: block; width: var(--kopL); aspect-ratio: 936.1 / 768.3; }   /* plek van het logo (het logo zelf is #pzLogo) */
+#pzKop .k1 { display: block; font: 900 calc(var(--kopL) * .38)/1 var(--fnt); color: var(--hs-wit); letter-spacing: .05em; transform: translateX(100vw); }   /* v039: alleen wit, geen gloed */   /* v041: schuift van rechts in (PZ_TITEL_IN) */
+#pzKop.k1-in .k1 { transform: none; transition: transform calc(.7s * var(--pz-intro, 1)) cubic-bezier(.16, .84, .3, 1); }   /* v073: tempo van de opening */
+#pzKop .k2 { display: block; flex: 0 0 100%; margin-top: calc(var(--kopL) * .16); font: 700 clamp(14px, 1.8vw, 21px)/1.25 var(--fnt); color: var(--hs-accent); letter-spacing: .05em; text-wrap: balance; opacity: 0; transition: opacity calc(.45s * var(--pz-intro, 1)) ease;
+  text-shadow: 0 0 2px #000, 0 0 5px rgba(0, 0, 0, .95), 0 0 12px rgba(0, 0, 0, .9), 0 0 22px rgba(0, 0, 0, .75); }   /* v041: mag over de puzzel, met een donkere schaduw rondom */
+body.speelklaar #pzKop .k2 { opacity: 1; }
+/* v041: taalknop exact als op de website (sitekop.css: .taal, .taalKnop, .taalMenu); maten zet de playable (mm-systeem van de website), alleen op het startscherm */
+#pzTaalW { position: fixed; z-index: 7; right: calc(env(safe-area-inset-right) + var(--tX, 24px)); top: calc(env(safe-area-inset-top) + var(--tY, 24px)); height: var(--knopH); background: #E6EFFF; border-radius: var(--kr, 5px);
+  outline: var(--tR) solid #fff; outline-offset: var(--ro); transition: outline-color .15s, opacity .45s; opacity: 0; pointer-events: none; }
+body.speelklaar:not(.gespeeld) #pzTaalW { opacity: 1; pointer-events: auto; }
+#pzTaalW.open { height: auto; outline-color: var(--hs-accent, #00ECC0); }
+@media (hover: hover) { #pzTaalW:hover { outline-color: var(--hs-accent, #00ECC0); } }
+#pzTaalW:not(.open) .taalMenu { display: none; }
+#pzTaalW.open .taalMenu { animation: pzTaalIn .24s cubic-bezier(.6, 0, .2, 1) both; } @keyframes pzTaalIn { from { opacity: 0; translate: 0 -6px; } }
+#pzTaalW .taalMenu button:last-child { border-radius: 0 0 var(--kr) var(--kr); }
+#pzTaalW button { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: .45em; width: 100%; height: var(--knopH); color: #0D1F3F; font: 700 var(--kf, 13px)/1 var(--fnt-smal, system-ui), sans-serif; cursor: pointer; padding: 0 calc(var(--knopH) * .42); -webkit-tap-highlight-color: transparent; }
+#pzTaalW .taalMenu { display: flex; flex-direction: column; }
+#pzTaalW .taalMenu button.nu { text-decoration: underline; text-underline-offset: .2em; }
+@media (hover: hover) { #pzTaalW.open .taalMenu button:hover, #pzTaalW.open .taalMenu button:hover * { background-color: var(--hs-mag, #FF16A0) !important; color: #fff !important; } }
+#pzTaalW .taalMenu button:focus-visible { background: var(--hs-mag, #FF16A0); color: #fff; }
+#pzTaalW.ring { outline-color: transparent; animation: pzTaalRing 900ms ease both; } @keyframes pzTaalRing { 0% { outline-color: transparent; } 40% { outline-color: var(--hs-accent, #00ECC0); } 100% { outline-color: #fff; } }
+@media (prefers-reduced-motion: reduce) { #pzTaalW, #pzTaalW.ring { transition: none; animation: none; } }
+/* v052: hier stond een kapotte kopie van de hover-regel (met een losse '}'); die slokte de regel erna op. Weg: de hover-regel staat al hoger. */
+/* startscherm: grote titel + lokzin boven het doolhof; Play flink groter */
+html body #pzPlay { height: max(58px, calc(var(--rij, 40px) * 1.5)) !important; padding: 0 max(36px, calc(var(--rij, 40px) * .85)) !important; font-size: max(22px, calc(var(--knop-font, 13px) * 1.75)) !important; }
+/* uitleg: mini-knoppen op schaal (tussenruimte en hoekradius uit de echte knoppen, gezet in miniMaat) */
+html body .pu-pad { gap: var(--pu-gap, 7px); }
+html body .pu-kol { gap: var(--pu-gap, 6px); }
+html body .pu-k, html body .pu-k.rond { border-radius: var(--pu-r, 7px); }
+/* tik-icoon gewoon plat en rond (niet schuin) */
+html body .pu-tik { transform: none; }
+/* uitleg 'witte pijltjes': kaartbeeld (de plattegrond naast het 3D-doolhof zelf zit in het basismodel: spelverloop.css) */
+.pu-witp { width: 72px; height: 72px; }   /* v051: groter, nu de pijltjes de echte verhoudingen hebben */
+/* v007: grijze schuifblokken: label-icoon, uitleg-icoon, blokken glijden in de plattegrond, schuifvak licht op */
+#pzLvl .lv-blok { display: none; width: 1.3em; height: 1.3em; }
+#pzLvl.blok .lv-blok { display: block; }
+/* v022: nummerknoppen: pictogram in het niveaulabel en uitlegbeelden (knop isometrisch zoals in 3D; deksel vaagt in en uit) */
+#pzLvl .lv-knop { display: none; width: 1.3em; height: 1.3em; }
+#pzLvl.knop .lv-knop { display: block; }
+.pu-knop { width: 48px; height: 48px; transform: matrix(0.8944, 0.4472, -0.5547, 0.8321, 0, 0); }
+.pu-deur { width: 100px; height: 46px; }
+.pu-deur .pu-deksel { animation: pzDeksel 1.8s ease-in-out infinite; }
+.pu-blok { width: 62px; height: 75px; }
+/* v042: vloersymbolen in de isometrie van het spel (vloerplaat + symbool; de svg is al isometrisch, dus geen CSS-matrix) */
+.pu-iso { display: block; height: auto; transform: none !important; }
+svg.pu-iso.pu-fin { width: 60px; height: auto; animation: none; } .pu-fin .pu-finb { animation: puFinKnip 1.8s ease-in-out infinite; }
+@keyframes puFinKnip { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
+.pu-band2 { width: 108px; } .pu-wis2, .pu-draai2, .pu-tegel2 { width: 66px; } .pu-gat2 { width: 66px; }
+.pu-iso .pu-knip { animation: puKnip 1.1s ease-in-out infinite; }
+
+/* v053: eindscherm in stappen (zie einde() in levels-en-uitleg.js): het venster valt omlaag, teksten schuiven in van de rand van het venster,
+   de waarden worden getypt (elk teken staat al op zijn plek, onzichtbaar), Play again schuift van onder in */
+#done.pz-eind { overflow: hidden; }
+body.gewonnen #done.pz-eind { animation: none; }
+#done.pz-eind .pz-t { visibility: hidden; }
+#done.pz-eind .pz-t.zicht { visibility: visible; }
+#done .pz-w-k { display: block; }
+/* v054: kaartplaatjes zijn kopieën van de echte knoppen (pzKnopKopie); de pijltjes liggen schuin zoals in 3D (dezelfde matrix als de echte groep) */
+#pzUitleg .pz-kopie-pijlen .grp-pijl { transform: matrix(0.8944, 0.4472, -0.5547, 0.8321, 0, 0); }
+/* v056 (Duncan): titels in het titellettertype (3D Runner Editor Black, --fnt-titel), zoals de koppen op de website; alle tekst, uitleg en knoppen
+   in 3D Runner Tekst Smal (--fnt, uit de huisstijl) */
+#pzKop .k1, #done .pz-w-t, #pzOntgrendel .on-t { font-family: var(--fnt-titel); }
+/* v071 (Duncan): het levelbordje (13 px) in de tekstletter, vet zoals de knoppen: in de titelletter waren de openingen daar maar 0,8 px */
+#pzLvl { font-weight: 700; }
+/* v066 (Duncan): de titel op een uitlegkaart in dezelfde letter als de tekst eronder (3D Runner Tekst Smal), groter en vet */
+#pzUitleg .pu-titel { font-family: var(--fnt); font-weight: 700; font-size: 20px; line-height: 1.15; }
+#pzUitleg.kort .pu-titel { font-size: 17px; }
+/* v065 (Duncan): de lokzin groeit mee met de titel (die is nu leidend voor de breedte en dus vaak groter); hij mag breder zijn dan de titel,
+   maar blijft in het Engels op één regel binnen het venster (12 px marge aan elke kant) */
+#pzKop .k2 { font-size: clamp(14px, calc(var(--kopL) * .2), calc((100vw - 24px) / 26)); }
+/* v081 (Duncan): levelbordje en stappenteller bovenaan groter (18 px, was 13 px; 40 px hoog). Onder de stappen je beste score (#pzBest, iets kleiner),
+   alleen als er een beste score bewaard is. Alle drie rechts onder elkaar (links staat het logo): in het midden bovenaan zou het grotere bordje
+   over de bovenkant van het doolhof vallen. */
+#pzLvl, #pzStap { height: 40px; box-sizing: border-box; padding: 0 20px; font-size: 18px; }
+#pzLvl .lv-n, #pzStap .st-l { font-size: 15px; }
+#pzBest { position: fixed; z-index: 6; right: max(12px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 46px); height: 32px; box-sizing: border-box;
+  display: flex; align-items: center; gap: .5em; padding: 0 16px; border-radius: 999px; background: rgba(13, 31, 63, .82); color: var(--hs-tekst); font: 700 15px/1 var(--fnt);
+  letter-spacing: .02em; white-space: nowrap; pointer-events: none; transform: translateY(calc(-100% - 70px)); transition: transform .6s cubic-bezier(.34, 1.56, .64, 1); }
+#pzBest.aan { transform: translateY(0); }
+#pzBest .st-l { color: var(--hs-accent); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
+#pzBest .st-n { min-width: 1.4em; text-align: right; font-variant-numeric: tabular-nums; }
+#pzLvl { left: auto; right: max(12px, env(safe-area-inset-right)); transform: translateY(calc(-100% - 24px)); }
+#pzLvl.aan { transform: translateY(0); }
+#pzStap { top: calc(max(12px, env(safe-area-inset-top)) + 48px); transform: translateY(calc(-100% - 72px)); }
+#pzBest { top: calc(max(12px, env(safe-area-inset-top)) + 94px); transform: translateY(calc(-100% - 118px)); }
+#pzStap.aan, #pzBest.aan { transform: translateY(0); }
+
+/* v087 (Duncan): rechtsboven alleen tekst: het level (bv. LEVEL 1 · 2×2×2) en daaronder de stappen (en de beste score), zonder rond vak en zonder achtergrondkleur.
+   Een donkere schaduw houdt de tekst leesbaar op het doolhof. Geldt ook voor de teller in de uitlegkaart. */
+#pzLvl, #pzStap, #pzBest, #pzUitleg .pu-teller { background: none; border-radius: 0; padding-left: 0; padding-right: 0; text-shadow: 0 1px 3px #000, 0 0 6px #000; }

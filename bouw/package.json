@@ -1,0 +1,9 @@
+{
+  "name": "doolhof-youtube-playable-bouw",
+  "private": true,
+  "description": "Verkleinen van het spelbestand voor YouTube Playables (terser + csso; sinds v066 met compress en korte lokale namen, globale namen blijven)",
+  "dependencies": {
+    "csso": "5.0.5",
+    "terser": "5.31.6"
+  }
+}
