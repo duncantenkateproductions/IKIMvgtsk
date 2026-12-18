@@ -253,24 +253,3 @@ body.gewonnen #done.pz-eind { animation: none; }
 /* v087 (Duncan): rechtsboven alleen tekst: het level (bv. LEVEL 1 · 2×2×2) en daaronder de stappen (en de beste score), zonder rond vak en zonder achtergrondkleur.
    Een donkere schaduw houdt de tekst leesbaar op het doolhof. Geldt ook voor de teller in de uitlegkaart. */
 #pzLvl, #pzStap, #pzBest, #pzUitleg .pu-teller { background: none; border-radius: 0; padding-left: 0; padding-right: 0; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
-
-/* v016 (Duncan, websiteversie): de uitleg als split screen. Een groene lijn deelt het scherm (liggend: verticaal in het midden; staand: horizontaal boven
-   de uitleg). Geen kaart met rand meer: de uitleg staat los op de achtergrond, met dezelfde letter in elke taal (geen compacte kaart meer, dus overal
-   dezelfde lettergrootte). De plek en de hoogte zijn vast (splitIndeling en vasteH in levels-en-uitleg.js). */
-#pzSplitLijn { position: fixed; z-index: 3; left: 0; top: 0; width: 0; height: 0; background: var(--hs-accent); opacity: 0; pointer-events: none; transition: opacity .45s ease; }
-body.pz-split #pzSplitLijn { opacity: 1; }
-body.pz-split #pzUitleg .pu-kaart { background: none; border: 0; border-radius: 0; padding: 0; display: flex; flex-direction: column; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
-body.pz-split #pzUitleg .pu-rij { flex: 1; align-items: flex-start; }
-body.pz-split #pzUitleg .pu-nav { margin-top: 20px; flex-wrap: wrap; row-gap: 12px; }
-body.pz-split #pzUitleg .pu-stip { order: -1; flex: 0 0 100%; }
-body.pz-split #pzUitleg .pu-skip { padding-left: 0; }
-body.pz-split #pzUitleg .pu-titel { font-size: 26px; margin-bottom: 8px; }
-body.pz-split #pzUitleg .pu-zin { font-size: 17px; line-height: 1.45; }
-body.pz-split #pzUitleg .pu-toets { font-size: 14px; margin-top: 8px; }
-html.mobiel body.pz-split #pzUitleg .pu-titel { font-size: 20px; margin-bottom: 4px; }
-html.mobiel body.pz-split #pzUitleg .pu-zin { font-size: 15px; line-height: 1.4; }
-body.pz-split #pzUitleg .pu-geluid { top: -6px; right: -8px; }
-body.pz-split #pzUitleg.in .pu-kaart { animation: pzSplitIn .45s ease both; }
-body.pz-split #pzUitleg.uit .pu-kaart { animation: pzSplitUit .3s ease both; }
-@keyframes pzSplitIn { from { opacity: 0; } }
-@keyframes pzSplitUit { to { opacity: 0; } }
