@@ -26,12 +26,15 @@
   /* v082 (Duncan): na elk level en bij Nieuw een ander muziekje (muziekmaker van het basismodel). Het oude vaagt uit zodra de overgang begint; het nieuwe
      begint pas als het nieuwe doolhof geland is. Hoe verder in het spel, hoe spannender (spanning 0 bij level 1, 1 bij het laatste level); de uitleg rustig. */
   const AANTAL_LV = REEKS.filter(s => s.n).length; window.PZ_MUZIEK_ZELF = true;
-  const muziekNa = (id, sp, rustig) => setTimeout(() => { if (id === naarId && window.PZ_MUZIEK_NIEUW) PZ_MUZIEK_NIEUW({ spanning: sp, rustig }); }, 350);
+  let muziekAl = false;   /* v015: de muziek is al begonnen bij Play: de eerste overgang stopt hem niet en begint geen nieuw muziekje */
+  const muziekStop = ms => { if (!muziekAl) PZ_MUZIEK_STOP(ms); };
+  const muziekNa = (id, sp, rustig) => { if (muziekAl) { muziekAl = false; return; } setTimeout(() => { if (id === naarId && window.PZ_MUZIEK_NIEUW) PZ_MUZIEK_NIEUW({ spanning: sp, rustig }); }, 350); };
   window.PZ_REEKS = REEKS;
 
   /* ---------- teksten ---------- */
+  /* v015 (Duncan): rechtsboven in de uitleg staat Instructions (nl Instructies), hetzelfde woord als de knop die de uitleg opent (was How to play) */
   const TT = {
-    en: { laad: 'Loading', volg: 'Next', skip: 'Skip', terug: 'Back', start: 'Start', lv: 'Level', uitleg: 'How to play', klaar: 'Level {n} complete!', verder: 'Next level',
+    en: { laad: 'Loading', volg: 'Next', skip: 'Skip', terug: 'Back', start: 'Start', lv: 'Level', uitleg: 'Instructions', klaar: 'Level {n} complete!', verder: 'Next level',
       eind: 'Congratulations!', eind2: 'You solved all levels.', weer: 'Play again', ontg: 'New difficulty unlocked', een: 'One-way squares', cil: 'Rolling cylinder', blok: 'Sliding blocks', knop: 'Number buttons',
       nieuw: 'New', tijdL: 'Time', stapL: 'Steps', besteL: 'Best', besteH: 'Your best', lagen: 'See all layers', lagen1: 'Minimize to one layer', laag: 'Layer {n}', kop1: 'THE GAME', kop2: 'Navigate the 3D maze to the finish.',   /* v076 (Duncan) */
       b: [['Move the ball', 'Roll the ball with the arrow buttons or the arrow keys.', 'Arrow keys ← ↑ → ↓'],
@@ -55,7 +58,7 @@
       k: [['Magenta blocks', 'Magenta blocks are in the way. Roll against one to push it a square, if there is room behind it.', ''],   /* v018: gele blokken; v019: geel vak met gat, magenta schuifvak; v024: magenta blokken */
           ['Push tiles', 'Land on a tile with a magenta square and an arrow: all magenta blocks slide that way until they hit something.', ''],
           ['Round holes', 'A yellow tile has a round hole. Only the ball fits through; blocks slide right over it. You can never get stuck.', '']] },
-    nl: { laad: 'Laden', volg: 'Volgende', skip: 'Overslaan', terug: 'Terug', start: 'Start', lv: 'Level', uitleg: 'Zo speel je', klaar: 'Level {n} gehaald!', verder: 'Volgend level',
+    nl: { laad: 'Laden', volg: 'Volgende', skip: 'Overslaan', terug: 'Terug', start: 'Start', lv: 'Level', uitleg: 'Instructies', klaar: 'Level {n} gehaald!', verder: 'Volgend level',
       eind: 'Gefeliciteerd!', eind2: 'Je hebt alle levels opgelost.', weer: 'Opnieuw spelen', ontg: 'Nieuwe moeilijkheidsgraad ontgrendeld', een: 'Eenrichtingsvakken', cil: 'Rollende cilinder', blok: 'Schuifblokken', knop: 'Nummerknoppen',
       nieuw: 'Nieuw', tijdL: 'Tijd', stapL: 'Stappen', besteL: 'Beste', besteH: 'Jouw beste', lagen: 'Alle lagen tonen', lagen1: 'Eén laag tonen', laag: 'Laag {n}', kop1: 'HET SPEL', kop2: 'Navigeer door het 3D-doolhof naar de finish.',
       b: [['Bal bewegen', 'Rol de bal met de pijlknoppen of de pijltjestoetsen.', 'Pijltjestoetsen ← ↑ → ↓'],
@@ -79,7 +82,7 @@
       k: [['Magenta blokken', 'Magenta blokken staan in de weg. Rol ertegenaan om er één een vak op te schuiven, als er plaats achter is.', ''],
           ['Schuifvakken', 'Land op een vak met een magenta vierkant en een pijl: alle magenta blokken glijden die kant op tot ze ergens tegenaan stoten.', ''],
           ['Ronde gaten', 'Een geel vak heeft een rond gat. Alleen de bal past erdoor; blokken glijden eroverheen. Vastlopen kan nooit.', '']] },
-    de: { laad: 'Laden', volg: 'Weiter', skip: 'Überspringen', terug: 'Zurück', start: 'Start', lv: 'Level', uitleg: 'So geht’s', klaar: 'Level {n} geschafft!', verder: 'Nächstes Level',
+    de: { laad: 'Laden', volg: 'Weiter', skip: 'Überspringen', terug: 'Zurück', start: 'Start', lv: 'Level', uitleg: 'Anleitung', klaar: 'Level {n} geschafft!', verder: 'Nächstes Level',
       eind: 'Glückwunsch!', eind2: 'Du hast alle Level gelöst.', weer: 'Nochmal spielen', ontg: 'Neuer Schwierigkeitsgrad freigeschaltet', een: 'Einbahnfelder', cil: 'Rollender Zylinder', blok: 'Schiebeblöcke', knop: 'Nummerknöpfe',
       nieuw: 'Neu', tijdL: 'Zeit', stapL: 'Schritte', besteL: 'Bestwert', besteH: 'Dein Bestwert', lagen: 'Alle Ebenen zeigen', lagen1: 'Nur eine Ebene', laag: 'Ebene {n}', kop1: 'DAS SPIEL', kop2: 'Navigiere durch das 3D-Labyrinth zum Ziel.',
       b: [['Kugel bewegen', 'Rolle die Kugel mit den Pfeilknöpfen oder den Pfeiltasten.', 'Pfeiltasten ← ↑ → ↓'],
@@ -103,7 +106,7 @@
       k: [['Magentafarbene Blöcke', 'Magentafarbene Blöcke stehen im Weg. Roll dagegen, um einen ein Feld weiterzuschieben, wenn dahinter Platz ist.', ''],
           ['Schiebefelder', 'Lande auf einem Feld mit magentafarbenem Quadrat und Pfeil: Alle magentafarbenen Blöcke gleiten in diese Richtung, bis sie anstoßen.', ''],
           ['Runde Löcher', 'Ein gelbes Feld hat ein rundes Loch. Nur die Kugel passt hindurch; Blöcke gleiten darüber. Feststecken kannst du nie.', '']] },
-    fr: { laad: 'Chargement', volg: 'Suivant', skip: 'Passer', terug: 'Retour', start: 'Jouer', lv: 'Niveau', uitleg: 'Comment jouer', klaar: 'Niveau {n} réussi !', verder: 'Niveau suivant',
+    fr: { laad: 'Chargement', volg: 'Suivant', skip: 'Passer', terug: 'Retour', start: 'Jouer', lv: 'Niveau', uitleg: 'Instructions', klaar: 'Niveau {n} réussi !', verder: 'Niveau suivant',
       eind: 'Bravo !', eind2: 'Tu as résolu tous les niveaux.', weer: 'Rejouer', ontg: 'Nouvelle difficulté débloquée', een: 'Cases à sens unique', cil: 'Cylindre roulant', blok: 'Blocs glissants', knop: 'Boutons numérotés',
       nieuw: 'Nouveau', tijdL: 'Temps', stapL: 'Coups', besteL: 'Record', besteH: 'Ton record', lagen: 'Voir toutes les couches', lagen1: 'Une seule couche', laag: 'Couche {n}', kop1: 'LE JEU', kop2: 'Navigue dans le labyrinthe 3D jusqu’à l’arrivée.',
       b: [['Déplacer la bille', 'Fais rouler la bille avec les boutons fléchés ou les touches fléchées.', 'Touches ← ↑ → ↓'],
@@ -127,7 +130,7 @@
       k: [['Blocs magenta', 'Les blocs magenta barrent le chemin. Roule contre l’un d’eux pour le pousser d’une case, s’il y a de la place derrière.', ''],
           ['Cases de poussée', 'Arrête-toi sur une case avec un carré magenta et une flèche : tous les blocs magenta glissent dans ce sens jusqu’à heurter un obstacle.', ''],
           ['Trous ronds', 'Une case jaune a un trou rond. Seule la bille passe à travers ; les blocs glissent par-dessus. Impossible de rester coincé.', '']] },
-    es: { laad: 'Cargando', volg: 'Siguiente', skip: 'Saltar', terug: 'Atrás', start: 'Empezar', lv: 'Nivel', uitleg: 'Cómo jugar', klaar: '¡Nivel {n} superado!', verder: 'Siguiente nivel',
+    es: { laad: 'Cargando', volg: 'Siguiente', skip: 'Saltar', terug: 'Atrás', start: 'Empezar', lv: 'Nivel', uitleg: 'Instrucciones', klaar: '¡Nivel {n} superado!', verder: 'Siguiente nivel',
       eind: '¡Enhorabuena!', eind2: 'Has resuelto todos los niveles.', weer: 'Jugar de nuevo', ontg: 'Nueva dificultad desbloqueada', een: 'Casillas de sentido único', cil: 'Cilindro rodante', blok: 'Bloques deslizantes', knop: 'Botones numerados',
       nieuw: 'Nuevo', tijdL: 'Tiempo', stapL: 'Pasos', besteL: 'Mejor', besteH: 'Tu mejor', lagen: 'Ver todas las capas', lagen1: 'Solo una capa', laag: 'Capa {n}', kop1: 'EL JUEGO', kop2: 'Navega por el laberinto 3D hasta la meta.',
       b: [['Mover la bola', 'Haz rodar la bola con los botones de flecha o las teclas de flecha.', 'Teclas ← ↑ → ↓'],
@@ -581,7 +584,7 @@
     const s = REEKS[i];
     if (s.uitleg) {
       if (stand.gezien[s.uitleg] && stand.overslaan) { naar(i + 1, knop); return; }
-      knoppenUit(); verbergLvl(); PZ_MUZIEK_STOP(900);   /* v031: tijdens de uitleg de muziek zonder slagwerk; v082: eerst uitvagen, na het landen een nieuw rustig muziekje */
+      knoppenUit(); verbergLvl(); muziekStop(900);   /* v031: tijdens de uitleg de muziek zonder slagwerk; v082: eerst uitvagen, na het landen een nieuw rustig muziekje */
       overgang(() => { document.body.classList.add('uitleg'); ruimteKaart(true); return { ...BAK[s.uitleg] }; }, null,
         { knoppenIn: true, geland: () => { if (id !== naarId) return; muziekNa(id, 0, true); const naam = s.uitleg === 'een' ? T().een : s.uitleg === 'cil' ? T().cil : s.uitleg === 'blok' ? T().blok : s.uitleg === 'knop' ? T().knop : '';
           toonLvl(T().uitleg, naam, s.uitleg === 'basis' ? '' : s.uitleg);   // kaart zodra de bal geland is (finish schuift nog in)
@@ -589,7 +592,7 @@
           if (s.uitleg !== 'basis') toonOntgrendel(naam, verder); else verder(); } });
       return; }
     if (s.einde) { einde(); return; }
-    PZ_MUZIEK_STOP(900);   /* v031; v082: het oude muziekje vaagt uit, na het landen komt een nieuw */
+    muziekStop(900);   /* v031; v082: het oude muziekje vaagt uit, na het landen komt een nieuw */
     overgang(() => { ruimteKaart(false); return maakLevel(s); }, () => { window.PZ_STUITER_PLAN && PZ_STUITER_PLAN(); },
       { knoppenIn: true, bijStart: () => { if (knop) document.body.classList.remove('uitleg'); }, geland: () => { if (id !== naarId) return; muziekNa(id, AANTAL_LV > 1 ? (levelNr(i) - 1) / (AANTAL_LV - 1) : 0, false); const L = T(); toonLvl(L.lv + ' ' + levelNr(i), `${s.n}×${s.n}×${s.n}`, [s.een && 'een', s.cil && 'cil', s.knop && 'knop', s.blok && 'blok'].filter(Boolean).join(' ')); window.PZ_INTRO_BEZIG = false; tekenStap(); } });
   };
@@ -676,6 +679,8 @@
     window.PZ_INTRO_BEZIG = true;
     setTimeout(() => { B.classList.remove('wacht', 'start-titel'); if (t) { t.style.opacity = ''; t.style.transition = ''; } }, 560);
     let i = 0; if (IN_YT && stand.stap > 0 && stand.stap < REEKS.length && stand.gezien.basis) { i = stand.stap; if (REEKS[i].uitleg && stand.gezien[REEKS[i].uitleg]) i++; if (REEKS[i].einde) i = 1; }
+    /* v015 (Duncan): de muziek begint meteen bij Play, niet pas als het eerste doolhof geland is; de eerste overgang laat hem doorspelen */
+    const s0 = REEKS[i]; muziekAl = true; if (window.PZ_MUZIEK_NIEUW) PZ_MUZIEK_NIEUW(s0.uitleg ? { spanning: 0, rustig: true } : { spanning: AANTAL_LV > 1 ? (levelNr(i) - 1) / (AANTAL_LV - 1) : 0, rustig: false });
     naar(i, i > 0);
   };
   // de laadtekst onder het logo: met puntjes, meteen zichtbaar (niet pas na het logo)
