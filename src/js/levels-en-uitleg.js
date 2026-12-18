@@ -526,19 +526,20 @@
         if (!await wacht(tg ? ms + 650 : ms) || id !== demo.id) return false;
         if (key(pos) !== key(n)) { if (++fout > 6) return true; if (fout % 3 === 0) terugNaarStart(); break; } } }
     return true; };
-  let uitlegSoort = null, uitlegStap = 0, naUitleg = null, hulp = false;   /* v002 (websiteversie): hulp = de knop How to play: alleen de kaarten van de basisuitleg, zonder demo's en zonder iets aan het doolhof te veranderen */
+  let uitlegSoort = null, uitlegStap = 0, naUitleg = null, hulp = false, hulpL = [], hulpI = 0;   /* v008: hulpL = alle uitlegstappen tot het huidige level ([soort, stap]), hulpI = de stap die nu open staat */
+  const hulpZet = () => { uitlegSoort = hulpL[hulpI][0]; uitlegStap = hulpL[hulpI][1]; };   /* v002 (websiteversie): hulp = de knop How to play: alleen de kaarten van de basisuitleg, zonder demo's en zonder iets aan het doolhof te veranderen */
   /* v007: mini-knoppen op schaal van de echte: zelfde verhouding tussenruimte/knop en hoekradius/knop (30 px = één echte pijlknop) */
   const miniMaat = () => { const b = document.getElementById('dir0'), B = b && b.offsetWidth, G = window.PZ_SNAP_INFO && PZ_SNAP_INFO.G; if (!B || !(G >= 0)) return;
     const k = 30 / B; kaart.style.setProperty('--pu-gap', (G * k).toFixed(2) + 'px'); kaart.style.setProperty('--pu-r', ((parseFloat(getComputedStyle(b).borderTopLeftRadius) || 0) * k).toFixed(2) + 'px'); };
-  const toonStap = () => { miniMaat(); const L = T(), S = STAPPEN[uitlegSoort], st = S[uitlegStap]; naastZet(!hulp && !!st.naast); const tx = (uitlegSoort === 'basis' ? L.b : uitlegSoort === 'cil' ? L.c : uitlegSoort === 'blok' ? L.k : uitlegSoort === 'knop' ? L.q : L.e)[uitlegStap];
+  const toonStap = () => { miniMaat(); const L = T(), S = STAPPEN[uitlegSoort], st = S[uitlegStap], NN = hulp ? hulpL.length : S.length, II = hulp ? hulpI : uitlegStap; naastZet(!hulp && !!st.naast); const tx = (uitlegSoort === 'basis' ? L.b : uitlegSoort === 'cil' ? L.c : uitlegSoort === 'blok' ? L.k : uitlegSoort === 'knop' ? L.q : L.e)[uitlegStap];
     const vis = kaart.querySelector('.pu-vis'); vis.innerHTML = VIS[st.vis]();
     const kl = vis.querySelector('.klik'); if (kl && st.klik && !hulp) kl.onclick = () => { if (kl.closest('.pz-kopie') && window.pzKnopDruk) pzKnopDruk(kl, 220); else { kl.classList.add('druk'); setTimeout(() => kl.classList.remove('druk'), 220); } st.klik(); };
     kaart.querySelector('.pu-titel').textContent = tx[0]; kaart.querySelector('.pu-zin').textContent = tx[1]; kaart.querySelector('.pu-toets').textContent = tx[2] || '';
     const tk = kaart.querySelector('.pu-tekst'); tk.classList.remove('pu-stap'); void tk.offsetWidth; tk.classList.add('pu-stap');
-    kaart.querySelector('.pu-skip').textContent = L.skip; kaart.querySelector('.pu-volg').textContent = uitlegStap === S.length - 1 ? ((hulp && window.PZ_HULP_SLUIT && PZ_HULP_SLUIT[window.PZ_TAAL || 'en']) || L.start) : L.volg;
-    kaart.querySelector('.pu-skip').style.visibility = uitlegStap === S.length - 1 ? 'hidden' : '';
-    { const tg = kaart.querySelector('.pu-terug'); tg.textContent = L.terug; tg.hidden = uitlegStap === 0; }   /* v042: Back (niet bij de eerste stap) */
-    kaart.querySelector('.pu-stip').innerHTML = S.map((_, i) => `<i class="${i === uitlegStap ? 'aan' : ''}"></i>`).join('');
+    kaart.querySelector('.pu-skip').textContent = L.skip; kaart.querySelector('.pu-volg').textContent = II === NN - 1 ? ((hulp && window.PZ_HULP_SLUIT && PZ_HULP_SLUIT[window.PZ_TAAL || 'en']) || L.start) : L.volg;
+    kaart.querySelector('.pu-skip').style.visibility = II === NN - 1 ? 'hidden' : '';
+    { const tg = kaart.querySelector('.pu-terug'); tg.textContent = L.terug; tg.hidden = II === 0; }   /* v042: Back (niet bij de eerste stap) */
+    kaart.querySelector('.pu-stip').innerHTML = NN > 9 ? `<b style="font-size:12px;opacity:.8;white-space:nowrap">${II + 1} / ${NN}</b>` : (hulp ? hulpL : S).map((_, i) => `<i class="${i === II ? 'aan' : ''}"></i>`).join('');
     window.PZ_UITLEG_STAP = uitlegSoort + ':' + uitlegStap;
     stopDemo(); const idD = demo.id; let nogmaals = 5;
     const startDemo = () => { Promise.resolve(st.demo()).catch(e => { try { console.warn('[v013] demo hervat na fout', e); } catch (_) {} if (nogmaals-- > 0) setTimeout(() => { if (idD === demo.id) startDemo(); }, 800); }); };   /* v013 */
@@ -548,16 +549,16 @@
     stand.gezien[uitlegSoort] = 1; bewaar(); window.PZ_UITLEG_STAP = null;
     setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 380);
     const f = naUitleg; naUitleg = null; if (f) f(); };
-  kaart.querySelector('.pu-volg').onclick = () => { if (kaart.hidden || kaart.classList.contains('uit')) return; if (uitlegStap < STAPPEN[uitlegSoort].length - 1) { uitlegStap++; toonStap(); } else uitlegKlaar(); };
+  kaart.querySelector('.pu-volg').onclick = () => { if (kaart.hidden || kaart.classList.contains('uit')) return; if (hulp && hulpI < hulpL.length - 1) { hulpI++; hulpZet(); toonStap(); return; } if (hulp) { uitlegKlaar(); return; } if (uitlegStap < STAPPEN[uitlegSoort].length - 1) { uitlegStap++; toonStap(); } else uitlegKlaar(); };
   kaart.querySelector('.pu-skip').onclick = () => { if (!kaart.hidden && !kaart.classList.contains('uit')) uitlegKlaar(); };
-  kaart.querySelector('.pu-terug').onclick = () => { if (kaart.hidden || kaart.classList.contains('uit') || uitlegStap <= 0) return; uitlegStap--; toonStap(); };   /* v042: terug naar de vorige stap */
+  kaart.querySelector('.pu-terug').onclick = () => { if (kaart.hidden || kaart.classList.contains('uit') || (hulp ? hulpI : uitlegStap) <= 0) return; if (hulp) { hulpI--; hulpZet(); } else uitlegStap--; toonStap(); };   /* v042: terug naar de vorige stap */
   /* v072 (Playables: Esc sluit een venster, en Esc nooit tegenhouden met preventDefault): Esc = Overslaan (op de laatste stap: Start). Niet als het taalmenu open is. */
   addEventListener('keydown', e => { if (e.key !== 'Escape' || e.repeat || kaart.hidden || kaart.classList.contains('uit') || !document.body.contains(kaart)) return;
     const tw = document.getElementById('pzTaalW'); if (tw && tw.classList.contains('open')) return; uitlegKlaar(); });
   const startKaart = (soort, klaar) => { uitlegSoort = soort; uitlegStap = 0; naUitleg = klaar; rotStart = rot;
     kaart.hidden = false; kaart.classList.remove('uit'); kaart.classList.add('in'); plaatsKaart(); toonStap(); };
 
-  window.PZ_HULP = () => { if (!kaart.hidden || document.body.classList.contains('uitleg') || !document.body.classList.contains('gespeeld') || (window.PZ_BEZIG && PZ_BEZIG())) return false; hulp = true; startKaart('basis', null); return true; };   /* v002: voor de knop How to play (website-knop.js) */
+  window.PZ_HULP = () => { if (!kaart.hidden || document.body.classList.contains('uitleg') || !document.body.classList.contains('gespeeld') || (window.PZ_BEZIG && PZ_BEZIG())) return false; hulp = true; hulpL = []; REEKS.forEach((r, i) => { if (r.uitleg && i <= Math.max(huidig, 0) && STAPPEN[r.uitleg]) STAPPEN[r.uitleg].forEach((_, k) => hulpL.push([r.uitleg, k])); }); if (!hulpL.length) STAPPEN.basis.forEach((_, k) => hulpL.push(['basis', k])); hulpI = 0; hulpZet(); startKaart(uitlegSoort, null); return true; };   /* v008 (Duncan): Instructions toont alle uitleg tot en met het huidige level, vanaf de eerste */   /* v002: voor de knop How to play (website-knop.js) */
 
   /* ---------- ontgrendeld ---------- */
   const ontg = document.createElement('div'); ontg.id = 'pzOntgrendel'; ontg.hidden = true; document.body.appendChild(ontg);
