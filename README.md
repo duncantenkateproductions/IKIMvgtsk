@@ -8,4 +8,5 @@ v008: de knop Instructions toont alle uitleg tot en met het huidige level (vanaf
 - **v004:** Go to the site verschijnt vervagend na Play en als het doolhof geladen is; daarna pas de dubbele pijl en de knipperende tekst. Alles blijft staan bij Instructions. Geen onderstreping, behalve bij aanwijzen.
 - **v005:** uitlegkaart op een vaste plek met een vaste hoogte; muziek v092 (zonder lofi en new age).
 - **v006:** 1-richting en cilinder zo moeilijk mogelijk (zelfde vensters als de playable v089/v090).
+- **v009, online:** GitHub Pages via `.github/workflows/pages.yml`: bij elke push naar `main` wordt `uitvoer/doolhof-website.html` de `index.html` op https://game.3drunner.store (`CNAME`). Bij one.com staat een DNS-record CNAME `game` → `duncantenkateproductions.github.io`. In de repository-instellingen: Pages, bron 'GitHub Actions', eigen domein `game.3drunner.store`, Enforce HTTPS aan.
 - **Niet hier:** de kortingscode-versie (`digitaal-3D-doolhof-website-korting-model`).

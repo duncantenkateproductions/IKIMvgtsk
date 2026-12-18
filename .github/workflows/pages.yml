@@ -1,0 +1,37 @@
+# v009: zet de websiteversie op GitHub Pages (game.3drunner.store).
+# Bij elke push naar main wordt uitvoer/doolhof-website.html de index.html van de site.
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publiceer:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Site samenstellen
+        run: |
+          mkdir _site
+          cp uitvoer/doolhof-website.html _site/index.html
+          cp CNAME _site/CNAME
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
