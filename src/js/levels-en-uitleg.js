@@ -605,6 +605,14 @@
     window.PZ_WEG_AN = [document.getElementById('gl3d'), document.getElementById('plan')].filter(Boolean).map(el => { const r = el.getBoundingClientRect(), dy = Math.ceil(Math.max(innerHeight - r.top, 0) + 40), b0 = el.style.transform || '';
       return { el, dy, a: el.animate([{ transform: `translate3d(0,0,0) ${b0}` }, { transform: `translate3d(0,${dy}px,0) ${b0}` }], { duration: 560, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }) }; });
     setTimeout(klaar, 560); };
+  /* v028 (Duncan): bij de instructies tijdens het spel schuiven alle knoppen als één geheel recht naar beneden weg en later recht omhoog terug (sneller dan
+     één voor één). De pijltjes op het canvas volgen de groep vanzelf (na-motor.html meet de groep elk beeld). */
+  const knoppenBlok = (weg, klaar) => { const mc = document.querySelector('.maze-controls'), B = document.body; if (!mc) { if (klaar) klaar(); return; }
+    if (!weg) B.classList.remove('pz-knoppen-uit');
+    const dy = Math.ceil(Math.max(innerHeight - mc.getBoundingClientRect().top, 0) + 40);
+    const a = mc.animate(weg ? [{ transform: 'none' }, { transform: `translateY(${dy}px)` }] : [{ transform: `translateY(${dy}px)` }, { transform: 'none' }],
+      { duration: weg ? 380 : 520, easing: weg ? 'cubic-bezier(.5,0,.9,.6)' : 'cubic-bezier(.2,.7,.3,1)', fill: weg ? 'forwards' : 'backwards' });
+    a.onfinish = () => { if (weg) { if (window.PZ_KNOPPEN_UIT) PZ_KNOPPEN_UIT(); requestAnimationFrame(() => a.cancel()); } if (klaar) klaar(); }; };
   const hulpOpen = () => { const B = document.body, s = REEKS[huidig];
     if (!kaart.hidden || B.classList.contains('uitleg') || !B.classList.contains('gespeeld') || (window.PZ_BEZIG && PZ_BEZIG()) || !s || !s.n || window.PZ_EINDE) return false;
     hulp = true; hulpL = []; REEKS.forEach((r, i) => { if (r.uitleg && i <= Math.max(huidig, 0) && STAPPEN[r.uitleg]) STAPPEN[r.uitleg].forEach((_, k) => hulpL.push([r.uitleg, k])); }); if (!hulpL.length) STAPPEN.basis.forEach((_, k) => hulpL.push(['basis', k])); hulpI = 0; hulpZet();
@@ -614,19 +622,19 @@
       { knoppenIn: false, geland: () => { if (!hulp) return; toonLvl(T().uitleg, '', '');
         const kaartOpen = () => { if (hulp) startKaart(uitlegSoort, null); };
         if (later) setTimeout(() => { if (!hulp) return; kaartLinks(); setTimeout(kaartOpen, 750); }, 400); else kaartOpen(); } }));
-    if (window.PZ_KNOPPEN_WEG) PZ_KNOPPEN_WEG(verder); else verder(); return true; };
+    knoppenBlok(true, verder); return true; };
   const hulpDicht = () => { if (!window.PZ_HULP_OPEN || (window.PZ_BEZIG && PZ_BEZIG())) return; hulp = false; window.PZ_HULP_OPEN = false; stopDemo(); naastZet(false);
     kaart.classList.remove('in'); kaart.classList.add('uit'); window.PZ_UITLEG_STAP = null; setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 380); verbergLvl();
     const h = hulpTerug; hulpTerug = null; if (!h || !h.d) { kaartIndeling(false); document.body.classList.remove('uitleg'); return; }
     /* v028 (Duncan): het speldoolhof wordt niet opnieuw gemaakt en valt niet opnieuw: het uitlegdoolhof gaat omhoog weg en het speldoolhof (zoals je het
        liet, hulpTerug) schuift van onder terug omhoog. Daarna komen de knoppen. */
     window.PZ_NIEUW = true;   /* niet bewegen en geen stap tellen tot het doolhof staat */
-    PZ_DOOLHOF_WEG(() => { const B = document.body; ruimteKaart(false); B.classList.remove('uitleg'); herstelNa = h; pzLaadDoolhof(h.d);
+    PZ_DOOLHOF_WEG(() => { const B = document.body, g = document.getElementById('maze-game'); g.style.transition = 'none'; ruimteKaart(false); void g.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transition = ''; }));   /* recht omhoog: geen schuiven naar het midden */ B.classList.remove('uitleg'); herstelNa = h; pzLaadDoolhof(h.d);
       if (window.PZ_VAL_TOON) PZ_VAL_TOON(); if (window.PZ_FIN_IN) PZ_FIN_IN(1);
       const weg = window.PZ_WEG_AN || []; window.PZ_WEG_AN = null; B.classList.remove('pz-doolhof-weg'); weg.forEach(x => x.a.cancel());
       const an = [document.getElementById('gl3d'), document.getElementById('plan')].filter(Boolean).map(el => { const r = el.getBoundingClientRect(), dy = Math.ceil(Math.max(innerHeight - r.top, 0) + 40), b0 = el.style.transform || '';
         return el.animate([{ transform: `translate3d(0,${dy}px,0) ${b0}` }, { transform: `translate3d(0,0,0) ${b0}` }], { duration: 650, easing: 'cubic-bezier(.2,.7,.3,1)' }); });
-      setTimeout(() => { window.PZ_NIEUW = false; if (window.PZ_KNOPPEN_IN) PZ_KNOPPEN_IN(); const s = REEKS[h.i];
+      setTimeout(() => { window.PZ_NIEUW = false; knoppenBlok(false); const s = REEKS[h.i];
         if (s && s.n) { const L = T(); toonLvl(L.lv + ' ' + levelNr(h.i), `${s.n}×${s.n}×${s.n}`, [s.een && 'een', s.cil && 'cil', s.knop && 'knop', s.blok && 'blok'].filter(Boolean).join(' ')); } tekenStap(); }, 680); }); };
   window.PZ_HULP = () => { if (window.PZ_HULP_OPEN) { hulpDicht(); return true; } return hulpOpen(); };   /* v028: de knop opent en sluit */
 
