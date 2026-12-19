@@ -27,6 +27,7 @@
   st.textContent = `html body #pzTaalW { display: none !important; }
 #pzRij { position: fixed; z-index: 5; left: 0; top: 0; display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
 #pzRij > * { flex: 1 1 0; min-height: 0; }
+#pzRij #pzMeer { order: -1; } #pzRij #pzTaalS { order: 1; }   /* v028 (Duncan): See more puzzles bovenaan naast het logo, de taal onderaan (het uitklapmenu loopt dan niet over de rand van See more puzzles) */
 html body #pzRij button, html body #pzRij button:hover, html body #pzRij button:focus, html body #pzRij button:active { background: none !important; box-shadow: none !important; border-radius: 0; outline: none; }
 html body #pzRij button, #pzRij a { box-sizing: border-box; display: flex; align-items: center; justify-content: flex-start; height: auto; min-height: 0; min-width: 0; margin: 0; padding: 0 8px; border: 0; cursor: pointer;
   color: var(--hs-tekst); text-shadow: 0 1px 3px #000, 0 0 6px #000; font: 700 var(--pz-h3, 12px)/1 var(--fnt); letter-spacing: .03em; text-align: left; text-decoration: none; white-space: nowrap; transition: color .12s, border-color .12s; }
@@ -87,7 +88,7 @@ html.mobiel #pzCopy { display: none; }`;   /* v018: geen copyright op de telefoo
   const zet = () => { margeZet(); const L = document.getElementById('pzLogo'), c = document.documentElement.lang, t = TXT[c] || TXT.en, B = document.body, R = document.documentElement.style;
     tekst(hk, t[0]); if (meer.textContent !== t[1]) meer.textContent = t[1];
     const nm = NAMEN[c] || NAMEN.en; if (tk.textContent !== nm) { tekst(tk, nm); lijst.querySelectorAll('button').forEach(b => b.classList.toggle('nu', b.dataset.taal === (TXT[c] ? c : 'en'))); }
-    hk.classList.toggle('uit', B.classList.contains('uitleg') || !B.classList.contains('gespeeld') || window.PZ_LOGO_BEZIG);   /* tijdens de uitleg blijft de plek leeg: het rijtje verspringt niet */
+    hk.classList.toggle('uit', (B.classList.contains('uitleg') && !window.PZ_HULP_OPEN /* v028: blijft staan als je de instructies tijdens het spel opent */) || !B.classList.contains('gespeeld') || window.PZ_LOGO_BEZIG);   /* tijdens de uitleg blijft de plek leeg: het rijtje verspringt niet */
     const rh = rij(), M = MOB ? (window.PZ_LOGO_MM ?? 14) : (window.PZ_LOGO_M ?? 24);
     R.setProperty('--pz-rij', (rh + TUSSEN) + 'px'); R.setProperty('--pz-top', Math.round(M) + 'px');
     if (B.classList.contains('gespeeld') && window.PZ_LOGO_BEZIG) { o.classList.remove('zicht'); return; }   /* v027 (Duncan): na Play vaagt de taalknop weg; het menu komt pas terug als het doolhof gevallen is */
