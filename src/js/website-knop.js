@@ -32,7 +32,7 @@ html body #pzRij button, #pzRij a { box-sizing: border-box; display: flex; align
   color: var(--hs-tekst); text-shadow: 0 1px 3px #000, 0 0 6px #000; font: 700 var(--pz-h3, 12px)/1 var(--fnt); letter-spacing: .03em; text-align: left; text-decoration: none; white-space: nowrap; transition: color .12s, border-color .12s; }
 html body #pzRij button > span { translate: none !important; top: 0 !important; }   /* de tekstverschuiving van het basismodel maakte de knoppen leeg */
 html body #pzRij button:hover, html body #pzRij button:focus-visible, html body #pzRij button:active { color: var(--hs-mag) !important; }
-#pzRij a { border: var(--pz-rand, 4px) solid var(--hs-wit); border-radius: var(--pz-r-buiten, 12px); /* v022: één rand en één radius voor alles */ justify-content: center; text-shadow: none; animation: pz-meer 2.4s ease-in-out infinite; }
+#pzRij a { border: var(--pz-rand, 4px) solid var(--hs-wit); border-radius: var(--pz-r-buiten, 12px); /* v022: één rand en één radius voor alles */ padding: 0 var(--pz-meer-m, 8px); justify-content: center; text-shadow: none; animation: pz-meer 2.4s ease-in-out infinite; }
 #pzRij a:hover, #pzRij a:focus-visible, #pzRij a:active { background: var(--hs-accent); border-color: var(--hs-accent); color: var(--hs-knop-tekst); outline: none; animation: none; }   /* v019: groene vulling, de rand in hetzelfde groen */
 @keyframes pz-meer { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { #pzRij a { animation: none; } }
@@ -68,6 +68,12 @@ html.mobiel #pzCopy { display: none; }`;   /* v018: geen copyright op de telefoo
   hk.onclick = () => { sluitTaal(); if (window.PZ_HULP) PZ_HULP(); };
   document.addEventListener('pointerdown', e => { if (!ts.contains(e.target)) sluitTaal(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') sluitTaal(); });
+  /* v023 (Duncan): bij elke knop met tekst is de marge links en rechts van de tekst gelijk aan de marge boven en onder: (knophoogte - hoofdletterhoogte) / 2.
+     --k-tekst-m (basismodel: 3D/2D, Nieuw; kaartknoppen) uit de hoogte van een knop onder de puzzel en de letter H2; See more puzzles uit zijn eigen rij en letter H3. */
+  const kap = {}, capH = (px, w) => { const k = w + px; if (!kap[k]) { const c = document.createElement('canvas').getContext('2d'); c.font = w + ' 1000px ' + (getComputedStyle(document.body).fontFamily); const a = c.measureText('H').actualBoundingBoxAscent / 1000; kap[k] = a > 0 ? a : .72; } return kap[k] * px; };
+  const margeZet = () => { const R = document.documentElement, cs = getComputedStyle(R), kc = parseFloat(cs.getPropertyValue('--kc')), km = parseFloat(cs.getPropertyValue('--km')), f2 = parseFloat(cs.getPropertyValue('--pz-h2')) || parseFloat(cs.getPropertyValue('--knop-font')), f3 = parseFloat(cs.getPropertyValue('--pz-h3')) || 12;
+    if (!(kc > 0)) return; const H = Math.max(48, kc - 2 * km), m2 = Math.max(4, Math.round((H - capH(f2, 700)) / 2)), rh = rij(), m3 = Math.max(4, Math.round((rh - 8 - capH(f3, 700)) / 2));
+    if (R.style.getPropertyValue('--k-tekst-m') !== m2 + 'px') R.style.setProperty('--k-tekst-m', m2 + 'px'); if (R.style.getPropertyValue('--pz-meer-m') !== m3 + 'px') R.style.setProperty('--pz-meer-m', m3 + 'px'); };
   const tekst = (el, t) => { const sp = el.querySelector('span') || el; if (sp.textContent !== t) sp.textContent = t; };
   /* v018: de vakken die het doolhof vrij laat (basismodel v089, PZ_VRIJ): logo met het rijtje, level/stappen rechtsboven en de uitlegkaart als die naast het doolhof staat.
      Uit de opbouw (offset), dus zonder de inschuif-animaties. */
@@ -78,7 +84,7 @@ html.mobiel #pzCopy { display: none; }`;   /* v018: geen copyright op de telefoo
   const vast = id => { const e = document.getElementById(id); return e && e.offsetWidth ? { l: e.offsetLeft, t: e.offsetTop, r: e.offsetLeft + e.offsetWidth, b: e.offsetTop + e.offsetHeight } : null; };
   window.PZ_VRIJ = () => [logoVak(), vast('pzLvl'), vast('pzStap'), document.getElementById('pzBest') && document.getElementById('pzBest').classList.contains('aan') ? vast('pzBest') : null, window.PZ_KAART_VAK || null].filter(Boolean);
   let rust = 0, oudSig = '';
-  const zet = () => { const L = document.getElementById('pzLogo'), c = document.documentElement.lang, t = TXT[c] || TXT.en, B = document.body, R = document.documentElement.style;
+  const zet = () => { margeZet(); const L = document.getElementById('pzLogo'), c = document.documentElement.lang, t = TXT[c] || TXT.en, B = document.body, R = document.documentElement.style;
     tekst(hk, t[0]); if (meer.textContent !== t[1]) meer.textContent = t[1];
     const nm = NAMEN[c] || NAMEN.en; if (tk.textContent !== nm) { tekst(tk, nm); lijst.querySelectorAll('button').forEach(b => b.classList.toggle('nu', b.dataset.taal === (TXT[c] ? c : 'en'))); }
     hk.classList.toggle('uit', B.classList.contains('uitleg') || !B.classList.contains('gespeeld'));   /* tijdens de uitleg blijft de plek leeg: het rijtje verspringt niet */
