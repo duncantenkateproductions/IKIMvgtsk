@@ -253,3 +253,78 @@ body.gewonnen #done.pz-eind { animation: none; }
 /* v087 (Duncan): rechtsboven alleen tekst: het level (bv. LEVEL 1 · 2×2×2) en daaronder de stappen (en de beste score), zonder rond vak en zonder achtergrondkleur.
    Een donkere schaduw houdt de tekst leesbaar op het doolhof. Geldt ook voor de teller in de uitlegkaart. */
 #pzLvl, #pzStap, #pzBest, #pzUitleg .pu-teller { background: none; border-radius: 0; padding-left: 0; padding-right: 0; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+
+/* v018 (Duncan): één lettergroep per soort tekst, in elke taal gelijk.
+   --pz-h1: Play op het startscherm.
+   --pz-h2: de knoppen 3D/2D en Nieuw, de titel van een uitlegkaart, de knoppen in de kaart (Overslaan, Terug, Volgende), level en stappen rechtsboven.
+   --pz-h3: de tekst van de uitleg, Instructies, de taal en 'See more puzzles' (website-knop.js).
+   De maat volgt de knoppen van het basismodel (--knop-font, hele schermpixels), met een ondergrens voor de telefoon. */
+:root { --pz-h2: max(14px, var(--knop-font, 14px)); --pz-h3: max(12px, round(calc(var(--pz-h2) * .82), 1px)); --pz-h1: max(22px, round(calc(var(--pz-h2) * 1.75), 1px)); }
+html body #pzPlay { font-size: var(--pz-h1) !important; }
+html body .cel > .k-modus, html body .cel > .k-nieuw { font-size: var(--pz-h2); }
+/* level, stappen en beste score rechtsboven: elk één rij, even hoog als een rij naast het logo (--pz-rij, --pz-top uit website-knop.js) */
+#pzLvl, #pzStap, #pzBest { height: var(--pz-rij, 28px); top: var(--pz-top, 14px); right: max(var(--pz-top, 14px), env(safe-area-inset-right)); padding: 0; font: 700 var(--pz-h2)/1 var(--fnt); }
+#pzLvl .lv-n, #pzStap .st-l, #pzBest .st-l { font-size: var(--pz-h2); }
+#pzStap { top: calc(var(--pz-top, 14px) + var(--pz-rij, 28px)); }
+#pzBest { top: calc(var(--pz-top, 14px) + 2 * var(--pz-rij, 28px)); }
+/* telefoon: het level op twee rijen (LEVEL 1 boven 2×2×2), zodat het naast het rijtje bij het logo past; stappen en beste score een rij lager */
+html.mobiel #pzLvl { height: calc(2 * var(--pz-rij, 28px)); flex-wrap: wrap; justify-content: flex-end; align-content: stretch; row-gap: 0; max-width: 46vw; }
+html.mobiel #pzLvl .lv-n { flex: 0 0 100%; text-align: right; }
+html.mobiel #pzLvl .lv-t:empty { display: none; }
+html.mobiel #pzStap { top: calc(var(--pz-top, 14px) + 2 * var(--pz-rij, 28px)); }
+html.mobiel #pzBest { top: calc(var(--pz-top, 14px) + 3 * var(--pz-rij, 28px)); }
+/* de uitlegkaart: vaste maat (breedte en hoogte uit levels-en-uitleg.js), de knoppen altijd binnen de kaart: de stippen op een eigen rij, daaronder
+   links Overslaan en rechts Terug en Volgende */
+#pzUitleg { left: 0; transform: none; width: auto; }
+#pzUitleg .pu-kaart { box-sizing: border-box; display: flex; flex-direction: column; padding: 18px 18px 14px; overflow: hidden; }
+#pzUitleg .pu-rij { flex: 1 1 auto; min-height: 0; }
+#pzUitleg .pu-titel, #pzUitleg.kort .pu-titel { font-size: var(--pz-h2); line-height: 1.2; margin: 0 0 6px; }
+#pzUitleg .pu-zin, #pzUitleg.kort .pu-zin { font-size: var(--pz-h3); line-height: 1.4; opacity: 1; }
+#pzUitleg .pu-toets { font-size: var(--pz-h3); }
+#pzUitleg .pu-nav, #pzUitleg.kort .pu-nav { flex: none; flex-wrap: wrap; row-gap: 8px; margin-top: 10px; }
+#pzUitleg .pu-stip { order: -1; flex: 0 0 100%; justify-content: center; align-items: center; min-height: 14px; }
+#pzUitleg .pu-nav button, #pzUitleg.kort .pu-nav button { height: 48px; padding: 0 14px; font-size: var(--pz-h2); white-space: nowrap; }
+#pzUitleg .pu-skip { padding-left: 0 !important; opacity: .8; }
+#pzUitleg.kort .pu-kaart { padding: 12px 12px 10px; }
+#pzUitleg .pu-teller { font-size: var(--pz-h2); }
+#pzUitleg .pu-teller .st-l { font-size: var(--pz-h2); }
+/* desktop, naast het doolhof: wat groter */
+html:not(.mobiel) #pzUitleg.naast .pu-kaart { padding: 24px 24px 18px; }
+html:not(.mobiel) #pzUitleg.naast .pu-rij { gap: 20px; }
+/* het doolhof schuift opzij voor de kaart */
+.maze-game { transition: top .7s cubic-bezier(.3,0,.2,1), transform .7s cubic-bezier(.3,0,.2,1), left .7s cubic-bezier(.3,0,.2,1); }
+/* telefoon: compacte kaart: tekening kleiner, de teller (2 / 9) tussen Overslaan en Terug/Volgende op één rij */
+#pzUitleg .pu-tel { font-size: var(--pz-h3); opacity: .8; white-space: nowrap; font-weight: 700; }
+#pzUitleg.kort .pu-kaart { padding: 8px 12px 8px; }
+#pzUitleg.kort .pu-rij { gap: 8px; }
+#pzUitleg.kort .pu-vis { zoom: .62; }
+#pzUitleg.kort .pu-titel { margin: 0 0 3px; padding-right: 30px; }
+#pzUitleg.kort .pu-zin { line-height: 1.3; }
+#pzUitleg.kort .pu-nav { flex-wrap: nowrap; margin-top: 4px; }
+#pzUitleg.kort .pu-stip { order: 0; flex: 0 0 auto; min-height: 0; }
+#pzUitleg.kort .pu-nav button { padding: 0 12px; }
+#pzUitleg.kort .pu-geluid { top: 2px; right: 4px; }
+html.mobiel #pzLvl { align-content: flex-start; align-items: stretch; }
+html.mobiel #pzLvl > .lv-n, html.mobiel #pzLvl > .lv-t { height: var(--pz-rij, 28px); display: flex; align-items: center; justify-content: flex-end; }
+html.mobiel #pzLvl > svg { align-self: center; }
+
+/* v019 (Duncan): de knoppen in de kaart (Terug, Volgende) zijn zoals 3D/2D en Nieuw: even hoog als een knop onder de puzzel, dezelfde marge links en rechts van
+   de tekst (--k-tekst-m), dezelfde hoekradius en dezelfde tussenruimte (2 x --km). De voorbeeldknop in de kaart is de echte knop op dezelfde schaal. */
+#pzUitleg .pu-nav button, #pzUitleg.kort .pu-nav button { height: max(48px, calc(var(--kc) - 2 * var(--km))); padding: 0 var(--k-tekst-m, 12px); border-radius: var(--knop-r, 8px); }
+#pzUitleg .pu-knoppen { gap: calc(2 * var(--km, 2px)); }
+html:not(.mobiel) #pzUitleg .pu-vis { width: auto; min-width: 112px; }
+#pzUitleg.kort .pu-vis { zoom: 1; width: 96px; min-height: 0; }   /* v019: de schaal komt uit visZoom (levels-en-uitleg.js) */
+html:not(.mobiel) #pzUitleg .pu-vis { width: 150px; min-width: 0; flex: none; }   /* v020: vast vak voor het plaatje */
+/* v022: op een groot scherm groeit de kaart mee (--pu-f, levels-en-uitleg.js): ook het vak van het plaatje en de ruimte in de kaart */
+html:not(.mobiel) #pzUitleg .pu-vis { width: calc(150px * var(--pu-f, 1)); }
+html:not(.mobiel) #pzUitleg.naast .pu-kaart { padding: calc(24px * var(--pu-f, 1)) calc(24px * var(--pu-f, 1)) calc(18px * var(--pu-f, 1)); }
+html:not(.mobiel) #pzUitleg.naast .pu-rij { gap: calc(20px * var(--pu-f, 1)); }
+@media (hover: hover) { html body #pzUitleg .pu-skip:hover { color: var(--hs-mag) !important; opacity: 1; } }   /* v022: Overslaan wordt magenta bij aanwijzen */
+html body #pzUitleg .pu-skip:active { color: var(--hs-mag) !important; opacity: 1; }
+
+/* v022 (Duncan): overal waar een rand voorkomt één dikte (--pz-rand, 4 px) en één buitenradius = de buitenradius van een knop zonder rand (--knop-r);
+   de binnenradius volgt daaruit (--knop-r min de randdikte). Geldt voor de uitlegkaart, Terug, 'See more puzzles' en het taalmenu (website-knop.js). */
+:root { --pz-rand: 4px; --pz-r-buiten: var(--knop-r, 8px); }   /* v022 (correctie Duncan): de BUITENradius van elk element met rand = de buitenradius van een knop zonder rand */
+#pzUitleg .pu-kaart, #pzUitleg.kort .pu-kaart { border-width: var(--pz-rand); border-radius: calc(var(--knop-r, 8px) + var(--pz-rand)); }   /* de kaart: de BINNENradius = de buitenradius van een knop (Duncan) */
+html body #pzUitleg .pu-terug, html body #pzUitleg.kort .pu-terug { box-shadow: none !important; border: var(--pz-rand) solid var(--hs-tekst); border-radius: var(--pz-r-buiten); padding: 0 calc(var(--k-tekst-m, 12px) - var(--pz-rand)); }
+@media (hover: hover) { html body #pzUitleg .pu-terug:hover { box-shadow: none !important; border-color: var(--hs-accent); } }

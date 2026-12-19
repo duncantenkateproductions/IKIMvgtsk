@@ -31,7 +31,7 @@
 
   /* ---------- teksten ---------- */
   const TT = {
-    en: { laad: 'Loading', volg: 'Next', skip: 'Skip', terug: 'Back', start: 'Start', lv: 'Level', uitleg: 'How to play', klaar: 'Level {n} complete!', verder: 'Next level',
+    en: { laad: 'Loading', volg: 'Next', skip: 'Skip', terug: 'Back', start: 'Start', lv: 'Level', uitleg: 'Instructions' /* v018 */, klaar: 'Level {n} complete!', verder: 'Next level',
       eind: 'Congratulations!', eind2: 'You solved all levels.', weer: 'Play again', ontg: 'New difficulty unlocked', een: 'One-way squares', cil: 'Rolling cylinder', blok: 'Sliding blocks', knop: 'Number buttons',
       nieuw: 'New', tijdL: 'Time', stapL: 'Steps', besteL: 'Best', besteH: 'Your best', lagen: 'See all layers', lagen1: 'Minimize to one layer', laag: 'Layer {n}', kop1: 'THE GAME', kop2: 'Navigate the 3D maze to the finish.',   /* v076 (Duncan) */
       b: [['Move the ball', 'Roll the ball with the arrow buttons or the arrow keys.', 'Arrow keys ← ↑ → ↓'],
@@ -55,7 +55,7 @@
       k: [['Magenta blocks', 'Magenta blocks are in the way. Roll against one to push it a square, if there is room behind it.', ''],   /* v018: gele blokken; v019: geel vak met gat, magenta schuifvak; v024: magenta blokken */
           ['Push tiles', 'Land on a tile with a magenta square and an arrow: all magenta blocks slide that way until they hit something.', ''],
           ['Round holes', 'A yellow tile has a round hole. Only the ball fits through; blocks slide right over it. You can never get stuck.', '']] },
-    nl: { laad: 'Laden', volg: 'Volgende', skip: 'Overslaan', terug: 'Terug', start: 'Start', lv: 'Level', uitleg: 'Zo speel je', klaar: 'Level {n} gehaald!', verder: 'Volgend level',
+    nl: { laad: 'Laden', volg: 'Volgende', skip: 'Overslaan', terug: 'Terug', start: 'Start', lv: 'Level', uitleg: 'Instructies' /* v018 */, klaar: 'Level {n} gehaald!', verder: 'Volgend level',
       eind: 'Gefeliciteerd!', eind2: 'Je hebt alle levels opgelost.', weer: 'Opnieuw spelen', ontg: 'Nieuwe moeilijkheidsgraad ontgrendeld', een: 'Eenrichtingsvakken', cil: 'Rollende cilinder', blok: 'Schuifblokken', knop: 'Nummerknoppen',
       nieuw: 'Nieuw', tijdL: 'Tijd', stapL: 'Stappen', besteL: 'Beste', besteH: 'Jouw beste', lagen: 'Alle lagen tonen', lagen1: 'Eén laag tonen', laag: 'Laag {n}', kop1: 'HET SPEL', kop2: 'Navigeer door het 3D-doolhof naar de finish.',
       b: [['Bal bewegen', 'Rol de bal met de pijlknoppen of de pijltjestoetsen.', 'Pijltjestoetsen ← ↑ → ↓'],
@@ -79,7 +79,7 @@
       k: [['Magenta blokken', 'Magenta blokken staan in de weg. Rol ertegenaan om er één een vak op te schuiven, als er plaats achter is.', ''],
           ['Schuifvakken', 'Land op een vak met een magenta vierkant en een pijl: alle magenta blokken glijden die kant op tot ze ergens tegenaan stoten.', ''],
           ['Ronde gaten', 'Een geel vak heeft een rond gat. Alleen de bal past erdoor; blokken glijden eroverheen. Vastlopen kan nooit.', '']] },
-    de: { laad: 'Laden', volg: 'Weiter', skip: 'Überspringen', terug: 'Zurück', start: 'Start', lv: 'Level', uitleg: 'So geht’s', klaar: 'Level {n} geschafft!', verder: 'Nächstes Level',
+    de: { laad: 'Laden', volg: 'Weiter', skip: 'Überspringen', terug: 'Zurück', start: 'Start', lv: 'Level', uitleg: 'Anleitung' /* v018 */, klaar: 'Level {n} geschafft!', verder: 'Nächstes Level',
       eind: 'Glückwunsch!', eind2: 'Du hast alle Level gelöst.', weer: 'Nochmal spielen', ontg: 'Neuer Schwierigkeitsgrad freigeschaltet', een: 'Einbahnfelder', cil: 'Rollender Zylinder', blok: 'Schiebeblöcke', knop: 'Nummerknöpfe',
       nieuw: 'Neu', tijdL: 'Zeit', stapL: 'Schritte', besteL: 'Bestwert', besteH: 'Dein Bestwert', lagen: 'Alle Ebenen zeigen', lagen1: 'Nur eine Ebene', laag: 'Ebene {n}', kop1: 'DAS SPIEL', kop2: 'Navigiere durch das 3D-Labyrinth zum Ziel.',
       b: [['Kugel bewegen', 'Rolle die Kugel mit den Pfeilknöpfen oder den Pfeiltasten.', 'Pfeiltasten ← ↑ → ↓'],
@@ -103,7 +103,7 @@
       k: [['Magentafarbene Blöcke', 'Magentafarbene Blöcke stehen im Weg. Roll dagegen, um einen ein Feld weiterzuschieben, wenn dahinter Platz ist.', ''],
           ['Schiebefelder', 'Lande auf einem Feld mit magentafarbenem Quadrat und Pfeil: Alle magentafarbenen Blöcke gleiten in diese Richtung, bis sie anstoßen.', ''],
           ['Runde Löcher', 'Ein gelbes Feld hat ein rundes Loch. Nur die Kugel passt hindurch; Blöcke gleiten darüber. Feststecken kannst du nie.', '']] },
-    fr: { laad: 'Chargement', volg: 'Suivant', skip: 'Passer', terug: 'Retour', start: 'Jouer', lv: 'Niveau', uitleg: 'Comment jouer', klaar: 'Niveau {n} réussi !', verder: 'Niveau suivant',
+    fr: { laad: 'Chargement', volg: 'Suivant', skip: 'Passer', terug: 'Retour', start: 'Jouer', lv: 'Niveau', uitleg: 'Instructions' /* v018 */, klaar: 'Niveau {n} réussi !', verder: 'Niveau suivant',
       eind: 'Bravo !', eind2: 'Tu as résolu tous les niveaux.', weer: 'Rejouer', ontg: 'Nouvelle difficulté débloquée', een: 'Cases à sens unique', cil: 'Cylindre roulant', blok: 'Blocs glissants', knop: 'Boutons numérotés',
       nieuw: 'Nouveau', tijdL: 'Temps', stapL: 'Coups', besteL: 'Record', besteH: 'Ton record', lagen: 'Voir toutes les couches', lagen1: 'Une seule couche', laag: 'Couche {n}', kop1: 'LE JEU', kop2: 'Navigue dans le labyrinthe 3D jusqu’à l’arrivée.',
       b: [['Déplacer la bille', 'Fais rouler la bille avec les boutons fléchés ou les touches fléchées.', 'Touches ← ↑ → ↓'],
@@ -127,7 +127,7 @@
       k: [['Blocs magenta', 'Les blocs magenta barrent le chemin. Roule contre l’un d’eux pour le pousser d’une case, s’il y a de la place derrière.', ''],
           ['Cases de poussée', 'Arrête-toi sur une case avec un carré magenta et une flèche : tous les blocs magenta glissent dans ce sens jusqu’à heurter un obstacle.', ''],
           ['Trous ronds', 'Une case jaune a un trou rond. Seule la bille passe à travers ; les blocs glissent par-dessus. Impossible de rester coincé.', '']] },
-    es: { laad: 'Cargando', volg: 'Siguiente', skip: 'Saltar', terug: 'Atrás', start: 'Empezar', lv: 'Nivel', uitleg: 'Cómo jugar', klaar: '¡Nivel {n} superado!', verder: 'Siguiente nivel',
+    es: { laad: 'Cargando', volg: 'Siguiente', skip: 'Saltar', terug: 'Atrás', start: 'Empezar', lv: 'Nivel', uitleg: 'Instrucciones' /* v018 */, klaar: '¡Nivel {n} superado!', verder: 'Siguiente nivel',
       eind: '¡Enhorabuena!', eind2: 'Has resuelto todos los niveles.', weer: 'Jugar de nuevo', ontg: 'Nueva dificultad desbloqueada', een: 'Casillas de sentido único', cil: 'Cilindro rodante', blok: 'Bloques deslizantes', knop: 'Botones numerados',
       nieuw: 'Nuevo', tijdL: 'Tiempo', stapL: 'Pasos', besteL: 'Mejor', besteH: 'Tu mejor', lagen: 'Ver todas las capas', lagen1: 'Solo una capa', laag: 'Capa {n}', kop1: 'EL JUEGO', kop2: 'Navega por el laberinto 3D hasta la meta.',
       b: [['Mover la bola', 'Haz rodar la bola con los botones de flecha o las teclas de flecha.', 'Teclas ← ↑ → ↓'],
@@ -375,7 +375,8 @@
   const miniStijl = (m, H) => `height:${H}px;width:${m.w.toFixed(1)}px;min-width:0;padding:0;font-size:${m.f.toFixed(2)}px;gap:${m.g.toFixed(2)}px;border-radius:${m.r.toFixed(2)}px`;
   /* v054 (Duncan): de knoppen op de kaarten zijn ECHTE kopieën van de knoppen onder de puzzel (pzKnopKopie uit het basismodel): dezelfde opbouw,
      dezelfde opmaak, alleen kleiner via de celmaat. Lukt dat niet (knoppen nog niet gemaakt), dan het oude plaatje. */
-  const kopie = (wat, kc, kl) => { const h = window.pzKnopKopie ? pzKnopKopie(wat, kc) : ''; if (!h || !kl) return h; const t = document.createElement('template'); t.innerHTML = h; const b = t.content.querySelector('button'); if (b) b.classList.add(...kl.split(' ')); return t.innerHTML; };
+  const kopie = (wat, kc, kl) => { kc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kc')) || kc;   /* v019 (Duncan): exact de echte knop, op dezelfde schaal; alleen kleiner als hij anders niet past (telefoon: zoom op .pu-vis) */
+    const h = window.pzKnopKopie ? pzKnopKopie(wat, kc) : ''; if (!h || !kl) return h; const t = document.createElement('template'); t.innerHTML = h; const b = t.content.querySelector('button'); if (b) b.classList.add(...kl.split(' ')); return t.innerHTML; };
   const VIS = {
     pad: () => kopie('pijlen', 36) || `<div class="pu-pad" style="--pu-pijl:${(() => { const b = echt('dir0'); return b ? (b.s * 30 / b.w).toFixed(2) : 15; })()}px"><span></span><b class="pu-k k2">${SVG_P(90)}</b><span></span><b class="pu-k k0">${SVG_P(0)}</b><b class="pu-k k3">${SVG_P(-90)}</b><b class="pu-k k1">${SVG_P(180)}</b></div>`,
     laag: () => { const kp = kopie('laag', 36); if (kp) return kp; const m = mini('dir4', 30), a = echt('dir4'), b = echt('dir5'), g = m && a && b ? Math.max(0, b.top - a.bot) * m.k : null;   /* v051: driehoek, ruimte en hoekradius zoals de echte omhoog/omlaag-knoppen */
@@ -407,43 +408,65 @@
     gat: () => { const B = (window.PZ_GL_BAL || [[1, .53, .38], [.88, .22, 0], [.38, .1, 0]]).map(c => 'rgb(' + c.map(v => Math.round(v * 255)).join(',') + ')'), m = ISO(0, 0, 0);   /* v042: geel vloerdeel met rond gat en de bal erin, zoals in 3D */
       return isoSvg('pu-iso pu-gat2', vloerIso(-7, 7, -7, 7, [PZ_GAT_KL.t, PZ_GAT_KL.x, PZ_GAT_KL.y]) + `<g transform="${VLAK}"><circle r="0.37" fill="#050B18"/></g>` +
         `<defs><radialGradient id="pzGatBal" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${B[0]}"/><stop offset=".55" stop-color="${B[1]}"/><stop offset="1" stop-color="${B[2]}"/></radialGradient></defs><circle cx="${m[0]}" cy="${m[1] - 18}" r="62" fill="url(#pzGatBal)"/>`, -7, 7, -7, 7, 8); } };
-  const kaart = document.createElement('div'); kaart.id = 'pzUitleg'; kaart.hidden = true;
+  const kaart = document.createElement('div'); kaart.id = 'pzUitleg'; kaart.hidden = true;;
   kaart.innerHTML = '<div class="pu-kaart"><div class="pu-rij"><div class="pu-vis"></div><div class="pu-tekst"><div class="pu-titel"></div><div class="pu-zin"></div><div class="pu-toets"></div></div></div>' +
     '<div class="pu-nav"><button type="button" class="pu-skip"></button><span class="pu-stip"></span><span class="pu-knoppen"><button type="button" class="pu-terug"></button><button type="button" class="pu-volg"></button></span></div></div>';   /* v042: Back naast Next */
   /* v031: tijdens de uitleg zijn de knoppen onder de puzzel weg. De kaart krijgt daarom zelf een geluidsknop (rechtsboven): zelfde pictogram en hetzelfde menu als de
      geluidsknop van het basismodel (data-geluidknop), zodat de speler de muziek altijd uit kan zetten. */
   { const gk = document.getElementById('geluidKnop'); if (gk) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pu-geluid'; b.setAttribute('data-geluidknop', ''); b.setAttribute('data-ta', 'sound');
       b.setAttribute('aria-label', gk.getAttribute('aria-label')); b.title = gk.title; b.innerHTML = gk.innerHTML; kaart.firstChild.appendChild(b); } }
+  kaart.querySelector('.pu-skip').setAttribute('data-geen-gloed', '');   /* v022: Overslaan heeft geen vulling: geen gloed */
   document.body.appendChild(kaart); if (window.PZ_GELUID_TOON) PZ_GELUID_TOON();   /* v066: de geluidsknop op de kaart wisselt net als die onder de puzzel tussen muziek en effecten (pas in de pagina te vinden) */
   /* kaart op de plek van de knoppen; past hij daar niet (lage schermen), dan de compacte kaart, zodat het doolhof erboven zichtbaar blijft */
   /* v043: de knoppen blijven altijd staan; de kaart komt daarom niet meer op hun plek, maar op de eerste vrije plek waar hij het doolhof (en de plattegrond ernaast)
      niet bedekt: tussen doolhof en knoppen, rechts of links ernaast (onderaan, boven de knoppen), of bovenaan onder het label. Past dat nergens, dan de compacte
      kaart boven de knoppen. Op hele pixels. */
   /* v087 (Duncan): de kaart heeft bij elke stap dezelfde afmeting en blijft op dezelfde plek: de hoogte is die van de hoogste stap (van deze uitleg, taal en breedte) */
-  let vasteKey = '';
-  const vasteH = () => { const k = kaart.querySelector('.pu-kaart'); if (!k || !uitlegSoort || !STAPPEN[uitlegSoort]) return;
-    const key = uitlegSoort + '|' + taal + '|' + kaart.style.width + '|' + kaart.classList.contains('kort') + '|' + innerWidth; if (key === vasteKey) return; vasteKey = key;
+  /* v018 (Duncan): de kaart heeft één vaste maat: de breedte ligt vast per indeling en de hoogte is die van de hoogste stap van ALLE uitleg (in deze taal en breedte),
+     dus hij wordt bij geen enkele stap hoger, lager, breder of smaller. Plek:
+       desktop en telefoon liggend ('naast'): de kaart rechts, verticaal in het midden; het doolhof schuift naar links (--game-x = midden van de ruimte links van de kaart);
+       telefoon staand (en een smal venster): de kaart onderaan, op de plek van de knoppen onder de puzzel. Die zijn dan weg (pz-knoppen-weg, basismodel v089); het
+       doolhof houdt zijn gewone grootte. Is de kaart hoger dan de knoppen, dan gaat alleen de onderlijn zoveel omhoog (PZ_ONDER_RUIMTE).
+     Het basismodel houdt het doolhof vrij van de kaart (PZ_KAART_VAK in PZ_VRIJ, website-knop.js). */
+  let vasteKey = '', vasteMx = 0, indelingSig = '';
+  /* v019: telefoon: het plaatje (de echte knop) op ware grootte; alleen kleiner als het niet in het vak (96 x 72 px) past */
+  /* v022: op een groot scherm groeien de letters en knoppen mee met het venster (basismodel: alles in verhouding tot de kleinste zijde); de kaart en het vak van
+     het plaatje groeien nu in dezelfde verhouding mee (600 px breed bij een venster van 880 px hoog), anders is de kaart daar te smal voor zijn tekst. */
+  const kaartF = () => window.PZ_MOB ? 1 : Math.max(1, Math.min(innerWidth, innerHeight) / 880);
+  const visZoom = vis => { vis.style.zoom = ''; const kort = kaart.classList.contains('kort'), VW = kort ? 96 : 150 * kaartF(), VH = kort ? 72 : 120 * kaartF(); kaart.style.setProperty('--pu-f', kaartF().toFixed(3));   /* v020: ook op desktop: het plaatje wordt kleiner als het niet in zijn vak (150 x 120 px) past */
+    const e = vis.firstElementChild; if (!e) return;
+    /* v021: gemeten in de opbouw (offset), niet op het scherm: tijdens de inschuif-animatie van de kaart is alles kleiner en klopte de maat niet. De schuine pijlen: de matrix van .grp-pijl. */
+    const gp = e.querySelector('.grp-pijl'), ow = gp ? gp.offsetWidth : e.offsetWidth, oh = gp ? gp.offsetHeight : e.offsetHeight, w = gp ? ow * .8944 + oh * .5547 : ow, h = gp ? ow * .4472 + oh * .8321 : oh;
+    const z = Math.min(1, w ? VW / w : 1, h ? VH / h : 1); if (z < 1) e.style.zoom = z.toFixed(3); };   /* op het plaatje zelf: het vak houdt zijn breedte */
+  const stapTx = (L, soort) => soort === 'basis' ? L.b : soort === 'cil' ? L.c : soort === 'blok' ? L.k : soort === 'knop' ? L.q : L.e;
+  const vasteH = () => { const k = kaart.querySelector('.pu-kaart'); if (!k) return 0;
+    const key = taal + '|' + kaart.style.width + '|' + kaart.classList.contains('kort') + '|' + innerWidth + '|' + innerHeight; if (key === vasteKey && vasteMx) return vasteMx; vasteKey = key;
+    const was = kaart.hidden; if (was) { kaart.style.visibility = 'hidden'; kaart.hidden = false; }
     const vis = kaart.querySelector('.pu-vis'), ti = kaart.querySelector('.pu-titel'), zi = kaart.querySelector('.pu-zin'), to = kaart.querySelector('.pu-toets');
-    const oud = [vis.innerHTML, ti.textContent, zi.textContent, to.textContent], L = T(), S = STAPPEN[uitlegSoort]; let mx = 0; k.style.minHeight = '';
-    S.forEach((st, i) => { const tx = (uitlegSoort === 'basis' ? L.b : uitlegSoort === 'cil' ? L.c : uitlegSoort === 'blok' ? L.k : uitlegSoort === 'knop' ? L.q : L.e)[i];
-      vis.innerHTML = VIS[st.vis](); ti.textContent = tx[0]; zi.textContent = tx[1]; to.textContent = tx[2] || ''; mx = Math.max(mx, k.offsetHeight); });
-    vis.innerHTML = oud[0]; ti.textContent = oud[1]; zi.textContent = oud[2]; to.textContent = oud[3]; if (mx) k.style.minHeight = mx + 'px'; };
-  const plaatsKaart = () => { if (kaart.hidden) return; const mc = document.querySelector('.maze-controls'), r = mc && mc.getBoundingClientRect(), m = 12, g = 12;
-    const st = document.getElementById('stage'), sr = st && st.getBoundingClientRect(), h0 = PZ_OFS + 6, U = sr && sr.width ? sr.width / 1920 : 0;
-    const vak = U ? { l: sr.left + (960 - 22 * h0) * U, r: sr.left + (960 + 22 * h0) * U, t: sr.top + (946 - 27.65 * h0) * U, b: sr.top + (946 + 27 * h0) * U } : null;   // het doolhof op het scherm (zie pzDoel)
-    const na = document.getElementById('pzNaast'); if (vak && na && na.style.display === 'block') { const q = na.getBoundingClientRect(); vak.l = Math.min(vak.l, q.left); vak.r = Math.max(vak.r, q.right); vak.t = Math.min(vak.t, q.top); vak.b = Math.max(vak.b, q.bottom); }
-    const lv = document.getElementById('pzLvl'), lg = document.getElementById('pzLogo'), boven = Math.max(m, lv ? lv.getBoundingClientRect().bottom + g : m, lg ? lg.getBoundingClientRect().bottom + g : m), onder = (r && r.height ? r.top : innerHeight) - g, W0 = Math.min(460, innerWidth - 2 * m);
-    const plek = (x, y, w) => { kaart.style.width = Math.floor(w) + 'px'; kaart.style.left = Math.round(Math.max(m, x)) + 'px'; kaart.style.top = Math.round(Math.max(m, y)) + 'px'; kaart.style.transform = 'none'; };
-    for (const kort of [false, true]) { kaart.classList.toggle('kort', kort); kaart.style.width = W0 + 'px'; vasteH(); const h = kaart.offsetHeight || 170; if (!vak) break;
-      if (onder - h >= vak.b + g) return plek((innerWidth - W0) / 2, onder - h, W0);   // tussen doolhof en knoppen
-      const rechts = innerWidth - vak.r - g - m, links = vak.l - g - m;
-      if (rechts >= 380) { const w = Math.min(W0, rechts); kaart.style.width = w + 'px'; vasteH(); return plek(vak.r + g, onder - (kaart.offsetHeight || h), w); }   // rechts naast het doolhof
-      if (links >= 380) { const w = Math.min(W0, links); kaart.style.width = w + 'px'; vasteH(); return plek(vak.l - g - w, onder - (kaart.offsetHeight || h), w); }   // links
-      if (boven + h <= vak.t - g) return plek((innerWidth - W0) / 2, boven, W0); }   // bovenaan
-    kaart.classList.add('kort'); kaart.style.width = W0 + 'px'; vasteH(); plek((innerWidth - W0) / 2, onder - (kaart.offsetHeight || 140), W0); };
-  let kaartH = 0;   /* v043: hoogte van de compacte kaart (gemeten) */
-  const kaartMeet = () => { if (!kaart.hidden && kaart.classList.contains('kort') && kaart.offsetHeight) kaartH = Math.max(kaartH, Math.ceil(kaart.offsetHeight)); };
-  addEventListener('resize', plaatsKaart); setInterval(() => { plaatsKaart(); kaartMeet(); }, 300);
+    const oud = [vis.innerHTML, ti.textContent, zi.textContent, to.textContent], L = T(); let mx = 0; k.style.height = '';
+    for (const soort of Object.keys(STAPPEN)) { const tx = stapTx(L, soort) || []; STAPPEN[soort].forEach((st, i) => { if (!tx[i]) return;
+      try { vis.innerHTML = VIS[st.vis](); } catch (_) { vis.innerHTML = ''; } visZoom(vis); ti.textContent = tx[i][0]; zi.textContent = tx[i][1]; to.textContent = tx[i][2] || ''; mx = Math.max(mx, k.offsetHeight); }); }
+    vis.innerHTML = oud[0]; visZoom(vis); ti.textContent = oud[1]; zi.textContent = oud[2]; to.textContent = oud[3]; if (mx) k.style.height = mx + 'px';
+    if (was) { kaart.hidden = true; kaart.style.visibility = ''; } vasteMx = mx; return mx; };
+  const kaartPlan = () => { const mob = !!window.PZ_MOB, m = mob ? 12 : 24, naast = mob ? innerWidth > innerHeight : innerWidth >= 900;
+    kaart.classList.toggle('kort', mob); kaart.classList.toggle('naast', naast);
+    const w = Math.round(naast ? (mob ? Math.min(340, innerWidth * .42) : Math.max(380, Math.min(600 * kaartF(), innerWidth - (document.querySelector('.maze-controls') || {}).offsetWidth - 48 || 600)) /* v020 (Duncan): desktop: een vaste breedte van 600 px (alleen smaller als het venster te smal is) */) : Math.min(520, innerWidth - 2 * m));
+    kaart.style.width = w + 'px'; const h = vasteH() || 180, lv = document.getElementById('pzStap'), bov = lv ? lv.offsetTop + lv.offsetHeight + 8 : m;
+    /* v019 (Duncan): desktop: de kaart staat horizontaal in het midden tussen het doolhof met zijn knoppen en de rechterrand van het venster: drie gelijke
+       ruimtes g (links van het doolhof, tussen doolhof en kaart, rechts van de kaart). G = de breedte van het doolhof (volle raster) of van de knoppen. */
+    if (naast && !mob) { const mc = document.querySelector('.maze-controls'), G = mc ? mc.offsetWidth : 300 /* v021: de kaart gaat voor: G = de knoppenbalk; het doolhof past zich aan de ruimte aan (basismodel, PZ_VRIJ) en wordt in een smal venster kleiner, de kaart niet smaller */, g = Math.max(16, Math.round((innerWidth - G - w) / 3));
+      return { naast, mob, m, w, h, gx: Math.round(g + G / 2), l: innerWidth - g - w, t: Math.round(Math.max(Math.min(bov, innerHeight - m - h), (innerHeight - h) / 2)) }; }
+    return { naast, mob, m, w, h, l: Math.round(naast ? innerWidth - m - w : (innerWidth - w) / 2), t: Math.round(naast ? Math.max(Math.min(bov, innerHeight - m - h), (innerHeight - h) / 2) : innerHeight - m - h) }; };
+  const kaartIndeling = aan => { const g = document.getElementById('maze-game'), B = document.body;
+    if (!aan) { if (!indelingSig) return; indelingSig = ''; window.PZ_KAART_VAK = null; B.classList.remove('pz-knoppen-weg', 'pz-kaart-naast'); g.style.removeProperty('--game-x'); window.PZ_ONDER_RUIMTE = 0; if (typeof kiesMaat === 'function') kiesMaat(); return; }
+    const p = kaartPlan(), sig = [p.naast, p.w, p.h, p.l, p.t, p.gx].join(); if (sig === indelingSig) return p; indelingSig = sig;
+    B.classList.toggle('pz-knoppen-weg', p.mob || !p.naast); B.classList.toggle('pz-kaart-naast', p.naast);
+    if (p.naast) { window.PZ_KAART_VAK = { l: p.l, t: p.t, r: p.l + p.w, b: p.t + p.h }; g.style.setProperty('--game-x', (p.gx || Math.round(p.l / 2)) + 'px'); window.PZ_ONDER_RUIMTE = 0; }
+    else { window.PZ_KAART_VAK = null; g.style.removeProperty('--game-x'); const L = window.PZ_LAY; window.PZ_ONDER_RUIMTE = L ? Math.max(0, Math.round(L.C - (window.PZ_M2PX ?? 19) - (p.t - 12))) : 0; }
+    if (typeof kiesMaat === 'function') kiesMaat(); return p; };
+  const plaatsKaart = () => { if (kaart.hidden) return; const p = indelingSig ? kaartIndeling(true) || kaartPlan() : kaartPlan();
+    kaart.style.left = p.l + 'px'; kaart.style.top = p.t + 'px'; kaart.style.transform = 'none'; };
+  addEventListener('resize', plaatsKaart); setInterval(plaatsKaart, 300);
   // v005: de uitleg is altijd isometrisch (ook als het spel in 2D staat); alleen het 3D/2D-label volgt de echte knop
   setInterval(() => { const m = kaart.querySelector('.k-modus span'), e = modeBtn.querySelector('span'); if (m && e && m.textContent !== e.textContent) m.textContent = e.textContent; }, 150);
 
@@ -532,19 +555,19 @@
   const miniMaat = () => { const b = document.getElementById('dir0'), B = b && b.offsetWidth, G = window.PZ_SNAP_INFO && PZ_SNAP_INFO.G; if (!B || !(G >= 0)) return;
     const k = 30 / B; kaart.style.setProperty('--pu-gap', (G * k).toFixed(2) + 'px'); kaart.style.setProperty('--pu-r', ((parseFloat(getComputedStyle(b).borderTopLeftRadius) || 0) * k).toFixed(2) + 'px'); };
   const toonStap = () => { miniMaat(); const L = T(), S = STAPPEN[uitlegSoort], st = S[uitlegStap], NN = hulp ? hulpL.length : S.length, II = hulp ? hulpI : uitlegStap; naastZet(!hulp && !!st.naast); const tx = (uitlegSoort === 'basis' ? L.b : uitlegSoort === 'cil' ? L.c : uitlegSoort === 'blok' ? L.k : uitlegSoort === 'knop' ? L.q : L.e)[uitlegStap];
-    const vis = kaart.querySelector('.pu-vis'); vis.innerHTML = VIS[st.vis]();
+    const vis = kaart.querySelector('.pu-vis'); vis.innerHTML = VIS[st.vis](); visZoom(vis);
     const kl = vis.querySelector('.klik'); if (kl && st.klik && !hulp) kl.onclick = () => { if (kl.closest('.pz-kopie') && window.pzKnopDruk) pzKnopDruk(kl, 220); else { kl.classList.add('druk'); setTimeout(() => kl.classList.remove('druk'), 220); } st.klik(); };
     kaart.querySelector('.pu-titel').textContent = tx[0]; kaart.querySelector('.pu-zin').textContent = tx[1]; kaart.querySelector('.pu-toets').textContent = tx[2] || '';
     const tk = kaart.querySelector('.pu-tekst'); tk.classList.remove('pu-stap'); void tk.offsetWidth; tk.classList.add('pu-stap');
     kaart.querySelector('.pu-skip').textContent = L.skip; kaart.querySelector('.pu-volg').textContent = II === NN - 1 ? ((hulp && window.PZ_HULP_SLUIT && PZ_HULP_SLUIT[window.PZ_TAAL || 'en']) || L.start) : L.volg;
     kaart.querySelector('.pu-skip').style.visibility = II === NN - 1 ? 'hidden' : '';
     { const tg = kaart.querySelector('.pu-terug'); tg.textContent = L.terug; tg.hidden = II === 0; }   /* v042: Back (niet bij de eerste stap) */
-    kaart.querySelector('.pu-stip').innerHTML = NN > 9 ? `<b style="font-size:12px;opacity:.8;white-space:nowrap">${II + 1} / ${NN}</b>` : (hulp ? hulpL : S).map((_, i) => `<i class="${i === II ? 'aan' : ''}"></i>`).join('');
+    kaart.querySelector('.pu-stip').innerHTML = NN > 9 || kaart.classList.contains('kort') /* v018: telefoon: teller in plaats van stippen, zo passen de knoppen op één rij */ ? `<b class="pu-tel">${II + 1} / ${NN}</b>` : (hulp ? hulpL : S).map((_, i) => `<i class="${i === II ? 'aan' : ''}"></i>`).join('');
     window.PZ_UITLEG_STAP = uitlegSoort + ':' + uitlegStap;
     stopDemo(); const idD = demo.id; let nogmaals = 5;
     const startDemo = () => { Promise.resolve(st.demo()).catch(e => { try { console.warn('[v013] demo hervat na fout', e); } catch (_) {} if (nogmaals-- > 0) setTimeout(() => { if (idD === demo.id) startDemo(); }, 800); }); };   /* v013 */
     if (!hulp) startDemo(); };
-  const uitlegKlaar = () => { if (hulp) { hulp = false; stopDemo(); kaart.classList.remove('in'); kaart.classList.add('uit'); window.PZ_UITLEG_STAP = null; setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 380); return; }   /* v002: How to play sluiten: het doolhof blijft zoals het was */
+  const uitlegKlaar = () => { if (hulp) { hulp = false; kaartIndeling(false) /* v018 */; stopDemo(); kaart.classList.remove('in'); kaart.classList.add('uit'); window.PZ_UITLEG_STAP = null; setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 380); return; }   /* v002: How to play sluiten: het doolhof blijft zoals het was */
     stopDemo(); naastZet(false); kaart.classList.remove('in'); kaart.classList.add('uit'); terugNaarStart();
     stand.gezien[uitlegSoort] = 1; bewaar(); window.PZ_UITLEG_STAP = null;
     setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 380);
@@ -558,7 +581,7 @@
   const startKaart = (soort, klaar) => { uitlegSoort = soort; uitlegStap = 0; naUitleg = klaar; rotStart = rot;
     kaart.hidden = false; kaart.classList.remove('uit'); kaart.classList.add('in'); plaatsKaart(); toonStap(); };
 
-  window.PZ_HULP = () => { if (!kaart.hidden || document.body.classList.contains('uitleg') || !document.body.classList.contains('gespeeld') || (window.PZ_BEZIG && PZ_BEZIG())) return false; hulp = true; hulpL = []; REEKS.forEach((r, i) => { if (r.uitleg && i <= Math.max(huidig, 0) && STAPPEN[r.uitleg]) STAPPEN[r.uitleg].forEach((_, k) => hulpL.push([r.uitleg, k])); }); if (!hulpL.length) STAPPEN.basis.forEach((_, k) => hulpL.push(['basis', k])); hulpI = 0; hulpZet(); startKaart(uitlegSoort, null); return true; };   /* v008 (Duncan): Instructions toont alle uitleg tot en met het huidige level, vanaf de eerste */   /* v002: voor de knop How to play (website-knop.js) */
+  window.PZ_HULP = () => { if (!kaart.hidden || document.body.classList.contains('uitleg') || !document.body.classList.contains('gespeeld') || (window.PZ_BEZIG && PZ_BEZIG())) return false; hulp = true; hulpL = []; REEKS.forEach((r, i) => { if (r.uitleg && i <= Math.max(huidig, 0) && STAPPEN[r.uitleg]) STAPPEN[r.uitleg].forEach((_, k) => hulpL.push([r.uitleg, k])); }); if (!hulpL.length) STAPPEN.basis.forEach((_, k) => hulpL.push(['basis', k])); hulpI = 0; hulpZet(); kaartIndeling(true) /* v018 */; startKaart(uitlegSoort, null); return true; };   /* v008 (Duncan): Instructions toont alle uitleg tot en met het huidige level, vanaf de eerste */   /* v002: voor de knop How to play (website-knop.js) */
 
   /* ---------- ontgrendeld ---------- */
   const ontg = document.createElement('div'); ontg.id = 'pzOntgrendel'; ontg.hidden = true; document.body.appendChild(ontg);
@@ -571,7 +594,7 @@
   let huidig = -1;
   /* v043: telefoon: tijdens de uitleg houdt de indeling ruimte vrij boven de knoppen voor de (compacte) kaart, zodat hij het doolhof niet bedekt (PZ_ONDER_RUIMTE, basismodel).
      Het doolhof krijgt die indeling al bij het opbouwen (in de overgang), dus het verspringt niet. */
-  const ruimteKaart = aan => { const oud = +window.PZ_ONDER_RUIMTE || 0, nw = aan && window.PZ_MOB ? (kaartH || 130) + 24 : 0; window.PZ_ONDER_RUIMTE = nw; if (nw !== oud && typeof kiesMaat === 'function') kiesMaat(); };
+  const ruimteKaart = aan => kaartIndeling(aan);   /* v018: zie kaartIndeling (was: PZ_ONDER_RUIMTE voor de compacte kaart) */
   let naarId = 0;   /* v045: springt de ontwikkelbalk naar een andere stap terwijl een doolhof nog valt, dan opent de oude overgang geen uitlegkaart of levellabel meer */
   const naar = (i, knop = false) => {   /* v020: knop = de knoppen schuiven in als het doolhof geland is (eerste level na Play of na een uitleg) */
     if (i >= REEKS.length) i = REEKS.length - 1;
@@ -655,7 +678,10 @@
     if (YT) yt(() => YT.engagement.sendScore({ value: stand.best }).catch(() => {}));
     PZ_GELUID('finish'); window.PZ_LEVEL_KLAAR = nr;
     winVak().innerHTML = `<span class="pz-w-t">${L.klaar.replace('{n}', nr)}</span><button type="button" id="pzVolgende">${L.verder} ›</button>`;
-    document.getElementById('pzVolgende').onclick = e => { const kn = e && e.currentTarget; if (kn && kn.blur) kn.blur(); d.style.animation = 'none'; d.style.transition = 'none'; d.style.display = 'none'; winVak().innerHTML = ''; document.body.classList.remove('gewonnen'); won = false; naar(huidig + 1); }; };   /* v008 (Duncan: na OK blijft een donkere rechthoek van de knop achter): de knop en de kaart direct weg, zonder animatie of overgang, en de focus van de knop af */
+    document.getElementById('pzVolgende').onclick = e => { const kn = e && e.currentTarget; if (!kn || kn.dataset.weg) return; kn.dataset.weg = '1'; if (kn.blur) kn.blur();
+      /* v019 (Duncan): de gloed van het indrukken duurt even (--lamp-t); ging de knop meteen weg, dan bleef de gloed als een schaduw staan. Eerst de gloed af, dan pas weg. */
+      const t = parseFloat(getComputedStyle(kn).getPropertyValue('--lamp-t')) || 600;
+      setTimeout(() => { d.style.animation = 'none'; d.style.transition = 'none'; d.style.display = 'none'; winVak().innerHTML = ''; document.body.classList.remove('gewonnen'); won = false; naar(huidig + 1); }, t + 60); }; };   /* v008 (Duncan: na OK blijft een donkere rechthoek van de knop achter): de knop en de kaart direct weg, zonder animatie of overgang, en de focus van de knop af */
 
   /* ---------- 2D: alle lagen tegelijk en 'naast' (v017: zit in het basismodel, alle-lagen.js) ---------- */
   const inLevel = () => { const s = REEKS[huidig]; if (window.PZ_UITLEG_STAP === 'basis:3' && !PZ_BEZIG()) return true;   // ook in de uitlegstap '3D of plattegrond'
