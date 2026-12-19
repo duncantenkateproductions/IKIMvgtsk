@@ -607,12 +607,18 @@
     setTimeout(klaar, 560); };
   /* v028 (Duncan): bij de instructies tijdens het spel schuiven alle knoppen als één geheel recht naar beneden weg en later recht omhoog terug (sneller dan
      één voor één). De pijltjes op het canvas volgen de groep vanzelf (na-motor.html meet de groep elk beeld). */
+  let blokWeg = null;   /* de weg-animatie blijft staan (buiten beeld) tot de knoppen terugkomen: geen flits tussendoor */
   const knoppenBlok = (weg, klaar) => { const mc = document.querySelector('.maze-controls'), B = document.body; if (!mc) { if (klaar) klaar(); return; }
-    if (!weg) B.classList.remove('pz-knoppen-uit');
+    const oud = blokWeg; blokWeg = null; if (!weg && oud) oud.cancel();   /* eerst terug op de plek meten (zelfde beeld, geen flits) */
     const dy = Math.ceil(Math.max(innerHeight - mc.getBoundingClientRect().top, 0) + 40);
     const a = mc.animate(weg ? [{ transform: 'none' }, { transform: `translateY(${dy}px)` }] : [{ transform: `translateY(${dy}px)` }, { transform: 'none' }],
       { duration: weg ? 380 : 520, easing: weg ? 'cubic-bezier(.5,0,.9,.6)' : 'cubic-bezier(.2,.7,.3,1)', fill: weg ? 'forwards' : 'backwards' });
-    a.onfinish = () => { if (weg) { if (window.PZ_KNOPPEN_UIT) PZ_KNOPPEN_UIT(); requestAnimationFrame(() => a.cancel()); } if (klaar) klaar(); }; };
+    if (weg) blokWeg = a; else B.classList.remove('pz-knoppen-uit');
+    /* de schuine pijltjes staan op een eigen canvas dat met het 3D-beeld wordt bijgewerkt; tijdens deze beweging elk beeld zelf bijwerken, anders lopen ze achter */
+    const tot = performance.now() + (weg ? 380 : 520) + 400; const volg = () => { if (window.PZ_RASTER_NU) PZ_RASTER_NU(); if (performance.now() < tot) requestAnimationFrame(volg); }; requestAnimationFrame(volg);
+    a.onfinish = () => { if (weg && blokWeg === a) { B.classList.add('pz-knoppen-uit');   /* weg: verborgen (ook de pijltjes) tot ze terugkomen */
+        /* blijven 'lopen' buiten beeld: zolang er een animatie loopt, meet het basismodel (snap) de knoppen niet; anders trok het de pijltjes het beeld in */
+        blokWeg = mc.animate([{ transform: `translateY(${dy}px)` }, { transform: `translateY(${dy}px)` }], { duration: 1e9 }); a.cancel(); } if (klaar) klaar(); }; };
   const hulpOpen = () => { const B = document.body, s = REEKS[huidig];
     if (!kaart.hidden || B.classList.contains('uitleg') || !B.classList.contains('gespeeld') || (window.PZ_BEZIG && PZ_BEZIG()) || !s || !s.n || window.PZ_EINDE) return false;
     hulp = true; hulpL = []; REEKS.forEach((r, i) => { if (r.uitleg && i <= Math.max(huidig, 0) && STAPPEN[r.uitleg]) STAPPEN[r.uitleg].forEach((_, k) => hulpL.push([r.uitleg, k])); }); if (!hulpL.length) STAPPEN.basis.forEach((_, k) => hulpL.push(['basis', k])); hulpI = 0; hulpZet();
@@ -654,7 +660,7 @@
   let minLaad;   /* v025 (Duncan): na Play staat de laadtekst minstens 3 s, ook als het doolhof al klaar is (langzame telefoons) */
   const naar = (i, knop = false) => {   /* v020: knop = de knoppen schuiven in als het doolhof geland is (eerste level na Play of na een uitleg) */
     if (i >= REEKS.length) i = REEKS.length - 1;
-    const id = ++naarId;
+    const id = ++naarId; if (blokWeg) { blokWeg.cancel(); blokWeg = null; }   /* v028 */
     if (window.PZ_AUTO) PZ_AUTO.stop();   /* zelf oplossen (ontwikkelbalk) stoppen */
     huidig = i; stand.stap = i; bewaar(); window.PZ_STAP = i;
     const s = REEKS[i], ml = minLaad; minLaad = undefined;
