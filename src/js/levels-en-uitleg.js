@@ -33,7 +33,7 @@
   const TT = {
     en: { laad: 'Loading', volg: 'Next', skip: 'Skip', terug: 'Back', start: 'Start', lv: 'Level', uitleg: 'Instructions' /* v018 */, klaar: 'Level {n} complete!', verder: 'Next level',
       eind: 'Congratulations!', eind2: 'You solved all levels.', weer: 'Play again', ontg: 'New difficulty unlocked', een: 'One-way squares', cil: 'Rolling cylinder', blok: 'Sliding blocks', knop: 'Number buttons',
-      nieuw: 'New', tijdL: 'Time', stapL: 'Steps', besteL: 'Best', besteH: 'Your best', lagen: 'See all layers', lagen1: 'Minimize to one layer', laag: 'Layer {n}', kop1: 'THE GAME', kop2: 'Navigate the 3D maze to the finish.',   /* v076 (Duncan) */
+      nieuw: 'New', tijdL: 'Time', stapL: 'Steps', besteL: 'Best', besteH: 'Your best', lagen: 'See all layers', lagen1: 'Minimize to one layer', laag: 'Layer {n}', kop1: 'THE GAME', kop2: 'Navigate the ball to the finish.',   /* v076 (Duncan) */
       b: [['Move the ball', 'Roll the ball with the arrow buttons or the arrow keys.', 'Arrow keys ← ↑ → ↓'],
           ['Up and down', 'Where there is an opening, the triangles take the ball to another floor.', 'Shift + ↑ / ↓'],
           ['Rotate', 'Turn the maze a quarter turn to look behind the walls.', 'Ctrl + ← / →'],
@@ -57,7 +57,7 @@
           ['Round holes', 'A yellow tile has a round hole. Only the ball fits through; blocks slide right over it. You can never get stuck.', '']] },
     nl: { laad: 'Laden', volg: 'Volgende', skip: 'Overslaan', terug: 'Terug', start: 'Start', lv: 'Level', uitleg: 'Instructies' /* v018 */, klaar: 'Level {n} gehaald!', verder: 'Volgend level',
       eind: 'Gefeliciteerd!', eind2: 'Je hebt alle levels opgelost.', weer: 'Opnieuw spelen', ontg: 'Nieuwe moeilijkheidsgraad ontgrendeld', een: 'Eenrichtingsvakken', cil: 'Rollende cilinder', blok: 'Schuifblokken', knop: 'Nummerknoppen',
-      nieuw: 'Nieuw', tijdL: 'Tijd', stapL: 'Stappen', besteL: 'Beste', besteH: 'Jouw beste', lagen: 'Alle lagen tonen', lagen1: 'Eén laag tonen', laag: 'Laag {n}', kop1: 'HET SPEL', kop2: 'Navigeer door het 3D-doolhof naar de finish.',
+      nieuw: 'Nieuw', tijdL: 'Tijd', stapL: 'Stappen', besteL: 'Beste', besteH: 'Jouw beste', lagen: 'Alle lagen tonen', lagen1: 'Eén laag tonen', laag: 'Laag {n}', kop1: 'HET SPEL', kop2: 'Navigeer de bal naar de finish.',
       b: [['Bal bewegen', 'Rol de bal met de pijlknoppen of de pijltjestoetsen.', 'Pijltjestoetsen ← ↑ → ↓'],
           ['Omhoog en omlaag', 'Waar een opening is, brengen de driehoeken de bal naar een andere verdieping.', 'Shift + ↑ / ↓'],
           ['Draaien', 'Draai het doolhof een kwartslag om achter de muren te kijken.', 'Ctrl + ← / →'],
@@ -81,7 +81,7 @@
           ['Ronde gaten', 'Een geel vak heeft een rond gat. Alleen de bal past erdoor; blokken glijden eroverheen. Vastlopen kan nooit.', '']] },
     de: { laad: 'Laden', volg: 'Weiter', skip: 'Überspringen', terug: 'Zurück', start: 'Start', lv: 'Level', uitleg: 'Anleitung' /* v018 */, klaar: 'Level {n} geschafft!', verder: 'Nächstes Level',
       eind: 'Glückwunsch!', eind2: 'Du hast alle Level gelöst.', weer: 'Nochmal spielen', ontg: 'Neuer Schwierigkeitsgrad freigeschaltet', een: 'Einbahnfelder', cil: 'Rollender Zylinder', blok: 'Schiebeblöcke', knop: 'Nummerknöpfe',
-      nieuw: 'Neu', tijdL: 'Zeit', stapL: 'Schritte', besteL: 'Bestwert', besteH: 'Dein Bestwert', lagen: 'Alle Ebenen zeigen', lagen1: 'Nur eine Ebene', laag: 'Ebene {n}', kop1: 'DAS SPIEL', kop2: 'Navigiere durch das 3D-Labyrinth zum Ziel.',
+      nieuw: 'Neu', tijdL: 'Zeit', stapL: 'Schritte', besteL: 'Bestwert', besteH: 'Dein Bestwert', lagen: 'Alle Ebenen zeigen', lagen1: 'Nur eine Ebene', laag: 'Ebene {n}', kop1: 'DAS SPIEL', kop2: 'Steuere die Kugel ins Ziel.',
       b: [['Kugel bewegen', 'Rolle die Kugel mit den Pfeilknöpfen oder den Pfeiltasten.', 'Pfeiltasten ← ↑ → ↓'],
           ['Hoch und runter', 'Wo es eine Öffnung gibt, bringen die Dreiecke die Kugel in ein anderes Stockwerk.', 'Umschalt + ↑ / ↓'],
           ['Drehen', 'Drehe das Labyrinth um eine Vierteldrehung, um hinter die Wände zu schauen.', 'Strg + ← / →'],
@@ -105,7 +105,7 @@
           ['Runde Löcher', 'Ein gelbes Feld hat ein rundes Loch. Nur die Kugel passt hindurch; Blöcke gleiten darüber. Feststecken kannst du nie.', '']] },
     fr: { laad: 'Chargement', volg: 'Suivant', skip: 'Passer', terug: 'Retour', start: 'Jouer', lv: 'Niveau', uitleg: 'Instructions' /* v018 */, klaar: 'Niveau {n} réussi !', verder: 'Niveau suivant',
       eind: 'Bravo !', eind2: 'Tu as résolu tous les niveaux.', weer: 'Rejouer', ontg: 'Nouvelle difficulté débloquée', een: 'Cases à sens unique', cil: 'Cylindre roulant', blok: 'Blocs glissants', knop: 'Boutons numérotés',
-      nieuw: 'Nouveau', tijdL: 'Temps', stapL: 'Coups', besteL: 'Record', besteH: 'Ton record', lagen: 'Voir toutes les couches', lagen1: 'Une seule couche', laag: 'Couche {n}', kop1: 'LE JEU', kop2: 'Navigue dans le labyrinthe 3D jusqu’à l’arrivée.',
+      nieuw: 'Nouveau', tijdL: 'Temps', stapL: 'Coups', besteL: 'Record', besteH: 'Ton record', lagen: 'Voir toutes les couches', lagen1: 'Une seule couche', laag: 'Couche {n}', kop1: 'LE JEU', kop2: 'Guide la balle jusqu’à l’arrivée.',
       b: [['Déplacer la bille', 'Fais rouler la bille avec les boutons fléchés ou les touches fléchées.', 'Touches ← ↑ → ↓'],
           ['Monter et descendre', 'Là où il y a une ouverture, les triangles emmènent la bille à un autre étage.', 'Maj + ↑ / ↓'],
           ['Tourner', 'Tourne le labyrinthe d’un quart de tour pour voir derrière les murs.', 'Ctrl + ← / →'],
@@ -129,7 +129,7 @@
           ['Trous ronds', 'Une case jaune a un trou rond. Seule la bille passe à travers ; les blocs glissent par-dessus. Impossible de rester coincé.', '']] },
     es: { laad: 'Cargando', volg: 'Siguiente', skip: 'Saltar', terug: 'Atrás', start: 'Empezar', lv: 'Nivel', uitleg: 'Instrucciones' /* v018 */, klaar: '¡Nivel {n} superado!', verder: 'Siguiente nivel',
       eind: '¡Enhorabuena!', eind2: 'Has resuelto todos los niveles.', weer: 'Jugar de nuevo', ontg: 'Nueva dificultad desbloqueada', een: 'Casillas de sentido único', cil: 'Cilindro rodante', blok: 'Bloques deslizantes', knop: 'Botones numerados',
-      nieuw: 'Nuevo', tijdL: 'Tiempo', stapL: 'Pasos', besteL: 'Mejor', besteH: 'Tu mejor', lagen: 'Ver todas las capas', lagen1: 'Solo una capa', laag: 'Capa {n}', kop1: 'EL JUEGO', kop2: 'Navega por el laberinto 3D hasta la meta.',
+      nieuw: 'Nuevo', tijdL: 'Tiempo', stapL: 'Pasos', besteL: 'Mejor', besteH: 'Tu mejor', lagen: 'Ver todas las capas', lagen1: 'Solo una capa', laag: 'Capa {n}', kop1: 'EL JUEGO', kop2: 'Lleva la bola hasta la meta.',
       b: [['Mover la bola', 'Haz rodar la bola con los botones de flecha o las teclas de flecha.', 'Teclas ← ↑ → ↓'],
           ['Subir y bajar', 'Donde hay una abertura, los triángulos llevan la bola a otro piso.', 'Mayús + ↑ / ↓'],
           ['Girar', 'Gira el laberinto un cuarto de vuelta para ver detrás de las paredes.', 'Ctrl + ← / →'],
@@ -455,7 +455,7 @@
     kaart.style.width = w + 'px'; const h = vasteH() || 180, lv = document.getElementById('pzStap'), bov = lv ? lv.offsetTop + lv.offsetHeight + 8 : m;
     /* v019 (Duncan): desktop: de kaart staat horizontaal in het midden tussen het doolhof met zijn knoppen en de rechterrand van het venster: drie gelijke
        ruimtes g (links van het doolhof, tussen doolhof en kaart, rechts van de kaart). G = de breedte van het doolhof (volle raster) of van de knoppen. */
-    if (naast && !mob) { const mc = document.querySelector('.maze-controls'), G = mc ? mc.offsetWidth : 300 /* v021: de kaart gaat voor: G = de knoppenbalk; het doolhof past zich aan de ruimte aan (basismodel, PZ_VRIJ) en wordt in een smal venster kleiner, de kaart niet smaller */, g = Math.max(16, Math.round((innerWidth - G - w) / 3));
+    if (naast && !mob) { const mc = document.querySelector('.maze-controls'), G = (mc ? mc.offsetWidth : 300) + 2 * Math.ceil(0.4 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kc')) || 0)) /* v027 (Duncan): plus de schuine pijlen in 3D (ca. 0,4 cel aan elke kant), zodat ze nooit tegen de schermrand komen en niet apart hoeven te verschuiven: dan bewegen alle knoppen samen terug */ /* v021: de kaart gaat voor: G = de knoppenbalk; het doolhof past zich aan de ruimte aan (basismodel, PZ_VRIJ) en wordt in een smal venster kleiner, de kaart niet smaller */, g = Math.max(16, Math.round((innerWidth - G - w) / 3));
       return { naast, mob, m, w, h, gx: Math.round(g + G / 2), l: innerWidth - g - w, t: Math.round(Math.max(Math.min(bov, innerHeight - m - h), (innerHeight - h) / 2)) }; }
     return { naast, mob, m, w, h, l: Math.round(naast ? innerWidth - m - w : (innerWidth - w) / 2), t: Math.round(naast ? Math.max(Math.min(bov, innerHeight - m - h), (innerHeight - h) / 2) : innerHeight - m - h) }; };
   const kaartIndeling = aan => { const g = document.getElementById('maze-game'), B = document.body;
@@ -607,10 +607,14 @@
     if (s.uitleg) {
       if (stand.gezien[s.uitleg] && stand.overslaan) { naar(i + 1, knop); return; }
       knoppenUit(); verbergLvl(); PZ_MUZIEK_STOP(900);   /* v031: tijdens de uitleg de muziek zonder slagwerk; v082: eerst uitvagen, na het landen een nieuw rustig muziekje */
-      overgang(() => { document.body.classList.add('uitleg'); ruimteKaart(true); return { ...BAK[s.uitleg] }; }, null,
+      /* v027 (Duncan): naast elkaar (desktop) valt het doolhof eerst in het midden, dan komen de knoppen en het menu, en dan schuiven doolhof en knoppen
+         samen naar links voor de uitlegkaart. Op de telefoon (kaart eronder) blijft het zoals het was. */
+      const later = !kaartPlan().mob && kaartPlan().naast;
+      overgang(() => { document.body.classList.add('uitleg'); if (later) ruimteKaart(false); else ruimteKaart(true); return { ...BAK[s.uitleg] }; }, null,
         { knoppenIn: true, minLaad: ml, geland: () => { if (id !== naarId) return; muziekNa(id, 0, true); const naam = s.uitleg === 'een' ? T().een : s.uitleg === 'cil' ? T().cil : s.uitleg === 'blok' ? T().blok : s.uitleg === 'knop' ? T().knop : '';
           toonLvl(T().uitleg, naam, s.uitleg === 'basis' ? '' : s.uitleg);   // kaart zodra de bal geland is (finish schuift nog in)
-          const verder = () => { if (id === naarId) startKaart(s.uitleg, () => naar(i + 1, true)); };
+          const verder0 = () => { if (id === naarId) startKaart(s.uitleg, () => naar(i + 1, true)); };
+          const verder = !later ? verder0 : () => { if (id !== naarId) return; setTimeout(() => { if (id !== naarId) return; ruimteKaart(true); setTimeout(verder0, 750); }, 1500); };   /* v027: eerst knoppen en menu, dan samen naar links (0,7 s), dan de kaart */
           if (s.uitleg !== 'basis') toonOntgrendel(naam, verder); else verder(); } });
       return; }
     if (s.einde) { einde(); return; }
