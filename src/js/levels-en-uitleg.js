@@ -618,8 +618,16 @@
   const hulpDicht = () => { if (!window.PZ_HULP_OPEN || (window.PZ_BEZIG && PZ_BEZIG())) return; hulp = false; window.PZ_HULP_OPEN = false; stopDemo(); naastZet(false);
     kaart.classList.remove('in'); kaart.classList.add('uit'); window.PZ_UITLEG_STAP = null; setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 380); verbergLvl();
     const h = hulpTerug; hulpTerug = null; if (!h || !h.d) { kaartIndeling(false); document.body.classList.remove('uitleg'); return; }
-    overgang(() => { ruimteKaart(false); document.body.classList.remove('uitleg'); herstelNa = h; return h.d; }, null,
-      { knoppenIn: true, geland: () => { const s = REEKS[h.i]; if (s && s.n) { const L = T(); toonLvl(L.lv + ' ' + levelNr(h.i), `${s.n}×${s.n}×${s.n}`, [s.een && 'een', s.cil && 'cil', s.knop && 'knop', s.blok && 'blok'].filter(Boolean).join(' ')); } tekenStap(); } }); };
+    /* v028 (Duncan): het speldoolhof wordt niet opnieuw gemaakt en valt niet opnieuw: het uitlegdoolhof gaat omhoog weg en het speldoolhof (zoals je het
+       liet, hulpTerug) schuift van onder terug omhoog. Daarna komen de knoppen. */
+    window.PZ_NIEUW = true;   /* niet bewegen en geen stap tellen tot het doolhof staat */
+    PZ_DOOLHOF_WEG(() => { const B = document.body; ruimteKaart(false); B.classList.remove('uitleg'); herstelNa = h; pzLaadDoolhof(h.d);
+      if (window.PZ_VAL_TOON) PZ_VAL_TOON(); if (window.PZ_FIN_IN) PZ_FIN_IN(1);
+      const weg = window.PZ_WEG_AN || []; window.PZ_WEG_AN = null; B.classList.remove('pz-doolhof-weg'); weg.forEach(x => x.a.cancel());
+      const an = [document.getElementById('gl3d'), document.getElementById('plan')].filter(Boolean).map(el => { const r = el.getBoundingClientRect(), dy = Math.ceil(Math.max(innerHeight - r.top, 0) + 40), b0 = el.style.transform || '';
+        return el.animate([{ transform: `translate3d(0,${dy}px,0) ${b0}` }, { transform: `translate3d(0,0,0) ${b0}` }], { duration: 650, easing: 'cubic-bezier(.2,.7,.3,1)' }); });
+      setTimeout(() => { window.PZ_NIEUW = false; if (window.PZ_KNOPPEN_IN) PZ_KNOPPEN_IN(); const s = REEKS[h.i];
+        if (s && s.n) { const L = T(); toonLvl(L.lv + ' ' + levelNr(h.i), `${s.n}×${s.n}×${s.n}`, [s.een && 'een', s.cil && 'cil', s.knop && 'knop', s.blok && 'blok'].filter(Boolean).join(' ')); } tekenStap(); }, 680); }); };
   window.PZ_HULP = () => { if (window.PZ_HULP_OPEN) { hulpDicht(); return true; } return hulpOpen(); };   /* v028: de knop opent en sluit */
 
   /* ---------- ontgrendeld ---------- */
