@@ -597,17 +597,18 @@
      Het doolhof krijgt die indeling al bij het opbouwen (in de overgang), dus het verspringt niet. */
   const ruimteKaart = aan => kaartIndeling(aan);   /* v018: zie kaartIndeling (was: PZ_ONDER_RUIMTE voor de compacte kaart) */
   let naarId = 0;   /* v045: springt de ontwikkelbalk naar een andere stap terwijl een doolhof nog valt, dan opent de oude overgang geen uitlegkaart of levellabel meer */
+  let minLaad;   /* v025 (Duncan): na Play staat de laadtekst minstens 3 s, ook als het doolhof al klaar is (langzame telefoons) */
   const naar = (i, knop = false) => {   /* v020: knop = de knoppen schuiven in als het doolhof geland is (eerste level na Play of na een uitleg) */
     if (i >= REEKS.length) i = REEKS.length - 1;
     const id = ++naarId;
     if (window.PZ_AUTO) PZ_AUTO.stop();   /* zelf oplossen (ontwikkelbalk) stoppen */
     huidig = i; stand.stap = i; bewaar(); window.PZ_STAP = i;
-    const s = REEKS[i];
+    const s = REEKS[i], ml = minLaad; minLaad = undefined;
     if (s.uitleg) {
       if (stand.gezien[s.uitleg] && stand.overslaan) { naar(i + 1, knop); return; }
       knoppenUit(); verbergLvl(); PZ_MUZIEK_STOP(900);   /* v031: tijdens de uitleg de muziek zonder slagwerk; v082: eerst uitvagen, na het landen een nieuw rustig muziekje */
       overgang(() => { document.body.classList.add('uitleg'); ruimteKaart(true); return { ...BAK[s.uitleg] }; }, null,
-        { knoppenIn: true, geland: () => { if (id !== naarId) return; muziekNa(id, 0, true); const naam = s.uitleg === 'een' ? T().een : s.uitleg === 'cil' ? T().cil : s.uitleg === 'blok' ? T().blok : s.uitleg === 'knop' ? T().knop : '';
+        { knoppenIn: true, minLaad: ml, geland: () => { if (id !== naarId) return; muziekNa(id, 0, true); const naam = s.uitleg === 'een' ? T().een : s.uitleg === 'cil' ? T().cil : s.uitleg === 'blok' ? T().blok : s.uitleg === 'knop' ? T().knop : '';
           toonLvl(T().uitleg, naam, s.uitleg === 'basis' ? '' : s.uitleg);   // kaart zodra de bal geland is (finish schuift nog in)
           const verder = () => { if (id === naarId) startKaart(s.uitleg, () => naar(i + 1, true)); };
           if (s.uitleg !== 'basis') toonOntgrendel(naam, verder); else verder(); } });
@@ -615,7 +616,7 @@
     if (s.einde) { einde(); return; }
     PZ_MUZIEK_STOP(900);   /* v031; v082: het oude muziekje vaagt uit, na het landen komt een nieuw */
     overgang(() => { ruimteKaart(false); return maakLevel(s); }, () => { window.PZ_STUITER_PLAN && PZ_STUITER_PLAN(); },
-      { knoppenIn: true, bijStart: () => { if (knop) document.body.classList.remove('uitleg'); }, geland: () => { if (id !== naarId) return; muziekNa(id, AANTAL_LV > 1 ? (levelNr(i) - 1) / (AANTAL_LV - 1) : 0, false); const L = T(); toonLvl(L.lv + ' ' + levelNr(i), `${s.n}×${s.n}×${s.n}`, [s.een && 'een', s.cil && 'cil', s.knop && 'knop', s.blok && 'blok'].filter(Boolean).join(' ')); window.PZ_INTRO_BEZIG = false; tekenStap(); } });
+      { knoppenIn: true, minLaad: ml, bijStart: () => { if (knop) document.body.classList.remove('uitleg'); }, geland: () => { if (id !== naarId) return; muziekNa(id, AANTAL_LV > 1 ? (levelNr(i) - 1) / (AANTAL_LV - 1) : 0, false); const L = T(); toonLvl(L.lv + ' ' + levelNr(i), `${s.n}×${s.n}×${s.n}`, [s.een && 'een', s.cil && 'cil', s.knop && 'knop', s.blok && 'blok'].filter(Boolean).join(' ')); window.PZ_INTRO_BEZIG = false; tekenStap(); } });
   };
   const winVak = () => { let w = document.getElementById('pzWin'); if (!w) { w = document.createElement('div'); w.id = 'pzWin'; document.getElementById('done').appendChild(w); } return w; };   // originele inhoud van #done blijft (renderAll gebruikt #code)
   /* ---------- v035: stappen en tijd (levens en timer zijn weg). Rechtsboven staat het aantal stappen; na het laatste level zie je je tijd en stappen.
@@ -701,9 +702,16 @@
     if (window.pzLogo && pzLogo.naarHoek) pzLogo.naarHoek();   /* v039: pas nu gaat het logo naar linksboven */
     const t = document.querySelector('.pz-start-titel'); if (t) { t.style.transition = 'opacity .45s'; t.style.opacity = '0'; }
     window.PZ_INTRO_BEZIG = true;
-    setTimeout(() => { B.classList.remove('wacht', 'start-titel'); if (t) { t.style.opacity = ''; t.style.transition = ''; } }, 560);
+    /* v025: de knoppen weg en de startindeling (wacht) blijft staan tot de overgang begint (PZ_OVERGANG haalt wacht en start-titel weg): zo verspringt het
+       startdoolhof niet terwijl het logo naar linksboven gaat. De titel krijgt zijn stijl pas terug als hij weg is. */
+    if (window.PZ_KNOPPEN_UIT) PZ_KNOPPEN_UIT();
+    const herstel = () => { if (B.classList.contains('start-titel')) { setTimeout(herstel, 100); return; } if (t) { t.style.opacity = ''; t.style.transition = ''; } };
+    setTimeout(herstel, 560);
     let i = 0; if (IN_YT && stand.stap > 0 && stand.stap < REEKS.length && stand.gezien.basis) { i = stand.stap; if (REEKS[i].uitleg && stand.gezien[REEKS[i].uitleg]) i++; if (REEKS[i].einde) i = 1; }
-    naar(i, i > 0);
+    /* v025 (Duncan, langzame telefoons): eerst gaat het logo naar linksboven; pas daarna gaat het startdoolhof weg en wordt het eerste doolhof geladen,
+       met de laadtekst (drie puntjes) minstens 3 s in beeld. */
+    const lg = document.getElementById('pzLogo'), dur = lg ? Math.max(...getComputedStyle(lg).transitionDuration.split(',').map(x => parseFloat(x) * (x.includes('ms') ? 1 : 1000) || 0)) : 0, id0 = naarId;
+    setTimeout(() => { if (naarId !== id0) return; minLaad = 3000; naar(i, i > 0); }, dur + 80);
   };
   // de laadtekst onder het logo: met puntjes, meteen zichtbaar (niet pas na het logo)
   { const it = document.querySelector('#intro .intro-titel'); if (it) { it.classList.remove('intro-knipper'); it.classList.add('pz-laad'); it.innerHTML = laadHtml(); } }

@@ -4187,7 +4187,7 @@ document.addEventListener('keydown', e => {
       if (((buf && buf.n) || bk) && (!kleur || kleurGeo)) { zetGeo(P1, false, fo); gl.uniform1i(P1.u.uSpiegel, 2); gl.uniform3fv(P1.u.uOnder, PZ_GL_ONDER); gl.uniform1i(P1.u.uMax, maxRegel ? 1 : 0);
         gl.uniform1i(P1.u.uVas, as); gl.uniform1f(P1.u.uVz, w + valOff); gl.uniform1f(P1.u.uVs, PZ_VSP.sterkte * (window.PZ_SP_K ?? 1)); gl.uniform1f(P1.u.uVt, PZ_VSP.tint); gl.uniform3fv(P1.u.uVp, vp);
         if (buf && buf.n) { gl.bindVertexArray(buf.vao); gl.drawArrays(gl.TRIANGLES, 0, buf.n); } if (bk) blokTeken('vloer', fo, id); }
-      if (balPos) balSprite(4, balPos.p, { cilSp: 'z', liftY: balPos.lift, uHl: 0.66, uTint: 1, uH0: balPos.d, uHy: balPos.hy, uVs: PZ_VSP.balSterkte, uVp: [PZ_VSP.balLengte, 0, 0], uMax: maxRegel ? 1 : 0 });
+      if (balPos) balSprite(4, balPos.p, { cilSp: 'z', liftY: balPos.lift, uHl: 0.66, uTint: 1, uH0: balPos.d, uHy: balPos.hy, uVs: PZ_VSP.balSterkte * (balPos.k ?? 1) /* v093 */, uVp: [PZ_VSP.balLengte, 0, 0], uMax: maxRegel ? 1 : 0 });
     };
     gl.depthFunc(gl.LESS); scene(false);
     gl.colorMask(true, true, true, true); gl.depthMask(false); gl.depthFunc(gl.EQUAL); gl.enable(gl.BLEND); scene(true); gl.disable(gl.BLEND);
@@ -4399,7 +4399,11 @@ document.addEventListener('keydown', e => {
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LESS); gl.colorMask(true, true, true, true);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.STENCIL_TEST); gl.stencilMask(0x7f); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
     // 2) bal in de spiegeling onder het doolhof: alleen waar geen constructie staat (stencil-bit 0x80), diepte = die spiegeling
-    if (bal) { gl.stencilFunc(gl.EQUAL, 0, 0x80); gl.enable(gl.BLEND); balSprite(3, [bal.a, bal.b, 2 * PZ_Z0 - bal.z], { cilSp: 'z', liftY: lift, uHl: 0.66, uTint: 0.85 }); gl.disable(gl.BLEND); }
+    /* v093 (Duncan): valt de bal (lift > 0), dan geen spiegeling van de bal op andere vloeren, muren of in de grote spiegeling: hoog boven het doolhof
+       viel zijn spiegelbeeld ver van het eindvak en flitste over andere vlakken (leek een glitch). De spiegelingen komen pas als de bal minder dan
+       zijn straal (PZ_VAL_SP x straal) boven zijn vak hangt, en vagen dan in; ze liggen dan rond het vak waar hij eindigt. */
+    const valSp = lift > 0 ? Math.max(0, Math.min(1, 1 - lift / ((window.PZ_VAL_SP ?? 1) * PZ_BAL[1]))) : 1;
+    if (bal && valSp > 0) { gl.stencilFunc(gl.EQUAL, 0, 0x80); gl.enable(gl.BLEND); balSprite(3, [bal.a, bal.b, 2 * PZ_Z0 - bal.z], { cilSp: 'z', liftY: lift, uHl: 0.66, uTint: 0.85, uSterkte: PZ_SP.sterkte * valSp }); gl.disable(gl.BLEND); }
     // 3) v95: gespiegelde finish, knippert mee (zelfde fo als de echte finish); alleen waar geen constructie staat
     if (B.spfin.n && !finUit) { gl.stencilFunc(gl.EQUAL, 0, 0x80); gl.enable(gl.BLEND); gl.depthMask(false);
       zetGeo(P1, true, fo * finDek); finVer(true); gl.bindVertexArray(B.spfin.vao); gl.drawArrays(gl.TRIANGLES, 0, B.spfin.n); gl.depthMask(true); gl.disable(gl.BLEND); }
@@ -4462,7 +4466,7 @@ document.addEventListener('keydown', e => {
       gl.enable(gl.BLEND); balSprite(0, [bal.a, bal.b, bal.z], { liftY: -lift, uHl: 0.34, uTint: 1 }); gl.disable(gl.BLEND);
       gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
       const zv = 14 * bal.k - PZ_OFS - 6, zz = 2 * zv - bal.z;   /* v003: was vast -34 (alleen goed bij 5x5x5): spiegeling van de bal in de vloer stond verkeerd */
-      if (bal.k >= 1) spiegelVlak(fo, bal.k, 0, zv, B.vl[bal.k], { p: [bal.a, bal.b, zz], d: zv - zz, hy: 1, lift }, true, false);
+      if (bal.k >= 1 && valSp > 0) spiegelVlak(fo, bal.k, 0, zv, B.vl[bal.k], { p: [bal.a, bal.b, zz], d: zv - zz, hy: 1, lift, k: valSp }, true, false);   /* v093: valSp */
       // wanden: alleen waar niets tussen de bal en de wand staat (vooraf nagerekend); dan alleen de bal in dat vlak (stencil)
       const br = 5.5 * (window.PZ_BAL_SC ?? 1);
       const bp = draaiP([bal.a, bal.b, bal.z]), dVoor = bp[0] + 1.75 * bp[1] + 3.5 * bp[2] + br * Dlen;   /* v145: diepte van de voorkant van de echte bal */
@@ -4470,7 +4474,7 @@ document.addEventListener('keydown', e => {
       { const wDoel = 1,   /* v005: ook tijdens een kwartslag zichtbaar (zit vast aan de muur); v007: ook in de beginanimatie */ dtw = Math.min(100, Math.max(0, tF - wspT)); wspT = tF;   /* v003: uitvagen in ~0,1 s bij draaien, daarna weer in */
         wspK += (wDoel - wspK) * (1 - Math.exp(-dtw / (wDoel ? 150 : 40))); if (Math.abs(wDoel - wspK) < 0.01) wspK = wDoel; if (window.PZ_WSPK_VAST != null) wspK = +PZ_WSPK_VAST; }
       const uitB = window.PZ_BLOK && PZ_BLOK.aan ? UIT.concat(PZ_BLOK_DOZEN()) : UIT;   /* v007: blokken houden de muurspiegeling van de bal ook tegen */
-      for (const W of (window.PZ_WSP_UIT || wspK <= 0.004 ? [] : WANDEN)) { const ax = W.as === 1 || W.as === 3, sg = W.as <= 2 ? 1 : -1, bv = ax ? bal.a : bal.b, bd = ax ? bal.b : bal.a, d = sg * (bv - W.w);   // v128: alle vier de richtingen
+      for (const W of (window.PZ_WSP_UIT || wspK <= 0.004 || valSp <= 0 ? [] : WANDEN))   /* v093: valSp */ { const ax = W.as === 1 || W.as === 3, sg = W.as <= 2 ? 1 : -1, bv = ax ? bal.a : bal.b, bd = ax ? bal.b : bal.a, d = sg * (bv - W.w);   // v128: alle vier de richtingen
         if (!(d > 0 && d - br < PZ_VSP.balLengte) || !B.echt.rng.get(W.id)) continue;   // v118: ook tijdens draaien
         const i = ax ? 0 : 2, j = ax ? 2 : 0;
         if (uitB.some(q => (sg > 0 ? q[i + 1] > W.w && q[i] < bv - br : q[i] < W.w && q[i + 1] > bv + br) && q[j + 1] > bd - br + 0.5 && q[j] < bd + br - 0.5 && q[5] > bal.z - br + 0.5 && q[4] < bal.z + br - 0.5)) continue;   // v109: met de echte straal (vloer telt niet mee)   // iets ertussen
@@ -4478,7 +4482,7 @@ document.addEventListener('keydown', e => {
         /* v063: de gespiegelde bal zelf (om het muurvlak gespiegeld). Vroeger werd dat punt eerst langs de kijkrichting van de stilstaande stand naar het
            muurvlak geschoven: in stilstand hetzelfde schermpunt, maar tijdens een kwartslag klopt die kijkrichting niet meer en sprong de spiegeling
            weg (meestal buiten het muurvlak, dus onzichtbaar) zodra je op draaien drukte. De diepte komt per pixel uit het muurvlak (uWand). */
-        balSprite(4, ax ? [2 * W.w - bal.a, bal.b, bal.z] : [bal.a, 2 * W.w - bal.b, bal.z], { cilSp: ax ? 'a' : 'b', liftY: -lift,   /* v005: vast aan de muur */ uHl: 0.66, uTint: 1, uH0: Math.max(d - br, 0), uHy: 0, uVs: PZ_VSP.balSterkte * wspK, uVp: [PZ_VSP.balLengte, 0, 0], uMax: 0, uDc: dVoor, uDr: 0,
+        balSprite(4, ax ? [2 * W.w - bal.a, bal.b, bal.z] : [bal.a, 2 * W.w - bal.b, bal.z], { cilSp: ax ? 'a' : 'b', liftY: -lift,   /* v005: vast aan de muur */ uHl: 0.66, uTint: 1, uH0: Math.max(d - br, 0), uHy: 0, uVs: PZ_VSP.balSterkte * wspK * valSp, uVp: [PZ_VSP.balLengte, 0, 0], uMax: 0, uDc: dVoor, uDr: 0,
           uWand: window.PZ_WSP_OUD ? 0 : 1, uWp: draaiP(ax ? [W.w, 0, 0] : [0, W.w, 0]), uWn: draaiP(ax ? [1, 0, 0] : [0, 1, 0]), uWz: [14 * bal.k - PZ_OFS - 6, 14 * bal.k - PZ_OFS + 8] });   /* v005 */
         dbgPad('wandspiegel:' + W.id);
       }
@@ -7866,7 +7870,7 @@ window.PZ_DOOLHOF_WEG = klaar => { if (window.PZ_ALLE) PZ_ALLE.uit(); const B = 
               if (opties.knoppenIn) PZ_KNOPPEN_IN();   /* v020: plattegrond staat */
               const fd = PZ_PLAN_T.pijl0 + n * PZ_PLAN_T.pijlStap + PZ_PLAN_T.fin; setTimeout(() => { window.PZ_VALT = false; if (window.PZ_FIN_IN) PZ_FIN_IN(); af(); }, fd + 450); };
           }
-        }, Math.max(0, 600 - (performance.now() - t0)));
+        }, Math.max(0, (opties.minLaad ?? 600) - (performance.now() - t0)));   /* v093: opties.minLaad = hoe lang de laadtekst minstens staat (ms), bv. 3000 na Play */
       }, 60);
     }, T0);
   };
@@ -8624,17 +8628,18 @@ function pzAlleLagen(opt = {}) {
      Het doolhof krijgt die indeling al bij het opbouwen (in de overgang), dus het verspringt niet. */
   const ruimteKaart = aan => kaartIndeling(aan);   /* v018: zie kaartIndeling (was: PZ_ONDER_RUIMTE voor de compacte kaart) */
   let naarId = 0;   /* v045: springt de ontwikkelbalk naar een andere stap terwijl een doolhof nog valt, dan opent de oude overgang geen uitlegkaart of levellabel meer */
+  let minLaad;   /* v025 (Duncan): na Play staat de laadtekst minstens 3 s, ook als het doolhof al klaar is (langzame telefoons) */
   const naar = (i, knop = false) => {   /* v020: knop = de knoppen schuiven in als het doolhof geland is (eerste level na Play of na een uitleg) */
     if (i >= REEKS.length) i = REEKS.length - 1;
     const id = ++naarId;
     if (window.PZ_AUTO) PZ_AUTO.stop();   /* zelf oplossen (ontwikkelbalk) stoppen */
     huidig = i; stand.stap = i; bewaar(); window.PZ_STAP = i;
-    const s = REEKS[i];
+    const s = REEKS[i], ml = minLaad; minLaad = undefined;
     if (s.uitleg) {
       if (stand.gezien[s.uitleg] && stand.overslaan) { naar(i + 1, knop); return; }
       knoppenUit(); verbergLvl(); PZ_MUZIEK_STOP(900);   /* v031: tijdens de uitleg de muziek zonder slagwerk; v082: eerst uitvagen, na het landen een nieuw rustig muziekje */
       overgang(() => { document.body.classList.add('uitleg'); ruimteKaart(true); return { ...BAK[s.uitleg] }; }, null,
-        { knoppenIn: true, geland: () => { if (id !== naarId) return; muziekNa(id, 0, true); const naam = s.uitleg === 'een' ? T().een : s.uitleg === 'cil' ? T().cil : s.uitleg === 'blok' ? T().blok : s.uitleg === 'knop' ? T().knop : '';
+        { knoppenIn: true, minLaad: ml, geland: () => { if (id !== naarId) return; muziekNa(id, 0, true); const naam = s.uitleg === 'een' ? T().een : s.uitleg === 'cil' ? T().cil : s.uitleg === 'blok' ? T().blok : s.uitleg === 'knop' ? T().knop : '';
           toonLvl(T().uitleg, naam, s.uitleg === 'basis' ? '' : s.uitleg);   // kaart zodra de bal geland is (finish schuift nog in)
           const verder = () => { if (id === naarId) startKaart(s.uitleg, () => naar(i + 1, true)); };
           if (s.uitleg !== 'basis') toonOntgrendel(naam, verder); else verder(); } });
@@ -8642,7 +8647,7 @@ function pzAlleLagen(opt = {}) {
     if (s.einde) { einde(); return; }
     PZ_MUZIEK_STOP(900);   /* v031; v082: het oude muziekje vaagt uit, na het landen komt een nieuw */
     overgang(() => { ruimteKaart(false); return maakLevel(s); }, () => { window.PZ_STUITER_PLAN && PZ_STUITER_PLAN(); },
-      { knoppenIn: true, bijStart: () => { if (knop) document.body.classList.remove('uitleg'); }, geland: () => { if (id !== naarId) return; muziekNa(id, AANTAL_LV > 1 ? (levelNr(i) - 1) / (AANTAL_LV - 1) : 0, false); const L = T(); toonLvl(L.lv + ' ' + levelNr(i), `${s.n}×${s.n}×${s.n}`, [s.een && 'een', s.cil && 'cil', s.knop && 'knop', s.blok && 'blok'].filter(Boolean).join(' ')); window.PZ_INTRO_BEZIG = false; tekenStap(); } });
+      { knoppenIn: true, minLaad: ml, bijStart: () => { if (knop) document.body.classList.remove('uitleg'); }, geland: () => { if (id !== naarId) return; muziekNa(id, AANTAL_LV > 1 ? (levelNr(i) - 1) / (AANTAL_LV - 1) : 0, false); const L = T(); toonLvl(L.lv + ' ' + levelNr(i), `${s.n}×${s.n}×${s.n}`, [s.een && 'een', s.cil && 'cil', s.knop && 'knop', s.blok && 'blok'].filter(Boolean).join(' ')); window.PZ_INTRO_BEZIG = false; tekenStap(); } });
   };
   const winVak = () => { let w = document.getElementById('pzWin'); if (!w) { w = document.createElement('div'); w.id = 'pzWin'; document.getElementById('done').appendChild(w); } return w; };   // originele inhoud van #done blijft (renderAll gebruikt #code)
   /* ---------- v035: stappen en tijd (levens en timer zijn weg). Rechtsboven staat het aantal stappen; na het laatste level zie je je tijd en stappen.
@@ -8728,9 +8733,16 @@ function pzAlleLagen(opt = {}) {
     if (window.pzLogo && pzLogo.naarHoek) pzLogo.naarHoek();   /* v039: pas nu gaat het logo naar linksboven */
     const t = document.querySelector('.pz-start-titel'); if (t) { t.style.transition = 'opacity .45s'; t.style.opacity = '0'; }
     window.PZ_INTRO_BEZIG = true;
-    setTimeout(() => { B.classList.remove('wacht', 'start-titel'); if (t) { t.style.opacity = ''; t.style.transition = ''; } }, 560);
+    /* v025: de knoppen weg en de startindeling (wacht) blijft staan tot de overgang begint (PZ_OVERGANG haalt wacht en start-titel weg): zo verspringt het
+       startdoolhof niet terwijl het logo naar linksboven gaat. De titel krijgt zijn stijl pas terug als hij weg is. */
+    if (window.PZ_KNOPPEN_UIT) PZ_KNOPPEN_UIT();
+    const herstel = () => { if (B.classList.contains('start-titel')) { setTimeout(herstel, 100); return; } if (t) { t.style.opacity = ''; t.style.transition = ''; } };
+    setTimeout(herstel, 560);
     let i = 0; if (IN_YT && stand.stap > 0 && stand.stap < REEKS.length && stand.gezien.basis) { i = stand.stap; if (REEKS[i].uitleg && stand.gezien[REEKS[i].uitleg]) i++; if (REEKS[i].einde) i = 1; }
-    naar(i, i > 0);
+    /* v025 (Duncan, langzame telefoons): eerst gaat het logo naar linksboven; pas daarna gaat het startdoolhof weg en wordt het eerste doolhof geladen,
+       met de laadtekst (drie puntjes) minstens 3 s in beeld. */
+    const lg = document.getElementById('pzLogo'), dur = lg ? Math.max(...getComputedStyle(lg).transitionDuration.split(',').map(x => parseFloat(x) * (x.includes('ms') ? 1 : 1000) || 0)) : 0, id0 = naarId;
+    setTimeout(() => { if (naarId !== id0) return; minLaad = 3000; naar(i, i > 0); }, dur + 80);
   };
   // de laadtekst onder het logo: met puntjes, meteen zichtbaar (niet pas na het logo)
   { const it = document.querySelector('#intro .intro-titel'); if (it) { it.classList.remove('intro-knipper'); it.classList.add('pz-laad'); it.innerHTML = laadHtml(); } }
