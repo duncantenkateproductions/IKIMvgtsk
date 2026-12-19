@@ -276,7 +276,7 @@ html.mobiel #pzBest { top: calc(var(--pz-top, 14px) + 3 * var(--pz-rij, 28px)); 
 /* de uitlegkaart: vaste maat (breedte en hoogte uit levels-en-uitleg.js), de knoppen altijd binnen de kaart: de stippen op een eigen rij, daaronder
    links Overslaan en rechts Terug en Volgende */
 #pzUitleg { left: 0; transform: none; width: auto; }
-#pzUitleg .pu-kaart { box-sizing: border-box; display: flex; flex-direction: column; padding: 18px 18px 14px; overflow: hidden; }
+#pzUitleg .pu-kaart { box-sizing: border-box; display: flex; flex-direction: column; padding: 18px 18px 14px; }
 #pzUitleg .pu-rij { flex: 1 1 auto; min-height: 0; }
 #pzUitleg .pu-titel, #pzUitleg.kort .pu-titel { font-size: var(--pz-h2); line-height: 1.2; margin: 0 0 6px; }
 #pzUitleg .pu-zin, #pzUitleg.kort .pu-zin { font-size: var(--pz-h3); line-height: 1.4; opacity: 1; }
@@ -324,7 +324,7 @@ html body #pzUitleg .pu-skip:active { color: var(--hs-mag) !important; opacity: 
 
 /* v022 (Duncan): overal waar een rand voorkomt één dikte (--pz-rand, 4 px) en één buitenradius = de buitenradius van een knop zonder rand (--knop-r);
    de binnenradius volgt daaruit (--knop-r min de randdikte). Geldt voor de uitlegkaart, Terug, 'See more puzzles' en het taalmenu (website-knop.js). */
-:root { --pz-rand: 4px; --pz-r-buiten: var(--knop-r, 8px); }   /* v022 (correctie Duncan): de BUITENradius van elk element met rand = de buitenradius van een knop zonder rand */
-#pzUitleg .pu-kaart, #pzUitleg.kort .pu-kaart { border-width: var(--pz-rand); border-radius: calc(var(--knop-r, 8px) + var(--pz-rand)); }   /* de kaart: de BINNENradius = de buitenradius van een knop (Duncan) */
+:root { --pz-rand: 4px; --pz-r-buiten: max(var(--knop-r, 8px), calc(var(--pz-rand) + 4px)); }   /* v026 (Duncan): de binnenradius (buiten min rand) is nooit recht; v027: minstens 4 px */   /* v022 (correctie Duncan): de BUITENradius van elk element met rand = de buitenradius van een knop zonder rand */
+#pzUitleg .pu-kaart, #pzUitleg.kort .pu-kaart { border-width: var(--pz-rand); border-radius: calc(max(var(--knop-r, 8px), 4px) + var(--pz-rand)); }   /* v026/v027: min. 4 px binnen; de kaart: de BINNENradius = de buitenradius van een knop (Duncan) */
 html body #pzUitleg .pu-terug, html body #pzUitleg.kort .pu-terug { box-shadow: none !important; border: var(--pz-rand) solid var(--hs-tekst); border-radius: var(--pz-r-buiten); padding: 0 calc(var(--k-tekst-m, 12px) - var(--pz-rand)); }
 @media (hover: hover) { html body #pzUitleg .pu-terug:hover { box-shadow: none !important; border-color: var(--hs-accent); } }
