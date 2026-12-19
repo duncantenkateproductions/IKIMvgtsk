@@ -32,7 +32,7 @@ html body #pzRij button, #pzRij a { box-sizing: border-box; display: flex; align
   color: var(--hs-tekst); text-shadow: 0 1px 3px #000, 0 0 6px #000; font: 700 var(--pz-h3, 12px)/1 var(--fnt); letter-spacing: .03em; text-align: left; text-decoration: none; white-space: nowrap; transition: color .12s, border-color .12s; }
 html body #pzRij button > span { translate: none !important; top: 0 !important; }   /* de tekstverschuiving van het basismodel maakte de knoppen leeg */
 html body #pzRij button:hover, html body #pzRij button:focus-visible, html body #pzRij button:active { color: var(--hs-mag) !important; }
-#pzRij a { border: 4px solid var(--hs-wit) /* v019: even dik als de rand van de uitlegkaart */; border-radius: calc(var(--knop-r, 8px) + 4px) /* v020: de binnenradius = de buitenradius van de knoppen */; justify-content: center; text-shadow: none; animation: pz-meer 2.4s ease-in-out infinite; }
+#pzRij a { border: var(--pz-rand, 4px) solid var(--hs-wit); border-radius: var(--pz-r-buiten, 12px); /* v022: één rand en één radius voor alles */ justify-content: center; text-shadow: none; animation: pz-meer 2.4s ease-in-out infinite; }
 #pzRij a:hover, #pzRij a:focus-visible, #pzRij a:active { background: var(--hs-accent); border-color: var(--hs-accent); color: var(--hs-knop-tekst); outline: none; animation: none; }   /* v019: groene vulling, de rand in hetzelfde groen */
 @keyframes pz-meer { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { #pzRij a { animation: none; } }
@@ -42,7 +42,7 @@ html body #pzRij button:hover, html body #pzRij button:focus-visible, html body 
 #pzHulpKnop.uit { visibility: hidden; }
 #pzTaalS { position: relative; display: flex; }
 #pzTaalS > button { flex: 1; }
-#pzTaalS .lijst { position: fixed; z-index: 10001; display: none; flex-direction: column; background: #0D0D0D; border: 4px solid var(--hs-wit); border-radius: calc(var(--knop-r, 8px) + 4px); padding: 4px 0; overflow: hidden; }   /* v020: rand en hoeken zoals 'See more puzzles' */
+#pzTaalS .lijst { position: fixed; z-index: 10001; display: none; flex-direction: column; background: #0D0D0D; border: var(--pz-rand, 4px) solid var(--hs-wit); border-radius: var(--pz-r-buiten, 12px); padding: 4px 0; overflow: hidden; }   /* v020: rand en hoeken zoals 'See more puzzles' */
 #pzTaalS.open .lijst { display: flex; }
 html body #pzTaalS .lijst button { flex: none; height: 40px; padding: 0 16px; text-shadow: none; }
 html body #pzTaalS .lijst button.nu { color: var(--hs-accent); }
@@ -52,7 +52,7 @@ body.gespeeld #pzLogoLink { display: block; }
   color: var(--hs-tekst); opacity: .6; text-shadow: 0 1px 3px #000, 0 0 6px #000; font: 400 11px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; white-space: nowrap; }
 html.mobiel #pzCopy { display: none; }`;   /* v018: geen copyright op de telefoon */
   document.head.appendChild(st);
-  const o = document.createElement('div'); o.id = 'pzRij'; o.className = 'voor';
+  const o = document.createElement('div'); o.id = 'pzRij'; o.setAttribute('data-geen-gloed', ''); o.className = 'voor';
   o.innerHTML = '<button type="button" id="pzHulpKnop"><span></span></button><div id="pzTaalS"><button type="button" id="pzTaalKnopS" aria-haspopup="listbox" aria-expanded="false"><span></span></button><div class="lijst" role="listbox">' +
     Object.keys(NAMEN).map(c => `<button type="button" role="option" data-taal="${c}"><span>${NAMEN[c]}</span></button>`).join('') + '</div></div><a id="pzMeer" href="' + SITE + '" target="_blank" rel="noopener"></a>';
   document.body.appendChild(o);

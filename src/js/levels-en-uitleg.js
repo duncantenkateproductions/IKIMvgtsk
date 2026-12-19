@@ -408,13 +408,14 @@
     gat: () => { const B = (window.PZ_GL_BAL || [[1, .53, .38], [.88, .22, 0], [.38, .1, 0]]).map(c => 'rgb(' + c.map(v => Math.round(v * 255)).join(',') + ')'), m = ISO(0, 0, 0);   /* v042: geel vloerdeel met rond gat en de bal erin, zoals in 3D */
       return isoSvg('pu-iso pu-gat2', vloerIso(-7, 7, -7, 7, [PZ_GAT_KL.t, PZ_GAT_KL.x, PZ_GAT_KL.y]) + `<g transform="${VLAK}"><circle r="0.37" fill="#050B18"/></g>` +
         `<defs><radialGradient id="pzGatBal" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${B[0]}"/><stop offset=".55" stop-color="${B[1]}"/><stop offset="1" stop-color="${B[2]}"/></radialGradient></defs><circle cx="${m[0]}" cy="${m[1] - 18}" r="62" fill="url(#pzGatBal)"/>`, -7, 7, -7, 7, 8); } };
-  const kaart = document.createElement('div'); kaart.id = 'pzUitleg'; kaart.hidden = true;
+  const kaart = document.createElement('div'); kaart.id = 'pzUitleg'; kaart.hidden = true;;
   kaart.innerHTML = '<div class="pu-kaart"><div class="pu-rij"><div class="pu-vis"></div><div class="pu-tekst"><div class="pu-titel"></div><div class="pu-zin"></div><div class="pu-toets"></div></div></div>' +
     '<div class="pu-nav"><button type="button" class="pu-skip"></button><span class="pu-stip"></span><span class="pu-knoppen"><button type="button" class="pu-terug"></button><button type="button" class="pu-volg"></button></span></div></div>';   /* v042: Back naast Next */
   /* v031: tijdens de uitleg zijn de knoppen onder de puzzel weg. De kaart krijgt daarom zelf een geluidsknop (rechtsboven): zelfde pictogram en hetzelfde menu als de
      geluidsknop van het basismodel (data-geluidknop), zodat de speler de muziek altijd uit kan zetten. */
   { const gk = document.getElementById('geluidKnop'); if (gk) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pu-geluid'; b.setAttribute('data-geluidknop', ''); b.setAttribute('data-ta', 'sound');
       b.setAttribute('aria-label', gk.getAttribute('aria-label')); b.title = gk.title; b.innerHTML = gk.innerHTML; kaart.firstChild.appendChild(b); } }
+  kaart.querySelector('.pu-skip').setAttribute('data-geen-gloed', '');   /* v022: Overslaan heeft geen vulling: geen gloed */
   document.body.appendChild(kaart); if (window.PZ_GELUID_TOON) PZ_GELUID_TOON();   /* v066: de geluidsknop op de kaart wisselt net als die onder de puzzel tussen muziek en effecten (pas in de pagina te vinden) */
   /* kaart op de plek van de knoppen; past hij daar niet (lage schermen), dan de compacte kaart, zodat het doolhof erboven zichtbaar blijft */
   /* v043: de knoppen blijven altijd staan; de kaart komt daarom niet meer op hun plek, maar op de eerste vrije plek waar hij het doolhof (en de plattegrond ernaast)

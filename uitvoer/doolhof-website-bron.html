@@ -880,6 +880,16 @@ html:not(.mobiel) #pzUitleg .pu-vis { width: 150px; min-width: 0; flex: none; } 
 html:not(.mobiel) #pzUitleg .pu-vis { width: calc(150px * var(--pu-f, 1)); }
 html:not(.mobiel) #pzUitleg.naast .pu-kaart { padding: calc(24px * var(--pu-f, 1)) calc(24px * var(--pu-f, 1)) calc(18px * var(--pu-f, 1)); }
 html:not(.mobiel) #pzUitleg.naast .pu-rij { gap: calc(20px * var(--pu-f, 1)); }
+@media (hover: hover) { html body #pzUitleg .pu-skip:hover { color: var(--hs-mag) !important; opacity: 1; } }   /* v022: Overslaan wordt magenta bij aanwijzen */
+html body #pzUitleg .pu-skip:active { color: var(--hs-mag) !important; opacity: 1; }
+
+/* v022 (Duncan): overal waar een rand voorkomt één dikte (--pz-rand, 4 px) en één buitenradius = de buitenradius van een knop zonder rand (--knop-r);
+   de binnenradius volgt daaruit (--knop-r min de randdikte). Geldt voor de uitlegkaart, Terug, 'See more puzzles' en het taalmenu (website-knop.js). */
+:root { --pz-rand: 4px; --pz-r-buiten: var(--knop-r, 8px); }   /* v022 (correctie Duncan): de BUITENradius van elk element met rand = de buitenradius van een knop zonder rand */
+#pzUitleg .pu-kaart { border-width: var(--pz-rand); border-radius: var(--pz-r-buiten); }
+#pzUitleg.kort .pu-kaart { border-radius: var(--pz-r-buiten); }
+html body #pzUitleg .pu-terug, html body #pzUitleg.kort .pu-terug { box-shadow: none !important; border: var(--pz-rand) solid var(--hs-tekst); border-radius: var(--pz-r-buiten); padding: 0 calc(var(--k-tekst-m, 12px) - var(--pz-rand)); }
+@media (hover: hover) { html body #pzUitleg .pu-terug:hover { box-shadow: none !important; border-color: var(--hs-accent); } }
 /* plattegrond: eenrichting en draaivakken */
 #plan .pz-een-chev, #pzAlle .pz-een-chev { animation: pzEenLoop .9s linear infinite; }
 @keyframes pzEenLoop { from { transform: translateX(calc(-1 * var(--per))); } to { transform: translateX(0); } }
@@ -5113,7 +5123,7 @@ var balKZ;
     const GK = { d: gl0, v: document.createElement('i'), a: null }; gl0.appendChild(GK.v); const GD = maakG();   // v153: eigen gloed-element voor de driehoeken (knop en driehoek kunnen tegelijk)
     const driehoek = op => { if (!document.getElementById('stage')?.classList.contains('mode-2d') || typeof pos === 'undefined') return;
       const t = document.querySelector(`#plan polygon.pl-pijl[data-x="${pos[0]}"][data-y="${pos[1]}"][data-op="${op}"]`); if (t) flits(t); };
-    const flits = el => { if (!window.PZ_LICHT || !el || el.closest('#vspPaneel') || (el.disabled && !(performance.now() - (el._druk || 0) < 400))) return;   /* v155: net ingedrukt en daardoor uitgeschakeld: licht toch */
+    const flits = el => { if (!window.PZ_LICHT || !el || el.closest('#vspPaneel') || (el.closest && el.closest('[data-geen-gloed]')) /* v091 (Duncan): geen gloed op knoppen zonder vulling (een versie zet data-geen-gloed) */ || (el.disabled && !(performance.now() - (el._druk || 0) < 400))) return;   /* v155: net ingedrukt en daardoor uitgeschakeld: licht toch */
       const nu = performance.now(); if (el._flits && nu - el._flits < 60) return; el._flits = nu;
       const svg = el instanceof SVGElement, G = svg ? GD : GK, vorm = G.v;
       if (el.id === 'dir4' || el.id === 'dir5') driehoek(el.id === 'dir4' ? 1 : 0);   // v153: Op/Neer laat ook de driehoek in de plattegrond oplichten
@@ -8424,13 +8434,14 @@ function pzAlleLagen(opt = {}) {
     gat: () => { const B = (window.PZ_GL_BAL || [[1, .53, .38], [.88, .22, 0], [.38, .1, 0]]).map(c => 'rgb(' + c.map(v => Math.round(v * 255)).join(',') + ')'), m = ISO(0, 0, 0);   /* v042: geel vloerdeel met rond gat en de bal erin, zoals in 3D */
       return isoSvg('pu-iso pu-gat2', vloerIso(-7, 7, -7, 7, [PZ_GAT_KL.t, PZ_GAT_KL.x, PZ_GAT_KL.y]) + `<g transform="${VLAK}"><circle r="0.37" fill="#050B18"/></g>` +
         `<defs><radialGradient id="pzGatBal" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${B[0]}"/><stop offset=".55" stop-color="${B[1]}"/><stop offset="1" stop-color="${B[2]}"/></radialGradient></defs><circle cx="${m[0]}" cy="${m[1] - 18}" r="62" fill="url(#pzGatBal)"/>`, -7, 7, -7, 7, 8); } };
-  const kaart = document.createElement('div'); kaart.id = 'pzUitleg'; kaart.hidden = true;
+  const kaart = document.createElement('div'); kaart.id = 'pzUitleg'; kaart.hidden = true;;
   kaart.innerHTML = '<div class="pu-kaart"><div class="pu-rij"><div class="pu-vis"></div><div class="pu-tekst"><div class="pu-titel"></div><div class="pu-zin"></div><div class="pu-toets"></div></div></div>' +
     '<div class="pu-nav"><button type="button" class="pu-skip"></button><span class="pu-stip"></span><span class="pu-knoppen"><button type="button" class="pu-terug"></button><button type="button" class="pu-volg"></button></span></div></div>';   /* v042: Back naast Next */
   /* v031: tijdens de uitleg zijn de knoppen onder de puzzel weg. De kaart krijgt daarom zelf een geluidsknop (rechtsboven): zelfde pictogram en hetzelfde menu als de
      geluidsknop van het basismodel (data-geluidknop), zodat de speler de muziek altijd uit kan zetten. */
   { const gk = document.getElementById('geluidKnop'); if (gk) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pu-geluid'; b.setAttribute('data-geluidknop', ''); b.setAttribute('data-ta', 'sound');
       b.setAttribute('aria-label', gk.getAttribute('aria-label')); b.title = gk.title; b.innerHTML = gk.innerHTML; kaart.firstChild.appendChild(b); } }
+  kaart.querySelector('.pu-skip').setAttribute('data-geen-gloed', '');   /* v022: Overslaan heeft geen vulling: geen gloed */
   document.body.appendChild(kaart); if (window.PZ_GELUID_TOON) PZ_GELUID_TOON();   /* v066: de geluidsknop op de kaart wisselt net als die onder de puzzel tussen muziek en effecten (pas in de pagina te vinden) */
   /* kaart op de plek van de knoppen; past hij daar niet (lage schermen), dan de compacte kaart, zodat het doolhof erboven zichtbaar blijft */
   /* v043: de knoppen blijven altijd staan; de kaart komt daarom niet meer op hun plek, maar op de eerste vrije plek waar hij het doolhof (en de plattegrond ernaast)
@@ -8895,7 +8906,7 @@ html body #pzRij button, #pzRij a { box-sizing: border-box; display: flex; align
   color: var(--hs-tekst); text-shadow: 0 1px 3px #000, 0 0 6px #000; font: 700 var(--pz-h3, 12px)/1 var(--fnt); letter-spacing: .03em; text-align: left; text-decoration: none; white-space: nowrap; transition: color .12s, border-color .12s; }
 html body #pzRij button > span { translate: none !important; top: 0 !important; }   /* de tekstverschuiving van het basismodel maakte de knoppen leeg */
 html body #pzRij button:hover, html body #pzRij button:focus-visible, html body #pzRij button:active { color: var(--hs-mag) !important; }
-#pzRij a { border: 4px solid var(--hs-wit) /* v019: even dik als de rand van de uitlegkaart */; border-radius: calc(var(--knop-r, 8px) + 4px) /* v020: de binnenradius = de buitenradius van de knoppen */; justify-content: center; text-shadow: none; animation: pz-meer 2.4s ease-in-out infinite; }
+#pzRij a { border: var(--pz-rand, 4px) solid var(--hs-wit); border-radius: var(--pz-r-buiten, 12px); /* v022: één rand en één radius voor alles */ justify-content: center; text-shadow: none; animation: pz-meer 2.4s ease-in-out infinite; }
 #pzRij a:hover, #pzRij a:focus-visible, #pzRij a:active { background: var(--hs-accent); border-color: var(--hs-accent); color: var(--hs-knop-tekst); outline: none; animation: none; }   /* v019: groene vulling, de rand in hetzelfde groen */
 @keyframes pz-meer { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { #pzRij a { animation: none; } }
@@ -8905,7 +8916,7 @@ html body #pzRij button:hover, html body #pzRij button:focus-visible, html body 
 #pzHulpKnop.uit { visibility: hidden; }
 #pzTaalS { position: relative; display: flex; }
 #pzTaalS > button { flex: 1; }
-#pzTaalS .lijst { position: fixed; z-index: 10001; display: none; flex-direction: column; background: #0D0D0D; border: 4px solid var(--hs-wit); border-radius: calc(var(--knop-r, 8px) + 4px); padding: 4px 0; overflow: hidden; }   /* v020: rand en hoeken zoals 'See more puzzles' */
+#pzTaalS .lijst { position: fixed; z-index: 10001; display: none; flex-direction: column; background: #0D0D0D; border: var(--pz-rand, 4px) solid var(--hs-wit); border-radius: var(--pz-r-buiten, 12px); padding: 4px 0; overflow: hidden; }   /* v020: rand en hoeken zoals 'See more puzzles' */
 #pzTaalS.open .lijst { display: flex; }
 html body #pzTaalS .lijst button { flex: none; height: 40px; padding: 0 16px; text-shadow: none; }
 html body #pzTaalS .lijst button.nu { color: var(--hs-accent); }
@@ -8915,7 +8926,7 @@ body.gespeeld #pzLogoLink { display: block; }
   color: var(--hs-tekst); opacity: .6; text-shadow: 0 1px 3px #000, 0 0 6px #000; font: 400 11px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; white-space: nowrap; }
 html.mobiel #pzCopy { display: none; }`;   /* v018: geen copyright op de telefoon */
   document.head.appendChild(st);
-  const o = document.createElement('div'); o.id = 'pzRij'; o.className = 'voor';
+  const o = document.createElement('div'); o.id = 'pzRij'; o.setAttribute('data-geen-gloed', ''); o.className = 'voor';
   o.innerHTML = '<button type="button" id="pzHulpKnop"><span></span></button><div id="pzTaalS"><button type="button" id="pzTaalKnopS" aria-haspopup="listbox" aria-expanded="false"><span></span></button><div class="lijst" role="listbox">' +
     Object.keys(NAMEN).map(c => `<button type="button" role="option" data-taal="${c}"><span>${NAMEN[c]}</span></button>`).join('') + '</div></div><a id="pzMeer" href="' + SITE + '" target="_blank" rel="noopener"></a>';
   document.body.appendChild(o);

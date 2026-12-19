@@ -25,3 +25,5 @@ v008: de knop Instructions toont alle uitleg tot en met het huidige level (vanaf
 **v021 (19 dec 2026, nog niet op de site):** de uitlegkaart gaat voor op het doolhof: hij blijft 600 px breed zolang de knoppenbalk ernaast past, het doolhof wordt in een smal venster kleiner. Het plaatje in de kaart wordt in de opbouw gemeten (niet tijdens de inschuif-animatie), dus de pijlen vallen er niet meer uit.
 
 **v022 (19 dec 2026, nog niet op de site):** op een groot scherm groeien letters en knoppen mee met het venster; de uitlegkaart en het vak van het plaatje groeien nu in dezelfde verhouding mee (600 px breed bij een venster van 880 px hoog; `kaartF`, `--pu-f`). Daarvoor was de kaart op een groot scherm te smal voor zijn tekst.
+
+**v022 (19 dec 2026, aanvulling):** geen gloed bij klikken op knoppen zonder vulling (Instructies, taal, Overslaan; `data-geen-gloed`, basismodel v091); Overslaan wordt magenta bij aanwijzen. Overal waar een rand voorkomt (uitlegkaart, Terug, See more puzzles, taalmenu): één randdikte (`--pz-rand`, 4 px) en één buitenradius, gelijk aan de buitenradius van een knop zonder rand (`--knop-r`).
