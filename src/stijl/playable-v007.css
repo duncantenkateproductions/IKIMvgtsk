@@ -291,7 +291,6 @@ html.mobiel #pzBest { top: calc(var(--pz-top, 14px) + 3 * var(--pz-rij, 28px)); 
 /* desktop, naast het doolhof: wat groter */
 html:not(.mobiel) #pzUitleg.naast .pu-kaart { padding: 24px 24px 18px; }
 html:not(.mobiel) #pzUitleg.naast .pu-rij { gap: 20px; }
-html:not(.mobiel) #pzUitleg.naast .pu-vis { zoom: 1.25; }
 /* het doolhof schuift opzij voor de kaart */
 .maze-game { transition: top .7s cubic-bezier(.3,0,.2,1), transform .7s cubic-bezier(.3,0,.2,1), left .7s cubic-bezier(.3,0,.2,1); }
 /* telefoon: compacte kaart: tekening kleiner, de teller (2 / 9) tussen Overslaan en Terug/Volgende op één rij */
@@ -308,3 +307,10 @@ html:not(.mobiel) #pzUitleg.naast .pu-vis { zoom: 1.25; }
 html.mobiel #pzLvl { align-content: flex-start; align-items: stretch; }
 html.mobiel #pzLvl > .lv-n, html.mobiel #pzLvl > .lv-t { height: var(--pz-rij, 28px); display: flex; align-items: center; justify-content: flex-end; }
 html.mobiel #pzLvl > svg { align-self: center; }
+
+/* v019 (Duncan): de knoppen in de kaart (Terug, Volgende) zijn zoals 3D/2D en Nieuw: even hoog als een knop onder de puzzel, dezelfde marge links en rechts van
+   de tekst (--k-tekst-m), dezelfde hoekradius en dezelfde tussenruimte (2 x --km). De voorbeeldknop in de kaart is de echte knop op dezelfde schaal. */
+#pzUitleg .pu-nav button, #pzUitleg.kort .pu-nav button { height: max(48px, calc(var(--kc) - 2 * var(--km))); padding: 0 var(--k-tekst-m, 12px); border-radius: var(--knop-r, 8px); }
+#pzUitleg .pu-knoppen { gap: calc(2 * var(--km, 2px)); }
+html:not(.mobiel) #pzUitleg .pu-vis { width: auto; min-width: 112px; }
+#pzUitleg.kort .pu-vis { zoom: 1; width: 96px; min-height: 0; }   /* v019: de schaal komt uit visZoom (levels-en-uitleg.js) */

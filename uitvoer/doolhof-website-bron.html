@@ -852,7 +852,6 @@ html.mobiel #pzBest { top: calc(var(--pz-top, 14px) + 3 * var(--pz-rij, 28px)); 
 /* desktop, naast het doolhof: wat groter */
 html:not(.mobiel) #pzUitleg.naast .pu-kaart { padding: 24px 24px 18px; }
 html:not(.mobiel) #pzUitleg.naast .pu-rij { gap: 20px; }
-html:not(.mobiel) #pzUitleg.naast .pu-vis { zoom: 1.25; }
 /* het doolhof schuift opzij voor de kaart */
 .maze-game { transition: top .7s cubic-bezier(.3,0,.2,1), transform .7s cubic-bezier(.3,0,.2,1), left .7s cubic-bezier(.3,0,.2,1); }
 /* telefoon: compacte kaart: tekening kleiner, de teller (2 / 9) tussen Overslaan en Terug/Volgende op één rij */
@@ -869,6 +868,13 @@ html:not(.mobiel) #pzUitleg.naast .pu-vis { zoom: 1.25; }
 html.mobiel #pzLvl { align-content: flex-start; align-items: stretch; }
 html.mobiel #pzLvl > .lv-n, html.mobiel #pzLvl > .lv-t { height: var(--pz-rij, 28px); display: flex; align-items: center; justify-content: flex-end; }
 html.mobiel #pzLvl > svg { align-self: center; }
+
+/* v019 (Duncan): de knoppen in de kaart (Terug, Volgende) zijn zoals 3D/2D en Nieuw: even hoog als een knop onder de puzzel, dezelfde marge links en rechts van
+   de tekst (--k-tekst-m), dezelfde hoekradius en dezelfde tussenruimte (2 x --km). De voorbeeldknop in de kaart is de echte knop op dezelfde schaal. */
+#pzUitleg .pu-nav button, #pzUitleg.kort .pu-nav button { height: max(48px, calc(var(--kc) - 2 * var(--km))); padding: 0 var(--k-tekst-m, 12px); border-radius: var(--knop-r, 8px); }
+#pzUitleg .pu-knoppen { gap: calc(2 * var(--km, 2px)); }
+html:not(.mobiel) #pzUitleg .pu-vis { width: auto; min-width: 112px; }
+#pzUitleg.kort .pu-vis { zoom: 1; width: 96px; min-height: 0; }   /* v019: de schaal komt uit visZoom (levels-en-uitleg.js) */
 /* plattegrond: eenrichting en draaivakken */
 #plan .pz-een-chev, #pzAlle .pz-een-chev { animation: pzEenLoop .9s linear infinite; }
 @keyframes pzEenLoop { from { transform: translateX(calc(-1 * var(--per))); } to { transform: translateX(0); } }
@@ -1383,7 +1389,7 @@ html.pz-boot *, html.pz-boot *::before, html.pz-boot *::after { transition: none
       <div class="pcol">
         <div class="pcol-rij"><div class="cel"><button id="rotR" class="k-draai" type="button" aria-label="Rotate" title="Rotate" data-ta="rot"><svg class="draai" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18.7 8.8 18.5 4.6 14.6 8.5z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></button></div><div class="cel"><button id="geluidKnop" class="k-geluid mz" type="button" aria-label="Music" title="Music"><svg class="luid" viewBox="0 0 24 24" aria-hidden="true"><g class="spk"><path d="M4 9.5h3.2L12 5.4v13.2l-4.8-4.1H4z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path class="golf" d="M15.4 9.2a4 4 0 0 1 0 5.6M17.9 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="kruis" d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><g class="noot"><g class="nv"><path d="M9 17.4V6.2l10-2.1v11.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.6" cy="17.4" r="2.6" fill="currentColor"/><circle cx="16.6" cy="15.4" r="2.6" fill="currentColor"/></g><path class="nkruis" d="M4.6 4.6l14.8 14.8M19.4 4.6L4.6 19.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></g></svg></button></div></div>
         <div class="cel cel-breed"><button id="modeSwitch" class="k-modus" type="button" aria-label="Switch to 2D (floor plan)"><svg class="oog" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span>3D</span></button></div>
-        <div class="cel cel-breed"><button id="reset" class="k-nieuw" type="button" title="New maze" aria-label="New maze" data-ta="newMaze"><svg class="pz-nieuw-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6C10.2 11.6 11.9 13.3 17.5 14 11.9 14.7 10.2 16.4 9.5 22 8.8 16.4 7.1 14.7 1.5 14 7.1 13.3 8.8 11.6 9.5 6zM18 2C18.35 4.8 19.2 5.65 22 6 19.2 6.35 18.35 7.2 18 10 17.65 7.2 16.8 6.35 14 6 16.8 5.65 17.65 4.8 18 2zM4.5 2C4.7 3.8 5.2 4.3 7 4.5 5.2 4.7 4.7 5.2 4.5 7 4.3 5.2 3.8 4.7 2 4.5 3.8 4.3 4.3 3.8 4.5 2z" fill="currentColor"/></svg><span class="tx" data-t="newBtn">New</span><svg class="hourglass" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12M6 22h12M7 2v4l5 6-5 6v4M17 2v4l-5 6 5 6v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="cel cel-breed"><button id="reset" class="k-nieuw" type="button" title="New maze" aria-label="New maze" data-ta="newMaze"><svg class="pz-nieuw-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6C10.2 11.6 11.9 13.3 17.5 14 11.9 14.7 10.2 16.4 9.5 22 8.8 16.4 7.1 14.7 1.5 14 7.1 13.3 8.8 11.6 9.5 6zM18 2C18.35 4.8 19.2 5.65 22 6 19.2 6.35 18.35 7.2 18 10 17.65 7.2 16.8 6.35 14 6 16.8 5.65 17.65 4.8 18 2zM4.5 1C4.78 3.52 5.48 4.22 8 4.5 5.48 4.78 4.78 5.48 4.5 8 4.22 5.48 3.52 4.78 1 4.5 3.52 4.22 4.22 3.52 4.5 1z" fill="currentColor"/></svg><span class="tx" data-t="newBtn">New</span><svg class="hourglass" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12M6 22h12M7 2v4l5 6-5 6v4M17 2v4l-5 6 5 6v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       </div>
     </div>
   </div>
@@ -2389,7 +2395,7 @@ window.pzKnopKopie = (wat, kc) => {
   const kc0 = px('--kc') || 42, k = kc / kc0, dev = v => Math.round(v * dp) / dp;
   const kcN = 3 * Math.max(1, Math.round(kc * dp / 3)) / dp, km = Math.max(1, Math.round(px('--km') * k * dp)) / dp, kv = kcN - 2 * km;   /* v074: draaien en geluid = een hele cel */
   const ico = f => (Math.round(kv * dp) - 2 * Math.round(kv * dp * (1 - f) / 2)) / dp, f1 = (px('--k-ico') || kv) / ((kc0 - 2 * px('--km')) || 1), f2 = (px('--k-ico2') || kv) / ((kc0 - 2 * px('--km')) || 1);
-  const vars = { '--kc': kcN, '--km': km, '--knop-font': px('--knop-font') * k, '--pijl-font': px('--pijl-font') * k, '--knop-r': dev(px('--knop-r') * k), '--k-ico': ico(f1), '--k-ico2': ico(f2), '--ring-w': Math.max(1 / dp, dev(px('--ring-w') * k)), '--ring-o': Math.max(1 / dp, dev(px('--ring-o') * k)) };
+  const vars = { '--kc': kcN, '--km': km, '--knop-font': px('--knop-font') * k, '--pijl-font': px('--pijl-font') * k, '--knop-r': dev(px('--knop-r') * k), '--k-tekst-m': dev(px('--k-tekst-m') * k), '--k-ico': ico(f1), '--k-ico2': ico(f2), '--ring-w': Math.max(1 / dp, dev(px('--ring-w') * k)), '--ring-o': Math.max(1 / dp, dev(px('--ring-o') * k)) };
   const stijl = Object.entries(vars).map(([n, v]) => `${n}:${+v.toFixed(4)}px`).join(';');
   let bron = null, celMaat = null;
   if (wat === 'pijlen') bron = document.querySelector('#controls .grp-pijl'); else if (wat === 'laag') bron = document.querySelector('.grp-laag');
@@ -2398,6 +2404,8 @@ window.pzKnopKopie = (wat, kc) => {
   const c = bron.cloneNode(true);
   for (const e of [c, ...c.querySelectorAll('*')]) { e.removeAttribute('id'); e.removeAttribute('disabled'); e.removeAttribute('title'); e.classList.remove('tik', 'toets', 'pz-lamp', 'open', 'druk', 'pz-nog-aan', 'pz-dimmen'); if (e.tagName === 'BUTTON') e.setAttribute('tabindex', '-1'); }
   c.style.transform = c.style.translate = c.style.opacity = c.style.display = ''; for (const sp of c.querySelectorAll('span')) { sp.style.translate = sp.style.top = sp.style.position = ''; }
+  if (celMaat && bron.classList.contains('cel-breed')) celMaat[0] = 0;   /* v090: 3D/2D en Nieuw: exact even breed als de echte knop (die volgt uit de breedste tekst en de vaste marge --k-tekst-m), in dezelfde verhouding */
+  if (celMaat && !celMaat[0]) { c.style.width = +(bron.offsetWidth * k).toFixed(3) + 'px'; c.style.height = `calc(var(--kc) * ${celMaat[1] * 2 / 3})`; } else
   if (celMaat) { c.style.width = `calc(var(--kc) * ${celMaat[0] * 2 / 3})`; c.style.height = `calc(var(--kc) * ${celMaat[1] * 2 / 3})`; }
   return `<div class="pz-kopie pz-kopie-${wat}" style="${stijl}" aria-hidden="true">${c.outerHTML}</div>`;
 };
@@ -5002,7 +5010,7 @@ var balKZ;
       R.setProperty('--pcol-tot', tot + 'px'); R.setProperty('--pcol-h', hb + 'px'); R.setProperty('--rot-h', rot + 'px');
       { /* v052: knoppenbalk als containers: één celmaat --kc (veelvoud van 3 schermpixels) en één marge --km (knop tot celrand), beide hele schermpixels.
            Pijlknop = cel - 2 x marge (even groot als de oude buitenmaat rij + 2 x ring); tussen twee knoppen overal 2 x marge (de oude tussenruimte). */
-        const kmD = Math.max(1, Math.round(2 * dp)) /* v085 (Duncan): de ruimte tussen twee knoppen (2 x --km) is vast 4 css-px en schaalt niet meer mee met het venster (was G, dat met de venstergrootte meeschaalde: 2 tot 6 px) */, kc0 = 3 * Math.round(((Rr + 2 * e) * dp + 2 * kmD) / 3);
+        const kmD = Math.max(1, Math.ceil(Math.max((Rr + 2 * e) * dp, 48 * dp) * (window.PZ_KNOP_TUSSEN ?? 1 / 12) / 2)) /* v090 (Duncan): de ruimte tussen twee knoppen (2 x --km) is een vast deel van de knop (PZ_KNOP_TUSSEN, 1/12: op de telefoon 4 px bij een knop van 48 px), naar boven afgerond op hele schermpixels aan elke kant. Zo is de verhouding op desktop dezelfde als op de telefoon. */ /* v085 (Duncan): de ruimte tussen twee knoppen (2 x --km) is vast 4 css-px en schaalt niet meer mee met het venster (was G, dat met de venstergrootte meeschaalde: 2 tot 6 px) */, kc0 = 3 * Math.round(((Rr + 2 * e) * dp + 2 * kmD) / 3);
         /* v074 (Duncan; Google/YouTube: aanraakdoelen minstens 48 x 48 px): elke knop van de balk (cel - 2 x marge) minstens 48 css-px, zolang de balk (19/3 cel breed) met 8 px aan elke kant in het venster past */
         const kMin = 3 * Math.ceil((48 * dp + 2 * kmD) / 3), kPast = 3 * Math.floor(Math.max(0, (document.documentElement.clientWidth || innerWidth) - 16) * dp * 3 / 19 / 3);
         const kcD = Math.max(kc0, Math.min(kMin, kPast)), kvD = kcD - 2 * kmD;   // kv = draai- en geluidsknop (v074: een hele cel, net als een pijl)
@@ -8378,7 +8386,8 @@ function pzAlleLagen(opt = {}) {
   const miniStijl = (m, H) => `height:${H}px;width:${m.w.toFixed(1)}px;min-width:0;padding:0;font-size:${m.f.toFixed(2)}px;gap:${m.g.toFixed(2)}px;border-radius:${m.r.toFixed(2)}px`;
   /* v054 (Duncan): de knoppen op de kaarten zijn ECHTE kopieën van de knoppen onder de puzzel (pzKnopKopie uit het basismodel): dezelfde opbouw,
      dezelfde opmaak, alleen kleiner via de celmaat. Lukt dat niet (knoppen nog niet gemaakt), dan het oude plaatje. */
-  const kopie = (wat, kc, kl) => { const h = window.pzKnopKopie ? pzKnopKopie(wat, kc) : ''; if (!h || !kl) return h; const t = document.createElement('template'); t.innerHTML = h; const b = t.content.querySelector('button'); if (b) b.classList.add(...kl.split(' ')); return t.innerHTML; };
+  const kopie = (wat, kc, kl) => { kc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kc')) || kc;   /* v019 (Duncan): exact de echte knop, op dezelfde schaal; alleen kleiner als hij anders niet past (telefoon: zoom op .pu-vis) */
+    const h = window.pzKnopKopie ? pzKnopKopie(wat, kc) : ''; if (!h || !kl) return h; const t = document.createElement('template'); t.innerHTML = h; const b = t.content.querySelector('button'); if (b) b.classList.add(...kl.split(' ')); return t.innerHTML; };
   const VIS = {
     pad: () => kopie('pijlen', 36) || `<div class="pu-pad" style="--pu-pijl:${(() => { const b = echt('dir0'); return b ? (b.s * 30 / b.w).toFixed(2) : 15; })()}px"><span></span><b class="pu-k k2">${SVG_P(90)}</b><span></span><b class="pu-k k0">${SVG_P(0)}</b><b class="pu-k k3">${SVG_P(-90)}</b><b class="pu-k k1">${SVG_P(180)}</b></div>`,
     laag: () => { const kp = kopie('laag', 36); if (kp) return kp; const m = mini('dir4', 30), a = echt('dir4'), b = echt('dir5'), g = m && a && b ? Math.max(0, b.top - a.bot) * m.k : null;   /* v051: driehoek, ruimte en hoekradius zoals de echte omhoog/omlaag-knoppen */
@@ -8430,6 +8439,9 @@ function pzAlleLagen(opt = {}) {
        doolhof houdt zijn gewone grootte. Is de kaart hoger dan de knoppen, dan gaat alleen de onderlijn zoveel omhoog (PZ_ONDER_RUIMTE).
      Het basismodel houdt het doolhof vrij van de kaart (PZ_KAART_VAK in PZ_VRIJ, website-knop.js). */
   let vasteKey = '', vasteMx = 0, indelingSig = '';
+  /* v019: telefoon: het plaatje (de echte knop) op ware grootte; alleen kleiner als het niet in het vak (96 x 72 px) past */
+  const visZoom = vis => { vis.style.zoom = ''; if (!kaart.classList.contains('kort')) return; const e = vis.firstElementChild; if (!e) return; let l = 1e9, r = -1e9, t = 1e9, b = -1e9; for (const q of [e, ...e.querySelectorAll('button, svg')]) { const R = q.getBoundingClientRect(); if (!R.width) continue; l = Math.min(l, R.left); r = Math.max(r, R.right); t = Math.min(t, R.top); b = Math.max(b, R.bottom); }   /* zoals op het scherm, dus met de schuine pijlen */
+    const w = r - l, h = b - t, z = Math.min(1, w ? 96 / w : 1, h ? 72 / h : 1); if (z < 1) e.style.zoom = z.toFixed(3); };   /* op het plaatje zelf: het vak houdt zijn breedte */
   const stapTx = (L, soort) => soort === 'basis' ? L.b : soort === 'cil' ? L.c : soort === 'blok' ? L.k : soort === 'knop' ? L.q : L.e;
   const vasteH = () => { const k = kaart.querySelector('.pu-kaart'); if (!k) return 0;
     const key = taal + '|' + kaart.style.width + '|' + kaart.classList.contains('kort') + '|' + innerWidth + '|' + innerHeight; if (key === vasteKey && vasteMx) return vasteMx; vasteKey = key;
@@ -8437,19 +8449,23 @@ function pzAlleLagen(opt = {}) {
     const vis = kaart.querySelector('.pu-vis'), ti = kaart.querySelector('.pu-titel'), zi = kaart.querySelector('.pu-zin'), to = kaart.querySelector('.pu-toets');
     const oud = [vis.innerHTML, ti.textContent, zi.textContent, to.textContent], L = T(); let mx = 0; k.style.height = '';
     for (const soort of Object.keys(STAPPEN)) { const tx = stapTx(L, soort) || []; STAPPEN[soort].forEach((st, i) => { if (!tx[i]) return;
-      try { vis.innerHTML = VIS[st.vis](); } catch (_) { vis.innerHTML = ''; } ti.textContent = tx[i][0]; zi.textContent = tx[i][1]; to.textContent = tx[i][2] || ''; mx = Math.max(mx, k.offsetHeight); }); }
-    vis.innerHTML = oud[0]; ti.textContent = oud[1]; zi.textContent = oud[2]; to.textContent = oud[3]; if (mx) k.style.height = mx + 'px';
+      try { vis.innerHTML = VIS[st.vis](); } catch (_) { vis.innerHTML = ''; } visZoom(vis); ti.textContent = tx[i][0]; zi.textContent = tx[i][1]; to.textContent = tx[i][2] || ''; mx = Math.max(mx, k.offsetHeight); }); }
+    vis.innerHTML = oud[0]; visZoom(vis); ti.textContent = oud[1]; zi.textContent = oud[2]; to.textContent = oud[3]; if (mx) k.style.height = mx + 'px';
     if (was) { kaart.hidden = true; kaart.style.visibility = ''; } vasteMx = mx; return mx; };
   const kaartPlan = () => { const mob = !!window.PZ_MOB, m = mob ? 12 : 24, naast = mob ? innerWidth > innerHeight : innerWidth >= 900;
     kaart.classList.toggle('kort', mob); kaart.classList.toggle('naast', naast);
     const w = Math.round(naast ? (mob ? Math.min(340, innerWidth * .42) : Math.min(560, Math.max(400, innerWidth * .36))) : Math.min(520, innerWidth - 2 * m));
     kaart.style.width = w + 'px'; const h = vasteH() || 180, lv = document.getElementById('pzStap'), bov = lv ? lv.offsetTop + lv.offsetHeight + 8 : m;
+    /* v019 (Duncan): desktop: de kaart staat horizontaal in het midden tussen het doolhof met zijn knoppen en de rechterrand van het venster: drie gelijke
+       ruimtes g (links van het doolhof, tussen doolhof en kaart, rechts van de kaart). G = de breedte van het doolhof (volle raster) of van de knoppen. */
+    if (naast && !mob) { const mc = document.querySelector('.maze-controls'), G = Math.max(mc ? mc.offsetWidth : 0, typeof PZ_MW === 'function' ? PZ_MW() * PZ_S / (devicePixelRatio || 1) : 0), g = Math.max(16, Math.round((innerWidth - G - w) / 3));
+      return { naast, mob, m, w, h, gx: Math.round(g + G / 2), l: innerWidth - g - w, t: Math.round(Math.max(Math.min(bov, innerHeight - m - h), (innerHeight - h) / 2)) }; }
     return { naast, mob, m, w, h, l: Math.round(naast ? innerWidth - m - w : (innerWidth - w) / 2), t: Math.round(naast ? Math.max(Math.min(bov, innerHeight - m - h), (innerHeight - h) / 2) : innerHeight - m - h) }; };
   const kaartIndeling = aan => { const g = document.getElementById('maze-game'), B = document.body;
     if (!aan) { if (!indelingSig) return; indelingSig = ''; window.PZ_KAART_VAK = null; B.classList.remove('pz-knoppen-weg', 'pz-kaart-naast'); g.style.removeProperty('--game-x'); window.PZ_ONDER_RUIMTE = 0; if (typeof kiesMaat === 'function') kiesMaat(); return; }
-    const p = kaartPlan(), sig = [p.naast, p.w, p.h, p.l, p.t].join(); if (sig === indelingSig) return p; indelingSig = sig;
+    const p = kaartPlan(), sig = [p.naast, p.w, p.h, p.l, p.t, p.gx].join(); if (sig === indelingSig) return p; indelingSig = sig;
     B.classList.toggle('pz-knoppen-weg', p.mob || !p.naast); B.classList.toggle('pz-kaart-naast', p.naast);
-    if (p.naast) { window.PZ_KAART_VAK = { l: p.l, t: p.t, r: p.l + p.w, b: p.t + p.h }; g.style.setProperty('--game-x', Math.round(p.l / 2) + 'px'); window.PZ_ONDER_RUIMTE = 0; }
+    if (p.naast) { window.PZ_KAART_VAK = { l: p.l, t: p.t, r: p.l + p.w, b: p.t + p.h }; g.style.setProperty('--game-x', (p.gx || Math.round(p.l / 2)) + 'px'); window.PZ_ONDER_RUIMTE = 0; }
     else { window.PZ_KAART_VAK = null; g.style.removeProperty('--game-x'); const L = window.PZ_LAY; window.PZ_ONDER_RUIMTE = L ? Math.max(0, Math.round(L.C - (window.PZ_M2PX ?? 19) - (p.t - 12))) : 0; }
     if (typeof kiesMaat === 'function') kiesMaat(); return p; };
   const plaatsKaart = () => { if (kaart.hidden) return; const p = indelingSig ? kaartIndeling(true) || kaartPlan() : kaartPlan();
@@ -8543,7 +8559,7 @@ function pzAlleLagen(opt = {}) {
   const miniMaat = () => { const b = document.getElementById('dir0'), B = b && b.offsetWidth, G = window.PZ_SNAP_INFO && PZ_SNAP_INFO.G; if (!B || !(G >= 0)) return;
     const k = 30 / B; kaart.style.setProperty('--pu-gap', (G * k).toFixed(2) + 'px'); kaart.style.setProperty('--pu-r', ((parseFloat(getComputedStyle(b).borderTopLeftRadius) || 0) * k).toFixed(2) + 'px'); };
   const toonStap = () => { miniMaat(); const L = T(), S = STAPPEN[uitlegSoort], st = S[uitlegStap], NN = hulp ? hulpL.length : S.length, II = hulp ? hulpI : uitlegStap; naastZet(!hulp && !!st.naast); const tx = (uitlegSoort === 'basis' ? L.b : uitlegSoort === 'cil' ? L.c : uitlegSoort === 'blok' ? L.k : uitlegSoort === 'knop' ? L.q : L.e)[uitlegStap];
-    const vis = kaart.querySelector('.pu-vis'); vis.innerHTML = VIS[st.vis]();
+    const vis = kaart.querySelector('.pu-vis'); vis.innerHTML = VIS[st.vis](); visZoom(vis);
     const kl = vis.querySelector('.klik'); if (kl && st.klik && !hulp) kl.onclick = () => { if (kl.closest('.pz-kopie') && window.pzKnopDruk) pzKnopDruk(kl, 220); else { kl.classList.add('druk'); setTimeout(() => kl.classList.remove('druk'), 220); } st.klik(); };
     kaart.querySelector('.pu-titel').textContent = tx[0]; kaart.querySelector('.pu-zin').textContent = tx[1]; kaart.querySelector('.pu-toets').textContent = tx[2] || '';
     const tk = kaart.querySelector('.pu-tekst'); tk.classList.remove('pu-stap'); void tk.offsetWidth; tk.classList.add('pu-stap');
@@ -8666,7 +8682,10 @@ function pzAlleLagen(opt = {}) {
     if (YT) yt(() => YT.engagement.sendScore({ value: stand.best }).catch(() => {}));
     PZ_GELUID('finish'); window.PZ_LEVEL_KLAAR = nr;
     winVak().innerHTML = `<span class="pz-w-t">${L.klaar.replace('{n}', nr)}</span><button type="button" id="pzVolgende">${L.verder} ›</button>`;
-    document.getElementById('pzVolgende').onclick = e => { const kn = e && e.currentTarget; if (kn && kn.blur) kn.blur(); d.style.animation = 'none'; d.style.transition = 'none'; d.style.display = 'none'; winVak().innerHTML = ''; document.body.classList.remove('gewonnen'); won = false; naar(huidig + 1); }; };   /* v008 (Duncan: na OK blijft een donkere rechthoek van de knop achter): de knop en de kaart direct weg, zonder animatie of overgang, en de focus van de knop af */
+    document.getElementById('pzVolgende').onclick = e => { const kn = e && e.currentTarget; if (!kn || kn.dataset.weg) return; kn.dataset.weg = '1'; if (kn.blur) kn.blur();
+      /* v019 (Duncan): de gloed van het indrukken duurt even (--lamp-t); ging de knop meteen weg, dan bleef de gloed als een schaduw staan. Eerst de gloed af, dan pas weg. */
+      const t = parseFloat(getComputedStyle(kn).getPropertyValue('--lamp-t')) || 600;
+      setTimeout(() => { d.style.animation = 'none'; d.style.transition = 'none'; d.style.display = 'none'; winVak().innerHTML = ''; document.body.classList.remove('gewonnen'); won = false; naar(huidig + 1); }, t + 60); }; };   /* v008 (Duncan: na OK blijft een donkere rechthoek van de knop achter): de knop en de kaart direct weg, zonder animatie of overgang, en de focus van de knop af */
 
   /* ---------- 2D: alle lagen tegelijk en 'naast' (v017: zit in het basismodel, alle-lagen.js) ---------- */
   const inLevel = () => { const s = REEKS[huidig]; if (window.PZ_UITLEG_STAP === 'basis:3' && !PZ_BEZIG()) return true;   // ook in de uitlegstap '3D of plattegrond'
@@ -8864,8 +8883,8 @@ html body #pzRij button, #pzRij a { box-sizing: border-box; display: flex; align
   color: var(--hs-tekst); text-shadow: 0 1px 3px #000, 0 0 6px #000; font: 700 var(--pz-h3, 12px)/1 var(--fnt); letter-spacing: .03em; text-align: left; text-decoration: none; white-space: nowrap; transition: color .12s, border-color .12s; }
 html body #pzRij button > span { translate: none !important; top: 0 !important; }   /* de tekstverschuiving van het basismodel maakte de knoppen leeg */
 html body #pzRij button:hover, html body #pzRij button:focus-visible, html body #pzRij button:active { color: var(--hs-mag) !important; }
-#pzRij a { border: 2px solid var(--hs-wit); border-radius: 6px; justify-content: center; text-shadow: none; animation: pz-meer 2.4s ease-in-out infinite; }
-#pzRij a:hover, #pzRij a:focus-visible, #pzRij a:active { border-color: var(--hs-mag); outline: none; animation: none; }
+#pzRij a { border: 4px solid var(--hs-wit) /* v019: even dik als de rand van de uitlegkaart */; border-radius: 6px; justify-content: center; text-shadow: none; animation: pz-meer 2.4s ease-in-out infinite; }
+#pzRij a:hover, #pzRij a:focus-visible, #pzRij a:active { background: var(--hs-accent); border-color: var(--hs-accent); color: var(--hs-knop-tekst); outline: none; animation: none; }   /* v019: groene vulling, de rand in hetzelfde groen */
 @keyframes pz-meer { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { #pzRij a { animation: none; } }
 #pzRij { opacity: 0; transition: opacity .8s ease; pointer-events: none; }

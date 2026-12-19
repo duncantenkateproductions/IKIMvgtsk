@@ -31,8 +31,8 @@ html body #pzRij button, #pzRij a { box-sizing: border-box; display: flex; align
   color: var(--hs-tekst); text-shadow: 0 1px 3px #000, 0 0 6px #000; font: 700 var(--pz-h3, 12px)/1 var(--fnt); letter-spacing: .03em; text-align: left; text-decoration: none; white-space: nowrap; transition: color .12s, border-color .12s; }
 html body #pzRij button > span { translate: none !important; top: 0 !important; }   /* de tekstverschuiving van het basismodel maakte de knoppen leeg */
 html body #pzRij button:hover, html body #pzRij button:focus-visible, html body #pzRij button:active { color: var(--hs-mag) !important; }
-#pzRij a { border: 2px solid var(--hs-wit); border-radius: 6px; justify-content: center; text-shadow: none; animation: pz-meer 2.4s ease-in-out infinite; }
-#pzRij a:hover, #pzRij a:focus-visible, #pzRij a:active { border-color: var(--hs-mag); outline: none; animation: none; }
+#pzRij a { border: 4px solid var(--hs-wit) /* v019: even dik als de rand van de uitlegkaart */; border-radius: 6px; justify-content: center; text-shadow: none; animation: pz-meer 2.4s ease-in-out infinite; }
+#pzRij a:hover, #pzRij a:focus-visible, #pzRij a:active { background: var(--hs-accent); border-color: var(--hs-accent); color: var(--hs-knop-tekst); outline: none; animation: none; }   /* v019: groene vulling, de rand in hetzelfde groen */
 @keyframes pz-meer { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { #pzRij a { animation: none; } }
 #pzRij { opacity: 0; transition: opacity .8s ease; pointer-events: none; }
