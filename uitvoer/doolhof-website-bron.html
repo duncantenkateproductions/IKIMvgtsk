@@ -837,7 +837,7 @@ html.mobiel #pzBest { top: calc(var(--pz-top, 14px) + 3 * var(--pz-rij, 28px)); 
 /* de uitlegkaart: vaste maat (breedte en hoogte uit levels-en-uitleg.js), de knoppen altijd binnen de kaart: de stippen op een eigen rij, daaronder
    links Overslaan en rechts Terug en Volgende */
 #pzUitleg { left: 0; transform: none; width: auto; }
-#pzUitleg .pu-kaart { box-sizing: border-box; display: flex; flex-direction: column; padding: 18px 18px 14px; overflow: hidden; }
+#pzUitleg .pu-kaart { box-sizing: border-box; display: flex; flex-direction: column; padding: 18px 18px 14px; }
 #pzUitleg .pu-rij { flex: 1 1 auto; min-height: 0; }
 #pzUitleg .pu-titel, #pzUitleg.kort .pu-titel { font-size: var(--pz-h2); line-height: 1.2; margin: 0 0 6px; }
 #pzUitleg .pu-zin, #pzUitleg.kort .pu-zin { font-size: var(--pz-h3); line-height: 1.4; opacity: 1; }
@@ -5009,7 +5009,8 @@ var balKZ;
     { const v = +$('pPijl').value, vy = +$('pPijlY').value, ps = +$('pSchaal').value / 100; if (v !== window.PZ_PIJL || vy !== window.PZ_PIJL_Y || ps !== window.PZ_PLAN_SCHAAL) { window.PZ_PIJL = v; window.PZ_PIJL_Y = vy; window.PZ_PLAN_SCHAAL = ps; if (typeof renderPlan === 'function') renderPlan(); } }   // v105
     { const sc = +$('bGroot').value / 100; if (sc !== window.PZ_BAL_SC) { window.PZ_BAL_SC = sc; PZ_BAL[0] = PZ_BAL0[0] * sc; PZ_BAL[1] = PZ_BAL0[1] * sc;   // v108
         if (typeof renderPlan === 'function') renderPlan(); } }
-    { const R = document.documentElement.style, mob = !!window.PZ_MOB, ppi = PZ_PPI_EFF(mob), dp = devicePixelRatio || 1; window.PZ_PX_PER_INCH = PZ_PPI_EFF(true);   /* v157: mm -> % vmin */   // v137: alles in inch -> hele schermpixels
+    { const R = document.documentElement.style, mob = !!window.PZ_MOB, ppi = PZ_PPI_EFF(mob), dp = devicePixelRatio || 1; window.PZ_PX_PER_INCH = PZ_PPI_EFF(true);
+      window.PZ_RAND = mob ? Math.round(0.05 * PZ_VMIN() * dp) / dp : 0;   /* v092 (Duncan): telefoon: ÉÉN marge rondom, 5% van de kortste zijde van het scherm (staand de breedte, liggend de hoogte) voor knoppen, logo en alles aan de rand */   /* v157: mm -> % vmin */   // v137: alles in inch -> hele schermpixels
       const px = (inch, min = 0) => Math.max(min, Math.round(inch * ppi * dp)) / dp;
       const pxC = (inch, min = 0) => Math.max(min, Math.round(inch * ppi)), w = pxC((+$(mob ? 'kRingM' : 'kRing').value / 25.4), 1), o = Math.max(0, pxC((+$(mob ? 'kRingM' : 'kRing').value + +$(mob ? 'kRingOM' : 'kRingO').value) / 25.4) - w),   /* v158 */   /* v157 */ e = w + o, kM = mob ? (+$('kFontM').value || 1) / (+$('kFontI').value || 1) : 1, G = px((+$('kGapI').value * kM / 25.4));   // v138: lijn en tussenafstand los   /* v043: telefoon: tussenruimte (en hoekradius) in dezelfde verhouding tot de knoppen als op desktop (factor = lettermaat telefoon / desktop) */
       const gC = G + 2 * e, gP = G + e;   // v140: ruimte tussen de groepen volgt vanzelf uit de breedte van de balk
@@ -5026,20 +5027,21 @@ var balKZ;
            Pijlknop = cel - 2 x marge (even groot als de oude buitenmaat rij + 2 x ring); tussen twee knoppen overal 2 x marge (de oude tussenruimte). */
         const kmD = Math.max(1, Math.ceil(Math.max((Rr + 2 * e) * dp, 48 * dp) * (window.PZ_KNOP_TUSSEN ?? 1 / 12) / 2)) /* v090 (Duncan): de ruimte tussen twee knoppen (2 x --km) is een vast deel van de knop (PZ_KNOP_TUSSEN, 1/12: op de telefoon 4 px bij een knop van 48 px), naar boven afgerond op hele schermpixels aan elke kant. Zo is de verhouding op desktop dezelfde als op de telefoon. */ /* v085 (Duncan): de ruimte tussen twee knoppen (2 x --km) is vast 4 css-px en schaalt niet meer mee met het venster (was G, dat met de venstergrootte meeschaalde: 2 tot 6 px) */, kc0 = 3 * Math.round(((Rr + 2 * e) * dp + 2 * kmD) / 3);
         /* v074 (Duncan; Google/YouTube: aanraakdoelen minstens 48 x 48 px): elke knop van de balk (cel - 2 x marge) minstens 48 css-px, zolang de balk (19/3 cel breed) met 8 px aan elke kant in het venster past */
-        const kMin = 3 * Math.ceil((48 * dp + 2 * kmD) / 3), kPast = 3 * Math.floor(Math.max(0, (document.documentElement.clientWidth || innerWidth) - 16) * dp * 3 / 19 / 3);
-        const kcD = Math.max(kc0, Math.min(kMin, kPast)), kvD = kcD - 2 * kmD;   // kv = draai- en geluidsknop (v074: een hele cel, net als een pijl)
-        window.PZ_KNOP_MIN = { kc: kcD / dp, knop: kvD / dp, vanzelf: kc0 / dp };   /* v074: om te testen */
-        const kiD = Math.round(kcD * 2 / 3) - 2 * kmD, ico = f => kvD - 2 * Math.round((kvD - f * kiD) / 2);   /* v074: het pictogram houdt de oude maat (van een knop van 2/3 cel), net als de driehoekjes van omhoog/omlaag; verschil met de knop even = midden op een hele pixel */   // pictogram: verschil met de knop altijd even, dus het midden valt nooit op een halve pixel
+        const kMin = 3 * Math.ceil((48 * dp + 2 * kmD) / 3), kPast = 3 * Math.floor(Math.max(0, (document.documentElement.clientWidth || innerWidth) - 2 * (window.PZ_RAND || 10)) * dp / 7.6 / 3);   /* v092 (Duncan): de balk (19/3 cel) plus de schuine pijlen in 3D (ca. 0,3 cel verder naar links, bij een balk die in het midden staat dus 0,6 cel) blijven met minstens PZ_RAND_MIN px (10) marge van de schermrand, ook als de knoppen daardoor kleiner zijn dan 48 px */
+        const kcD = Math.min(Math.max(kc0, Math.min(kMin, kPast)), kPast), kvD = kcD - 2 * kmD;   /* v092: nooit groter dan past */   // kv = draai- en geluidsknop (v074: een hele cel, net als een pijl)
+        window.PZ_KNOP_MIN = { kc: kcD / dp, knop: kvD / dp, vanzelf: kc0 / dp };
+        window.PZ_KNOP_R = Math.max(1, Math.round((window.PZ_KNOP_R_PCT ?? 0.11) * kvD)) / dp;   /* v092 (Duncan): hoekradius in procent van een vierkante knop (draaiknop), niet in mm: 11 % (zo stond het op desktop 1280 x 800: 6 px bij 54 px), op telefoon en desktop gelijk in verhouding */   /* v074: om te testen */
+        const kiD = Math.round(Math.max(kcD, kMin) * 2 / 3) - 2 * kmD /* v092 (Duncan): kleinere knoppen houden hetzelfde pictogram en dezelfde letter (alleen de marge eromheen krimpt) */, ico = f => kvD - 2 * Math.round((kvD - f * kiD) / 2);   /* v074: het pictogram houdt de oude maat (van een knop van 2/3 cel), net als de driehoekjes van omhoog/omlaag; verschil met de knop even = midden op een hele pixel */   // pictogram: verschil met de knop altijd even, dus het midden valt nooit op een halve pixel
         R.setProperty('--km', kmD / dp + 'px'); R.setProperty('--kc', kcD / dp + 'px'); R.setProperty('--k-ico', ico(+$('kRotIco').value / 100) / dp + 'px'); R.setProperty('--k-ico2', ico(20 / 24) / dp + 'px'); }
       R.setProperty('--rot-ico', String(+$('kRotIco').value / 100)); R.setProperty('--rot-dx', px(+$('kRotDx').value / 25.4) + 'px'); R.setProperty('--rot-dy', px(+$('kRotDy').value / 25.4) + 'px');   /* v005: draaiknop-icoon */
       R.setProperty('--hoek', (mob ? px(+$('mMargeK').value / 25.4) : px((+$('mMargeD').value / 25.4))) + 'px');
       document.body && document.body.classList.toggle('testfin', $('tFinDot').checked);
       window.PZ_M2PX = px(+$(mob ? 'kM2M' : 'kM2D').value / 25.4); window.PZ_SCHAAL_D = +$('kSchaalD').value;   // v141
-      R.setProperty('--boven-gap', px(+$(mob ? 'kBovGM' : 'kBovGD').value / 25.4) + 'px'); R.setProperty('--knop-r', px((+$('kRadI').value * kM / 25.4)) + 'px');
+      R.setProperty('--boven-gap', px(+$(mob ? 'kBovGM' : 'kBovGD').value / 25.4) + 'px'); R.setProperty('--knop-r', (window.PZ_KNOP_R ?? px((+$('kRadI').value * kM / 25.4))) + 'px');   /* v092: PZ_KNOP_R (procent van de knop) */
       R.setProperty('--knop-font', ((+$(mob ? 'kFontM' : 'kFontI').value / 25.4) * ppi).toFixed(2) + 'px'); R.setProperty('--pijl-font', ((+$(mob ? 'kPijlM' : 'kPijlI').value / 25.4) * ppi).toFixed(2) + 'px');
-      window.PZ_LOGO_W = (+$('lBreed').value / 25.4) * PZ_PPI_EFF(false); window.PZ_LOGO_M = px(+$('lMarge').value / 25.4); window.PZ_LOGO_WM = (+$('lBreedM').value / 25.4) * PZ_PX_PER_INCH; window.PZ_LOGO_MM = (+$('lMargeM').value / 25.4) * PZ_PX_PER_INCH; window.pzLogo && pzLogo.plaats();
+      window.PZ_LOGO_W = (+$('lBreed').value / 25.4) * PZ_PPI_EFF(false); window.PZ_LOGO_M = px(+$('lMarge').value / 25.4); window.PZ_LOGO_WM = (+$('lBreedM').value / 25.4) * PZ_PX_PER_INCH; window.PZ_LOGO_MM = window.PZ_RAND || (+$('lMargeM').value / 25.4) * PZ_PX_PER_INCH; window.pzLogo && pzLogo.plaats();
       const t = `vmin ${PZ_VMIN()} · lijn ${Math.round(w * dp)} · afstand ${Math.round(o * dp)} · tussenruimte ${Math.round(G * dp)} schermpixels · ${ppi.toFixed(2)} px/inch × ${dp}`; $('kRingInfo').textContent = t; $('kRingInfoM').textContent = t;
-      R.setProperty('--zij', px(+$('mMargeK').value / 25.4) + 'px'); const mkOud = window.PZ_MOB_MARGE_K; window.PZ_MOB_MARGE_K = px(+$('mMargeK').value / 25.4) / PZ_PX_PER_INCH; if (mkOud !== undefined && mkOud !== window.PZ_MOB_MARGE_K && window.PZ_MOB) { kiesMaat(); if (passages) renderPlan(); } R.setProperty('--tik-uit', $('tTik').value + 's');
+      R.setProperty('--zij', (mob ? PZ_RAND : px(+$('mMargeK').value / 25.4)) + 'px'); const mkOud = window.PZ_MOB_MARGE_K; window.PZ_MOB_MARGE_K = (mob ? PZ_RAND : px(+$('mMargeK').value / 25.4)) / PZ_PX_PER_INCH; if (mkOud !== undefined && mkOud !== window.PZ_MOB_MARGE_K && window.PZ_MOB) { kiesMaat(); if (passages) renderPlan(); } R.setProperty('--tik-uit', $('tTik').value + 's');
       if (typeof kiesMaat === 'function' && !(window.PZ_VAL_BEZIG)) setTimeout(kiesMaat, 0);   // v138/v139: indeling opnieuw bij elke wijziging
       const sg = +$('sGroot').value / 100, ms = (+$('mMargeS').value / 25.4), wijz = sg !== window.PZ_START_GROOT || ms !== window.PZ_MOB_MARGE_S; window.PZ_START_GROOT = sg; window.PZ_MOB_MARGE_S = ms;
       if (wijz && typeof kiesMaat === 'function') kiesMaat(); }
@@ -5161,12 +5163,12 @@ var balKZ;
         const r = (mc.querySelector('.grp-rechts') || a).getBoundingClientRect(), bx = r.left - vx, by = r.top - vy,   /* v052: hele schermpixels gemeten aan de (niet schuine) rechtergroep */ cx = doel - mid, nx = Math.round((bx + cx) * dp) / dp - bx, ny = Math.round(by * dp) / dp - by;
         if (gpP) gpP.style.transform = gpT; if (Math.abs(nx - vx) > 1e-3 || Math.abs(ny - vy) > 1e-3) { vx = nx; vy = ny; mc.style.translate = `${vx}px ${vy}px`; }
         if (gpP) { gpP.style.translate = ''; let l = 1e9, b = -1e9; for (const el of gpP.querySelectorAll('button')) { const q = el.getBoundingClientRect(); if (q.width) { l = Math.min(l, q.left); b = Math.max(b, q.bottom); } }   /* v005: schuine pijlen niet afgesneden door de schermrand */
-          let ux = Math.ceil(Math.max(0, 4 - l) * dp - 1e-3) / dp; const uy = -Math.ceil(Math.max(0, b - (innerHeight - 4)) * dp - 1e-3) / dp;
+          const rm = window.PZ_RAND || 4; let ux = Math.ceil(Math.max(0, rm - l) * dp - 1e-3) / dp; const uy = -Math.ceil(Math.max(0, b - (innerHeight - rm)) * dp - 1e-3) / dp;   /* v092: telefoon: 5% marge ook voor de schuine pijlen */
           /* v025: de schuine pijlen (3D) houden de plek uit 2D, maar komen nooit dichter bij omhoog/omlaag of de kolom dan de ruimte G tussen de knoppen
              (gemeten aan de schuine randen, ring meegeteld). Zo nodig schuift de schuine groep iets naar links; raakt hij dan de schermrand, dan schuift de balk mee. */
           const G = (window.PZ_SNAP_INFO || {}).G, d0 = G ? pzSchuinAfstand(gpP, ux, uy) : 1e9;
           if (d0 < G - 0.01) { ux -= Math.ceil((G - d0) * dp - 1e-3) / dp;
-            const rand = l + ux - pzRing(gpP.querySelector('button')); if (rand < 1) { vx += Math.ceil((1 - rand) * dp - 1e-3) / dp; mc.style.translate = `${vx}px ${vy}px`; } }   /* hele balk mee: de afstanden blijven */
+            const rand = l + ux - pzRing(gpP.querySelector('button')); if (rand < rm) ux += Math.ceil((rm - rand) * dp - 1e-3) / dp; }   /* v092 (Duncan): de balk schuift niet meer mee naar rechts als de pijlen in 3D schuin gaan: de plek uit 2D blijft; de knopmaat zorgt dat alles past (kPast) */   /* hele balk mee: de afstanden blijven */
           if (ux || uy) gpP.style.translate = ux + 'px ' + uy + 'px'; if (window.PZ_SNAP_INFO) window.PZ_SNAP_INFO.schuin = { d0, d: G ? pzSchuinAfstand(gpP, ux, uy) : null, ux, uy }; } };
       /* v025: ring (outline) rond een knop: zichtbare rand = rand van de knop + ring */
       const pzRing = el => { if (!el) return 0; const cs = getComputedStyle(el); return cs.outlineStyle === 'none' ? 0 : parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset); };
@@ -8465,15 +8467,16 @@ function pzAlleLagen(opt = {}) {
     const z = Math.min(1, w ? VW / w : 1, h ? VH / h : 1); if (z < 1) e.style.zoom = z.toFixed(3); };   /* op het plaatje zelf: het vak houdt zijn breedte */
   const stapTx = (L, soort) => soort === 'basis' ? L.b : soort === 'cil' ? L.c : soort === 'blok' ? L.k : soort === 'knop' ? L.q : L.e;
   const vasteH = () => { const k = kaart.querySelector('.pu-kaart'); if (!k) return 0;
-    const key = taal + '|' + kaart.style.width + '|' + kaart.classList.contains('kort') + '|' + innerWidth + '|' + innerHeight; if (key === vasteKey && vasteMx) return vasteMx; vasteKey = key;
+    const key = taal + '|' + kaart.style.width + '|' + kaart.classList.contains('kort') + '|' + innerWidth + '|' + innerHeight + '|' + kaartF() + '|' + (document.fonts && document.fonts.status); if (key === vasteKey && vasteMx) return vasteMx; vasteKey = key;
     const was = kaart.hidden; if (was) { kaart.style.visibility = 'hidden'; kaart.hidden = false; }
     const vis = kaart.querySelector('.pu-vis'), ti = kaart.querySelector('.pu-titel'), zi = kaart.querySelector('.pu-zin'), to = kaart.querySelector('.pu-toets');
-    const oud = [vis.innerHTML, ti.textContent, zi.textContent, to.textContent], L = T(); let mx = 0; k.style.height = '';
+    const oud = [vis.innerHTML, ti.textContent, zi.textContent, to.textContent], L = T(); let mx = 0; k.style.minHeight = '';
     for (const soort of Object.keys(STAPPEN)) { const tx = stapTx(L, soort) || []; STAPPEN[soort].forEach((st, i) => { if (!tx[i]) return;
       try { vis.innerHTML = VIS[st.vis](); } catch (_) { vis.innerHTML = ''; } visZoom(vis); ti.textContent = tx[i][0]; zi.textContent = tx[i][1]; to.textContent = tx[i][2] || ''; mx = Math.max(mx, k.offsetHeight); }); }
-    vis.innerHTML = oud[0]; visZoom(vis); ti.textContent = oud[1]; zi.textContent = oud[2]; to.textContent = oud[3]; if (mx) k.style.height = mx + 'px';
+    vis.innerHTML = oud[0]; visZoom(vis); ti.textContent = oud[1]; zi.textContent = oud[2]; to.textContent = oud[3]; if (mx) k.style.minHeight = mx + 'px';   /* v024: minimaal zo hoog als de hoogste stap; de inhoud valt dus nooit buiten de kaart (ook niet als het lettertype later laadt) */
     if (was) { kaart.hidden = true; kaart.style.visibility = ''; } vasteMx = mx; return mx; };
-  const kaartPlan = () => { const mob = !!window.PZ_MOB, m = mob ? 12 : 24, naast = mob ? innerWidth > innerHeight : innerWidth >= 900;
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { vasteKey = ''; vasteMx = 0; });   /* v024: opnieuw meten als het lettertype geladen is */
+  const kaartPlan = () => { const mob = !!window.PZ_MOB, m = mob ? (window.PZ_RAND || 12) : 24, naast = mob ? innerWidth > innerHeight : innerWidth >= 900;
     kaart.classList.toggle('kort', mob); kaart.classList.toggle('naast', naast);
     const w = Math.round(naast ? (mob ? Math.min(340, innerWidth * .42) : Math.max(380, Math.min(600 * kaartF(), innerWidth - (document.querySelector('.maze-controls') || {}).offsetWidth - 48 || 600)) /* v020 (Duncan): desktop: een vaste breedte van 600 px (alleen smaller als het venster te smal is) */) : Math.min(520, innerWidth - 2 * m));
     kaart.style.width = w + 'px'; const h = vasteH() || 180, lv = document.getElementById('pzStap'), bov = lv ? lv.offsetTop + lv.offsetHeight + 8 : m;
@@ -8753,7 +8756,7 @@ function pzAlleLagen(opt = {}) {
   const startTitel = () => !document.body.classList.contains('gespeeld');
   const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top)'; document.body.appendChild(probe);
   const kopGrens = () => { const sv = parseFloat(getComputedStyle(probe).paddingTop) || 0, mob = !!window.PZ_MOB, tk = document.getElementById('pzTaalW');
-    let min = sv + (mob ? 12 : Math.round(0.025 * innerHeight)); if (mob && tk) { const r = tk.getBoundingClientRect(), e = parseFloat(tk.style.getPropertyValue('--ro')) + parseFloat(tk.style.getPropertyValue('--tR')) || 0; min = Math.max(min, r.top + (tk.querySelector('.taalKnop').offsetHeight || r.height) + e + 10); }   /* onder de taalknop (met zijn dubbele rand) */
+    let min = sv + (mob ? (window.PZ_RAND || 12) : Math.round(0.025 * innerHeight));   /* v024: telefoon: 5% van de kortste zijde */ if (mob && tk) { const r = tk.getBoundingClientRect(), e = parseFloat(tk.style.getPropertyValue('--ro')) + parseFloat(tk.style.getPropertyValue('--tR')) || 0; min = Math.max(min, r.top + (tk.querySelector('.taalKnop').offsetHeight || r.height) + e + 10); }   /* onder de taalknop (met zijn dubbele rand) */
     return { min: Math.round(min), wens: Math.round(mob ? Math.max(min, sv + 0.14 * innerHeight) : min) }; };
   const puzzelBoven = () => { const st = document.getElementById('stage'); if (!st || !window.PZ_GL) return Infinity; const r = st.getBoundingClientRect(); return r.width ? r.top + (946 - 27.65 * (PZ_OFS + 6)) * r.width / 1920 : Infinity; };   // hoogste punt van de draaiende puzzel (zie pzDoel)
   /* v065 (Duncan): logo + THE GAME is leidend voor de breedte: de draaiende puzzel eronder wordt even breed (PZ_START_BREED, basismodel). Bij een breed
@@ -8767,12 +8770,13 @@ function pzAlleLagen(opt = {}) {
     k1.textContent = was; return 1.26 + (b || 2.2 * w0) / w0; };
   const titelMaat = onder => { const g = kopGrens(), F = titelF();
     const D = isFinite(onder) ? null : window.pzDoel && pzDoel(), yb = isFinite(onder) ? onder : D ? D.target : 0.8 * innerHeight, E = 54.65 * (PZ_OFS + 6) / PZ_MW();   // E: hoogte van de draaiende puzzel / zijn breedte
-    const w = Math.max(KOP_MIN, Math.min((innerWidth - 24) / F, (yb - g.wens - KOP_M) / (E * F + LV)));
+    if (window.PZ_MOB) return kopPlan = { w: Math.max(KOP_MIN, Math.floor((innerWidth - 2 * (window.PZ_RAND || 12)) / F)), F, t: g.wens, g };   /* v024 (Duncan): telefoon: logo + THE GAME over de volle breedte met de vaste marge (5%); de draaiende puzzel eronder past zich aan */
+    const w = Math.max(KOP_MIN, Math.min((innerWidth - 2 * (window.PZ_RAND || 12)) / F, (yb - g.wens - KOP_M) / (E * F + LV)));
     return kopPlan = { w, F, t: g.wens, g }; };
   window.PZ_START_BREED = onder => { if (!startTitel()) return NaN; const m = titelMaat(onder); return m.w * m.F; };
   window.PZ_START_BOVEN = () => startTitel() ? (kopPlan ? kopPlan.t + kopPlan.w * LV + KOP_M : kopGrens().min + KOP_MIN * LV + KOP_M) : NaN;
   const puzzelBreed = () => { const st = document.getElementById('stage'); if (!st || !window.PZ_GL) return Infinity; return PZ_MW() * st.getBoundingClientRect().width / 1920; };   // breedte van de puzzel in rust
-  const pasKop = () => { const P = puzzelBoven() - KOP_M, m = titelMaat(), g = m.g; let w = Math.min(m.w, puzzelBreed() / m.F), t = g.wens;   /* v065: past de puzzel net niet (hele stappen), dan wordt de titel even breed als de puzzel */
+  const pasKop = () => { const P = puzzelBoven() - KOP_M, m = titelMaat(), g = m.g; if (window.PZ_MOB) { kop.style.setProperty('--kopL', Math.floor(m.w) + 'px'); kop.style.top = Math.round(m.t) + 'px'; return; } let w = Math.min(m.w, puzzelBreed() / m.F), t = g.wens;   /* v065: past de puzzel net niet (hele stappen), dan wordt de titel even breed als de puzzel */
     if (t + w * LV > P) t = Math.max(g.min, P - w * LV);
     if (t + w * LV > P) w = Math.max(KOP_MIN, (P - t) / LV);
     kop.style.setProperty('--kopL', Math.floor(w) + 'px'); kop.style.top = Math.round(t) + 'px'; };
@@ -8964,7 +8968,7 @@ html.mobiel #pzCopy { display: none; }`;   /* v018: geen copyright op de telefoo
     const rh = rij(), M = MOB ? (window.PZ_LOGO_MM ?? 14) : (window.PZ_LOGO_M ?? 24);
     R.setProperty('--pz-rij', (rh + TUSSEN) + 'px'); R.setProperty('--pz-top', Math.round(M) + 'px');
     if (!B.classList.contains('gespeeld')) {   /* voor Play: alleen de taal, linksonder */
-      o.classList.add('voor', 'zicht'); o.style.left = '8px'; o.style.top = (innerHeight - 8 - 40) + 'px'; o.style.height = '40px'; return; }
+      o.classList.add('voor', 'zicht'); const rm = window.PZ_RAND || 8; o.style.left = rm + 'px'; o.style.top = (innerHeight - rm - 40) + 'px'; o.style.height = '40px'; return; }
     const V = logoVak(); if (!L || !V) return;
     if (!o.dataset.na) { o.dataset.na = '1'; o.classList.remove('zicht'); rust = 0; }
     o.style.left = Math.round(V.l + V.w + gat()) + 'px'; o.style.top = V.t + 'px'; o.style.height = V.h + 'px';

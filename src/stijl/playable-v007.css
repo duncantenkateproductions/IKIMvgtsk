@@ -276,7 +276,7 @@ html.mobiel #pzBest { top: calc(var(--pz-top, 14px) + 3 * var(--pz-rij, 28px)); 
 /* de uitlegkaart: vaste maat (breedte en hoogte uit levels-en-uitleg.js), de knoppen altijd binnen de kaart: de stippen op een eigen rij, daaronder
    links Overslaan en rechts Terug en Volgende */
 #pzUitleg { left: 0; transform: none; width: auto; }
-#pzUitleg .pu-kaart { box-sizing: border-box; display: flex; flex-direction: column; padding: 18px 18px 14px; overflow: hidden; }
+#pzUitleg .pu-kaart { box-sizing: border-box; display: flex; flex-direction: column; padding: 18px 18px 14px; }
 #pzUitleg .pu-rij { flex: 1 1 auto; min-height: 0; }
 #pzUitleg .pu-titel, #pzUitleg.kort .pu-titel { font-size: var(--pz-h2); line-height: 1.2; margin: 0 0 6px; }
 #pzUitleg .pu-zin, #pzUitleg.kort .pu-zin { font-size: var(--pz-h3); line-height: 1.4; opacity: 1; }

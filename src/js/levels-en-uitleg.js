@@ -440,15 +440,16 @@
     const z = Math.min(1, w ? VW / w : 1, h ? VH / h : 1); if (z < 1) e.style.zoom = z.toFixed(3); };   /* op het plaatje zelf: het vak houdt zijn breedte */
   const stapTx = (L, soort) => soort === 'basis' ? L.b : soort === 'cil' ? L.c : soort === 'blok' ? L.k : soort === 'knop' ? L.q : L.e;
   const vasteH = () => { const k = kaart.querySelector('.pu-kaart'); if (!k) return 0;
-    const key = taal + '|' + kaart.style.width + '|' + kaart.classList.contains('kort') + '|' + innerWidth + '|' + innerHeight; if (key === vasteKey && vasteMx) return vasteMx; vasteKey = key;
+    const key = taal + '|' + kaart.style.width + '|' + kaart.classList.contains('kort') + '|' + innerWidth + '|' + innerHeight + '|' + kaartF() + '|' + (document.fonts && document.fonts.status); if (key === vasteKey && vasteMx) return vasteMx; vasteKey = key;
     const was = kaart.hidden; if (was) { kaart.style.visibility = 'hidden'; kaart.hidden = false; }
     const vis = kaart.querySelector('.pu-vis'), ti = kaart.querySelector('.pu-titel'), zi = kaart.querySelector('.pu-zin'), to = kaart.querySelector('.pu-toets');
-    const oud = [vis.innerHTML, ti.textContent, zi.textContent, to.textContent], L = T(); let mx = 0; k.style.height = '';
+    const oud = [vis.innerHTML, ti.textContent, zi.textContent, to.textContent], L = T(); let mx = 0; k.style.minHeight = '';
     for (const soort of Object.keys(STAPPEN)) { const tx = stapTx(L, soort) || []; STAPPEN[soort].forEach((st, i) => { if (!tx[i]) return;
       try { vis.innerHTML = VIS[st.vis](); } catch (_) { vis.innerHTML = ''; } visZoom(vis); ti.textContent = tx[i][0]; zi.textContent = tx[i][1]; to.textContent = tx[i][2] || ''; mx = Math.max(mx, k.offsetHeight); }); }
-    vis.innerHTML = oud[0]; visZoom(vis); ti.textContent = oud[1]; zi.textContent = oud[2]; to.textContent = oud[3]; if (mx) k.style.height = mx + 'px';
+    vis.innerHTML = oud[0]; visZoom(vis); ti.textContent = oud[1]; zi.textContent = oud[2]; to.textContent = oud[3]; if (mx) k.style.minHeight = mx + 'px';   /* v024: minimaal zo hoog als de hoogste stap; de inhoud valt dus nooit buiten de kaart (ook niet als het lettertype later laadt) */
     if (was) { kaart.hidden = true; kaart.style.visibility = ''; } vasteMx = mx; return mx; };
-  const kaartPlan = () => { const mob = !!window.PZ_MOB, m = mob ? 12 : 24, naast = mob ? innerWidth > innerHeight : innerWidth >= 900;
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { vasteKey = ''; vasteMx = 0; });   /* v024: opnieuw meten als het lettertype geladen is */
+  const kaartPlan = () => { const mob = !!window.PZ_MOB, m = mob ? (window.PZ_RAND || 12) : 24, naast = mob ? innerWidth > innerHeight : innerWidth >= 900;
     kaart.classList.toggle('kort', mob); kaart.classList.toggle('naast', naast);
     const w = Math.round(naast ? (mob ? Math.min(340, innerWidth * .42) : Math.max(380, Math.min(600 * kaartF(), innerWidth - (document.querySelector('.maze-controls') || {}).offsetWidth - 48 || 600)) /* v020 (Duncan): desktop: een vaste breedte van 600 px (alleen smaller als het venster te smal is) */) : Math.min(520, innerWidth - 2 * m));
     kaart.style.width = w + 'px'; const h = vasteH() || 180, lv = document.getElementById('pzStap'), bov = lv ? lv.offsetTop + lv.offsetHeight + 8 : m;
@@ -728,7 +729,7 @@
   const startTitel = () => !document.body.classList.contains('gespeeld');
   const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top)'; document.body.appendChild(probe);
   const kopGrens = () => { const sv = parseFloat(getComputedStyle(probe).paddingTop) || 0, mob = !!window.PZ_MOB, tk = document.getElementById('pzTaalW');
-    let min = sv + (mob ? 12 : Math.round(0.025 * innerHeight)); if (mob && tk) { const r = tk.getBoundingClientRect(), e = parseFloat(tk.style.getPropertyValue('--ro')) + parseFloat(tk.style.getPropertyValue('--tR')) || 0; min = Math.max(min, r.top + (tk.querySelector('.taalKnop').offsetHeight || r.height) + e + 10); }   /* onder de taalknop (met zijn dubbele rand) */
+    let min = sv + (mob ? (window.PZ_RAND || 12) : Math.round(0.025 * innerHeight));   /* v024: telefoon: 5% van de kortste zijde */ if (mob && tk) { const r = tk.getBoundingClientRect(), e = parseFloat(tk.style.getPropertyValue('--ro')) + parseFloat(tk.style.getPropertyValue('--tR')) || 0; min = Math.max(min, r.top + (tk.querySelector('.taalKnop').offsetHeight || r.height) + e + 10); }   /* onder de taalknop (met zijn dubbele rand) */
     return { min: Math.round(min), wens: Math.round(mob ? Math.max(min, sv + 0.14 * innerHeight) : min) }; };
   const puzzelBoven = () => { const st = document.getElementById('stage'); if (!st || !window.PZ_GL) return Infinity; const r = st.getBoundingClientRect(); return r.width ? r.top + (946 - 27.65 * (PZ_OFS + 6)) * r.width / 1920 : Infinity; };   // hoogste punt van de draaiende puzzel (zie pzDoel)
   /* v065 (Duncan): logo + THE GAME is leidend voor de breedte: de draaiende puzzel eronder wordt even breed (PZ_START_BREED, basismodel). Bij een breed
@@ -742,12 +743,13 @@
     k1.textContent = was; return 1.26 + (b || 2.2 * w0) / w0; };
   const titelMaat = onder => { const g = kopGrens(), F = titelF();
     const D = isFinite(onder) ? null : window.pzDoel && pzDoel(), yb = isFinite(onder) ? onder : D ? D.target : 0.8 * innerHeight, E = 54.65 * (PZ_OFS + 6) / PZ_MW();   // E: hoogte van de draaiende puzzel / zijn breedte
-    const w = Math.max(KOP_MIN, Math.min((innerWidth - 24) / F, (yb - g.wens - KOP_M) / (E * F + LV)));
+    if (window.PZ_MOB) return kopPlan = { w: Math.max(KOP_MIN, Math.floor((innerWidth - 2 * (window.PZ_RAND || 12)) / F)), F, t: g.wens, g };   /* v024 (Duncan): telefoon: logo + THE GAME over de volle breedte met de vaste marge (5%); de draaiende puzzel eronder past zich aan */
+    const w = Math.max(KOP_MIN, Math.min((innerWidth - 2 * (window.PZ_RAND || 12)) / F, (yb - g.wens - KOP_M) / (E * F + LV)));
     return kopPlan = { w, F, t: g.wens, g }; };
   window.PZ_START_BREED = onder => { if (!startTitel()) return NaN; const m = titelMaat(onder); return m.w * m.F; };
   window.PZ_START_BOVEN = () => startTitel() ? (kopPlan ? kopPlan.t + kopPlan.w * LV + KOP_M : kopGrens().min + KOP_MIN * LV + KOP_M) : NaN;
   const puzzelBreed = () => { const st = document.getElementById('stage'); if (!st || !window.PZ_GL) return Infinity; return PZ_MW() * st.getBoundingClientRect().width / 1920; };   // breedte van de puzzel in rust
-  const pasKop = () => { const P = puzzelBoven() - KOP_M, m = titelMaat(), g = m.g; let w = Math.min(m.w, puzzelBreed() / m.F), t = g.wens;   /* v065: past de puzzel net niet (hele stappen), dan wordt de titel even breed als de puzzel */
+  const pasKop = () => { const P = puzzelBoven() - KOP_M, m = titelMaat(), g = m.g; if (window.PZ_MOB) { kop.style.setProperty('--kopL', Math.floor(m.w) + 'px'); kop.style.top = Math.round(m.t) + 'px'; return; } let w = Math.min(m.w, puzzelBreed() / m.F), t = g.wens;   /* v065: past de puzzel net niet (hele stappen), dan wordt de titel even breed als de puzzel */
     if (t + w * LV > P) t = Math.max(g.min, P - w * LV);
     if (t + w * LV > P) w = Math.max(KOP_MIN, (P - t) / LV);
     kop.style.setProperty('--kopL', Math.floor(w) + 'px'); kop.style.top = Math.round(t) + 'px'; };
