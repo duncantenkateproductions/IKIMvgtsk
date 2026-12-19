@@ -282,7 +282,8 @@
   const stopDemo = () => { demo.id++; demo.t.forEach(clearTimeout); demo.t = []; window.PZ_SLEEP = null; window.PZ_STIL = false; };
   const rondeKlaar = () => { window.PZ_STIL = true; };   // demo's herhalen zich: alleen de eerste ronde met geluid
   const vrij = f => { window.PZ_DEMO = true; try { return f(); } finally { window.PZ_DEMO = false; } };
-  const knopL = (ms = 460) => { lagenKnop.classList.add('druk'); setTimeout(() => lagenKnop.classList.remove('druk'), ms); };   /* v010 */
+  const knopL = (ms = 460) => { lagenKnop.classList.add('druk'); setTimeout(() => lagenKnop.classList.remove('druk'), ms); knop('.k-lagen', ms); };   /* v010; v029: ook de kopie op de kaart (de echte knop staat in de balk, die tijdens de uitleg weg is) */
+  const lagenKopieBij = () => { const e = document.querySelector('#pzUitleg .k-lagen'); if (e && lagenKnop.firstChild) e.innerHTML = lagenKnop.innerHTML; };   /* v029: pictogram van de kopie volgt de echte knop (één laag / alle lagen) */
   const knop = (sel, ms = 260, klas = 'druk') => { const e = document.querySelector('#pzUitleg ' + sel); if (!e) return; if (klas === 'druk' && e.closest('.pz-kopie') && window.pzKnopDruk) { pzKnopDruk(e, ms); return; }   /* v054: een kopie van een echte knop licht op zoals in het spel */
     e.classList.add(klas); setTimeout(() => e.classList.remove(klas), ms); };
   const ga = d => {   // één stap in wereldrichting d (bal glijdt, verdieping volgt)
@@ -383,7 +384,7 @@
       return `<div class="pu-kol"${m ? ` style="--pu-dr:${m.s.toFixed(2)}px;${g !== null ? `gap:${g.toFixed(2)}px` : ''}"` : ''}><b class="pu-k pu-drie k-op">${PZ_DRIE_SVG(0)}</b><b class="pu-k pu-drie k-neer">${PZ_DRIE_SVG(180)}</b></div>`; },
     draai: () => { const kp = kopie('rotR', 69, 'klik'); if (kp) return kp; const m = mini('rotR', 44), st = m ? `width:44px;height:44px;border-radius:${m.r.toFixed(2)}px` : 'width:44px;height:44px', sz = m ? m.s.toFixed(2) : 40;   /* v051: hoekradius en pictogram zoals de echte draaiknop */
       return `<b class="pu-k rond k-draai klik" style="${st}"><svg viewBox="0 0 24 24" style="width:${sz}px;height:${sz}px"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18.7 8.8 18.5 4.6 14.6 8.5z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg></b>`; },
-    modus: () => { const kp = kopie('modeSwitch', 60, 'klik'); if (kp) return kp; const m = mini('modeSwitch', 38), st = m ? miniStijl(m, 38) : 'height:38px;padding:0 12px;font-size:13px;gap:5px', sz = m ? m.s.toFixed(2) : 16;   /* v051: zoals de echte knop 3D/2D (even breed als draai- en geluidsknop samen) */
+    modus: () => { const kp = kopie('modeSwitch', 60, 'klik'); if (kp) { const kl = kopie('pzLagen', 60); return kl ? `<div class="pu-modus2">${kp}${kl}</div>` : kp; }   /* v029 (Duncan): naast 3D/2D de vierkante lagenknop (alleen in 2D in de balk) */ const m = mini('modeSwitch', 38), st = m ? miniStijl(m, 38) : 'height:38px;padding:0 12px;font-size:13px;gap:5px', sz = m ? m.s.toFixed(2) : 16;   /* v051: zoals de echte knop 3D/2D (even breed als draai- en geluidsknop samen) */
       return `<b class="pu-k k-modus klik" style="${st}"><svg viewBox="0 0 24 24" style="width:${sz}px;height:${sz}px"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span>3D</span></b>`; },
     tik: () => `<svg class="pu-tik" viewBox="-28 -28 56 56" aria-hidden="true"><circle r="7"/><circle class="pu-tik-r" r="6"/></svg>`,   /* v060: stip en ring in één svg met hetzelfde middelpunt (0,0): altijd precies gecentreerd */
     witpijl: () => window.pzPlanVakSvg ? pzPlanVakSvg(64, 'pu-witp2') : (() => { const C = 48, pk = (window.PZ_PIJL ?? 100) / 100, pg = C * (window.PZ_PIJL_Y ?? 10) / 100, ph = C * 0.19 * pk, pw = C * 0.22 * pk, m = C / 2, F = 'fill="var(--plan-pijl,#E6EFFF)"';   /* v051: dezelfde verhoudingen als de witte pijltjes in de plattegrond (breed 0,22, hoog 0,19, 0,10 van het midden) */
@@ -491,7 +492,7 @@
           for (;;) { knop('.k-draai', 320); vrij(() => pzDraai(1)); if (!await wacht(2300)) return; } } },
       { vis: 'modus', klik: () => vrij(() => modeBtn.onclick()), demo: async () => { terugNaarStart(); if (!await wacht(900)) return;
           for (;;) { knop('.k-modus', 460); if (!await wacht(220)) return; vrij(() => modeBtn.onclick()); if (!await wacht(2480)) return;   // naar de plattegrond (eerst oplichten, dan schakelen)
-            knopL(); if (!await wacht(220)) return; vrij(() => lagenKnop.onclick()); if (!await wacht(2400)) return; knopL(); if (!await wacht(220)) return; vrij(() => lagenKnop.onclick()); if (!await wacht(700)) return;   // alle lagen even tonen: de knop licht bij elke druk op
+            knopL(); if (!await wacht(220)) return; vrij(() => lagenKnop.onclick()); lagenKopieBij(); if (!await wacht(2400)) return; knopL(); if (!await wacht(220)) return; vrij(() => lagenKnop.onclick()); lagenKopieBij(); if (!await wacht(700)) return;   // alle lagen even tonen: de knop licht bij elke druk op
             knop('.k-modus', 460); if (!await wacht(220)) return; vrij(() => modeBtn.onclick()); if (!await wacht(2780)) return; } } },
       // v007: witte pijltjes: plattegrond links naast het 3D-doolhof; de demo tikt op een wit pijltje (omlaag, daarna omhoog)
       { vis: 'witpijl', naast: true, demo: async () => { for (let k = 0; k < 50 && pzMorphBezig; k++) if (!await wacht(100)) return;   /* een lopende 2D-overgang van de vorige stap eerst laten aflopen */
@@ -754,6 +755,11 @@
   const inLevel = () => { const s = REEKS[huidig]; if (window.PZ_UITLEG_STAP === 'basis:3' && !PZ_BEZIG()) return true;   // ook in de uitlegstap '3D of plattegrond'
     return !!(s && s.n) && !PZ_BEZIG() && !window.PZ_NIEUW && !document.body.classList.contains('uitleg') && document.body.classList.contains('gespeeld'); };
   const twee = () => document.getElementById('stage').classList.contains('mode-2d');
+  /* v029: alle lagen beginnen onder de kop (logo, menu, level en stappen), niet eronder door */
+  window.PZ_ALLE_TOP = () => { let b = 0; for (const id of ['pzLogo', 'pzRij', 'pzLvl', 'pzStap']) { const e = document.getElementById(id), r = e && e.getBoundingClientRect(); if (r && r.width && r.top < innerHeight / 3) b = Math.max(b, r.bottom); } return Math.max(b + 12, 12 + 34 + 48 + 12 - 48); };
+  /* v029: in de uitleg (kaart rechts naast het doolhof) blijven alle lagen links van de kaart */
+  window.PZ_ALLE_RECHTS = () => { const k = document.getElementById('pzUitleg'), r = k && document.body.classList.contains('uitleg') && k.getBoundingClientRect(); return r && r.width && r.left > innerWidth / 3 ? r.left - 16 : innerWidth; };
+  window.PZ_ALLE_ONDER = () => { const k = document.getElementById('pzUitleg'), r = k && document.body.classList.contains('uitleg') && k.getBoundingClientRect(); return r && r.width && r.left <= innerWidth / 3 && r.top > innerHeight / 3 ? r.top - 12 : innerHeight; };   /* v029: telefoon: kaart onderaan, lagen erboven */
   const ALLE = pzAlleLagen({ mag: () => inLevel(), tekst: k => T()[k] });
   const { knop: lagenKnop, knopTekst: lagenKnopTekst, naastZet, naastRimpel } = ALLE;
 
