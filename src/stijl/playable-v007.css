@@ -315,3 +315,7 @@ html.mobiel #pzLvl > svg { align-self: center; }
 html:not(.mobiel) #pzUitleg .pu-vis { width: auto; min-width: 112px; }
 #pzUitleg.kort .pu-vis { zoom: 1; width: 96px; min-height: 0; }   /* v019: de schaal komt uit visZoom (levels-en-uitleg.js) */
 html:not(.mobiel) #pzUitleg .pu-vis { width: 150px; min-width: 0; flex: none; }   /* v020: vast vak voor het plaatje */
+/* v022: op een groot scherm groeit de kaart mee (--pu-f, levels-en-uitleg.js): ook het vak van het plaatje en de ruimte in de kaart */
+html:not(.mobiel) #pzUitleg .pu-vis { width: calc(150px * var(--pu-f, 1)); }
+html:not(.mobiel) #pzUitleg.naast .pu-kaart { padding: calc(24px * var(--pu-f, 1)) calc(24px * var(--pu-f, 1)) calc(18px * var(--pu-f, 1)); }
+html:not(.mobiel) #pzUitleg.naast .pu-rij { gap: calc(20px * var(--pu-f, 1)); }
