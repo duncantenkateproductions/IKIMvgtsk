@@ -698,6 +698,7 @@
   const play = document.getElementById('pzPlay');
   play.onclick = () => {
     const B = document.body; if (!B.classList.contains('speelklaar') || PZ_BEZIG()) return; B.classList.remove('speelklaar');
+    window.PZ_START_VAST = true;   /* v026 (Duncan): de schaal van het startdoolhof blijft gelijk tot het omhoog schuift */
     document.documentElement.classList.add('pz-gespeeld'); B.classList.add('gespeeld');
     if (window.pzLogo && pzLogo.naarHoek) pzLogo.naarHoek();   /* v039: pas nu gaat het logo naar linksboven */
     const t = document.querySelector('.pz-start-titel'); if (t) { t.style.transition = 'opacity .45s'; t.style.opacity = '0'; }
@@ -711,6 +712,7 @@
     /* v025 (Duncan, langzame telefoons): eerst gaat het logo naar linksboven; pas daarna gaat het startdoolhof weg en wordt het eerste doolhof geladen,
        met de laadtekst (drie puntjes) minstens 3 s in beeld. */
     const lg = document.getElementById('pzLogo'), dur = lg ? Math.max(...getComputedStyle(lg).transitionDuration.split(',').map(x => parseFloat(x) * (x.includes('ms') ? 1 : 1000) || 0)) : 0, id0 = naarId;
+    window.PZ_LOGO_BEZIG = true; setTimeout(() => { window.PZ_LOGO_BEZIG = false; }, dur + 80);   /* v026: de menuknoppen wachten op het logo */
     setTimeout(() => { if (naarId !== id0) return; minLaad = 3000; naar(i, i > 0); }, dur + 80);
   };
   // de laadtekst onder het logo: met puntjes, meteen zichtbaar (niet pas na het logo)

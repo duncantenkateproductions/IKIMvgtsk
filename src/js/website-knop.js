@@ -87,10 +87,10 @@ html.mobiel #pzCopy { display: none; }`;   /* v018: geen copyright op de telefoo
   const zet = () => { margeZet(); const L = document.getElementById('pzLogo'), c = document.documentElement.lang, t = TXT[c] || TXT.en, B = document.body, R = document.documentElement.style;
     tekst(hk, t[0]); if (meer.textContent !== t[1]) meer.textContent = t[1];
     const nm = NAMEN[c] || NAMEN.en; if (tk.textContent !== nm) { tekst(tk, nm); lijst.querySelectorAll('button').forEach(b => b.classList.toggle('nu', b.dataset.taal === (TXT[c] ? c : 'en'))); }
-    hk.classList.toggle('uit', B.classList.contains('uitleg') || !B.classList.contains('gespeeld'));   /* tijdens de uitleg blijft de plek leeg: het rijtje verspringt niet */
+    hk.classList.toggle('uit', B.classList.contains('uitleg') || !B.classList.contains('gespeeld') || window.PZ_LOGO_BEZIG);   /* tijdens de uitleg blijft de plek leeg: het rijtje verspringt niet */
     const rh = rij(), M = MOB ? (window.PZ_LOGO_MM ?? 14) : (window.PZ_LOGO_M ?? 24);
     R.setProperty('--pz-rij', (rh + TUSSEN) + 'px'); R.setProperty('--pz-top', Math.round(M) + 'px');
-    if (!B.classList.contains('gespeeld')) {   /* voor Play: alleen de taal, linksonder */
+    if (!B.classList.contains('gespeeld') || window.PZ_LOGO_BEZIG) {   /* v026 (Duncan): eerst het logo, daarna pas de menuknoppen (PZ_LOGO_BEZIG staat aan zolang het logo onderweg is); voor Play: alleen de taal, linksonder */
       o.classList.add('voor', 'zicht'); const rm = window.PZ_RAND || 8; o.style.left = rm + 'px'; o.style.top = (innerHeight - rm - 40) + 'px'; o.style.height = '40px'; return; }
     const V = logoVak(); if (!L || !V) return;
     if (!o.dataset.na) { o.dataset.na = '1'; o.classList.remove('zicht'); rust = 0; }
