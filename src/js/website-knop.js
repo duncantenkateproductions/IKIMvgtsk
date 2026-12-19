@@ -21,17 +21,18 @@
   const MOB = !!window.PZ_MOB;
   /* v018: één rijhoogte; het logo is drie rijen hoog */
   const rij = () => MOB ? 28 : Math.max(28, Math.round(36 * (window.PZ_VF ? PZ_VF() : 1)));
-  window.PZ_LOGO_HOOGTE = () => 3 * rij();
+  const TUSSEN = 3;   /* v020 (Duncan): 3 px extra ruimte tussen de drie; het logo wordt daardoor iets hoger */
+  window.PZ_LOGO_HOOGTE = () => 3 * rij() + 2 * TUSSEN;
   const st = document.createElement('style'); st.id = 'pz-website-css';
   st.textContent = `html body #pzTaalW { display: none !important; }
-#pzRij { position: fixed; z-index: 5; left: 0; top: 0; display: flex; flex-direction: column; align-items: stretch; }
+#pzRij { position: fixed; z-index: 5; left: 0; top: 0; display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
 #pzRij > * { flex: 1 1 0; min-height: 0; }
 html body #pzRij button, html body #pzRij button:hover, html body #pzRij button:focus, html body #pzRij button:active { background: none !important; box-shadow: none !important; border-radius: 0; outline: none; }
 html body #pzRij button, #pzRij a { box-sizing: border-box; display: flex; align-items: center; justify-content: flex-start; height: auto; min-height: 0; min-width: 0; margin: 0; padding: 0 8px; border: 0; cursor: pointer;
   color: var(--hs-tekst); text-shadow: 0 1px 3px #000, 0 0 6px #000; font: 700 var(--pz-h3, 12px)/1 var(--fnt); letter-spacing: .03em; text-align: left; text-decoration: none; white-space: nowrap; transition: color .12s, border-color .12s; }
 html body #pzRij button > span { translate: none !important; top: 0 !important; }   /* de tekstverschuiving van het basismodel maakte de knoppen leeg */
 html body #pzRij button:hover, html body #pzRij button:focus-visible, html body #pzRij button:active { color: var(--hs-mag) !important; }
-#pzRij a { border: 4px solid var(--hs-wit) /* v019: even dik als de rand van de uitlegkaart */; border-radius: 6px; justify-content: center; text-shadow: none; animation: pz-meer 2.4s ease-in-out infinite; }
+#pzRij a { border: 4px solid var(--hs-wit) /* v019: even dik als de rand van de uitlegkaart */; border-radius: calc(var(--knop-r, 8px) + 4px) /* v020: de binnenradius = de buitenradius van de knoppen */; justify-content: center; text-shadow: none; animation: pz-meer 2.4s ease-in-out infinite; }
 #pzRij a:hover, #pzRij a:focus-visible, #pzRij a:active { background: var(--hs-accent); border-color: var(--hs-accent); color: var(--hs-knop-tekst); outline: none; animation: none; }   /* v019: groene vulling, de rand in hetzelfde groen */
 @keyframes pz-meer { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { #pzRij a { animation: none; } }
@@ -41,7 +42,7 @@ html body #pzRij button:hover, html body #pzRij button:focus-visible, html body 
 #pzHulpKnop.uit { visibility: hidden; }
 #pzTaalS { position: relative; display: flex; }
 #pzTaalS > button { flex: 1; }
-#pzTaalS .lijst { position: fixed; z-index: 10001; display: none; flex-direction: column; background: #0D0D0D; border: 2px solid var(--hs-wit); border-radius: 6px; padding: 4px 0; }
+#pzTaalS .lijst { position: fixed; z-index: 10001; display: none; flex-direction: column; background: #0D0D0D; border: 4px solid var(--hs-wit); border-radius: calc(var(--knop-r, 8px) + 4px); padding: 4px 0; overflow: hidden; }   /* v020: rand en hoeken zoals 'See more puzzles' */
 #pzTaalS.open .lijst { display: flex; }
 html body #pzTaalS .lijst button { flex: none; height: 40px; padding: 0 16px; text-shadow: none; }
 html body #pzTaalS .lijst button.nu { color: var(--hs-accent); }
@@ -82,7 +83,7 @@ html.mobiel #pzCopy { display: none; }`;   /* v018: geen copyright op de telefoo
     const nm = NAMEN[c] || NAMEN.en; if (tk.textContent !== nm) { tekst(tk, nm); lijst.querySelectorAll('button').forEach(b => b.classList.toggle('nu', b.dataset.taal === (TXT[c] ? c : 'en'))); }
     hk.classList.toggle('uit', B.classList.contains('uitleg') || !B.classList.contains('gespeeld'));   /* tijdens de uitleg blijft de plek leeg: het rijtje verspringt niet */
     const rh = rij(), M = MOB ? (window.PZ_LOGO_MM ?? 14) : (window.PZ_LOGO_M ?? 24);
-    R.setProperty('--pz-rij', rh + 'px'); R.setProperty('--pz-top', Math.round(M) + 'px');
+    R.setProperty('--pz-rij', (rh + TUSSEN) + 'px'); R.setProperty('--pz-top', Math.round(M) + 'px');
     if (!B.classList.contains('gespeeld')) {   /* voor Play: alleen de taal, linksonder */
       o.classList.add('voor', 'zicht'); o.style.left = '8px'; o.style.top = (innerHeight - 8 - 40) + 'px'; o.style.height = '40px'; return; }
     const V = logoVak(); if (!L || !V) return;

@@ -314,3 +314,4 @@ html.mobiel #pzLvl > svg { align-self: center; }
 #pzUitleg .pu-knoppen { gap: calc(2 * var(--km, 2px)); }
 html:not(.mobiel) #pzUitleg .pu-vis { width: auto; min-width: 112px; }
 #pzUitleg.kort .pu-vis { zoom: 1; width: 96px; min-height: 0; }   /* v019: de schaal komt uit visZoom (levels-en-uitleg.js) */
+html:not(.mobiel) #pzUitleg .pu-vis { width: 150px; min-width: 0; flex: none; }   /* v020: vast vak voor het plaatje */

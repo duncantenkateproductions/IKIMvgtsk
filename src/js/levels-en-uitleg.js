@@ -429,8 +429,9 @@
      Het basismodel houdt het doolhof vrij van de kaart (PZ_KAART_VAK in PZ_VRIJ, website-knop.js). */
   let vasteKey = '', vasteMx = 0, indelingSig = '';
   /* v019: telefoon: het plaatje (de echte knop) op ware grootte; alleen kleiner als het niet in het vak (96 x 72 px) past */
-  const visZoom = vis => { vis.style.zoom = ''; if (!kaart.classList.contains('kort')) return; const e = vis.firstElementChild; if (!e) return; let l = 1e9, r = -1e9, t = 1e9, b = -1e9; for (const q of [e, ...e.querySelectorAll('button, svg')]) { const R = q.getBoundingClientRect(); if (!R.width) continue; l = Math.min(l, R.left); r = Math.max(r, R.right); t = Math.min(t, R.top); b = Math.max(b, R.bottom); }   /* zoals op het scherm, dus met de schuine pijlen */
-    const w = r - l, h = b - t, z = Math.min(1, w ? 96 / w : 1, h ? 72 / h : 1); if (z < 1) e.style.zoom = z.toFixed(3); };   /* op het plaatje zelf: het vak houdt zijn breedte */
+  const visZoom = vis => { vis.style.zoom = ''; const kort = kaart.classList.contains('kort'), VW = kort ? 96 : 150, VH = kort ? 72 : 120;   /* v020: ook op desktop: het plaatje wordt kleiner als het niet in zijn vak (150 x 120 px) past */
+    const e = vis.firstElementChild; if (!e) return; let l = 1e9, r = -1e9, t = 1e9, b = -1e9; for (const q of [e, ...e.querySelectorAll('button, svg')]) { const R = q.getBoundingClientRect(); if (!R.width) continue; l = Math.min(l, R.left); r = Math.max(r, R.right); t = Math.min(t, R.top); b = Math.max(b, R.bottom); }   /* zoals op het scherm, dus met de schuine pijlen */
+    const w = r - l, h = b - t, z = Math.min(1, w ? VW / w : 1, h ? VH / h : 1); if (z < 1) e.style.zoom = z.toFixed(3); };   /* op het plaatje zelf: het vak houdt zijn breedte */
   const stapTx = (L, soort) => soort === 'basis' ? L.b : soort === 'cil' ? L.c : soort === 'blok' ? L.k : soort === 'knop' ? L.q : L.e;
   const vasteH = () => { const k = kaart.querySelector('.pu-kaart'); if (!k) return 0;
     const key = taal + '|' + kaart.style.width + '|' + kaart.classList.contains('kort') + '|' + innerWidth + '|' + innerHeight; if (key === vasteKey && vasteMx) return vasteMx; vasteKey = key;
@@ -443,7 +444,7 @@
     if (was) { kaart.hidden = true; kaart.style.visibility = ''; } vasteMx = mx; return mx; };
   const kaartPlan = () => { const mob = !!window.PZ_MOB, m = mob ? 12 : 24, naast = mob ? innerWidth > innerHeight : innerWidth >= 900;
     kaart.classList.toggle('kort', mob); kaart.classList.toggle('naast', naast);
-    const w = Math.round(naast ? (mob ? Math.min(340, innerWidth * .42) : Math.min(560, Math.max(400, innerWidth * .36))) : Math.min(520, innerWidth - 2 * m));
+    const w = Math.round(naast ? (mob ? Math.min(340, innerWidth * .42) : Math.max(380, Math.min(600, innerWidth - (document.querySelector('.maze-controls') || {}).offsetWidth - 72 || 600)) /* v020 (Duncan): desktop: een vaste breedte van 600 px (alleen smaller als het venster te smal is) */) : Math.min(520, innerWidth - 2 * m));
     kaart.style.width = w + 'px'; const h = vasteH() || 180, lv = document.getElementById('pzStap'), bov = lv ? lv.offsetTop + lv.offsetHeight + 8 : m;
     /* v019 (Duncan): desktop: de kaart staat horizontaal in het midden tussen het doolhof met zijn knoppen en de rechterrand van het venster: drie gelijke
        ruimtes g (links van het doolhof, tussen doolhof en kaart, rechts van de kaart). G = de breedte van het doolhof (volle raster) of van de knoppen. */
