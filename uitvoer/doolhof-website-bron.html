@@ -7895,9 +7895,9 @@ window.PZ_DOOLHOF_WEG = klaar => { if (window.PZ_ALLE) PZ_ALLE.uit(); const B = 
               if (opties.knoppenIn) PZ_KNOPPEN_IN();   /* v020: plattegrond staat */
               const fd = PZ_PLAN_T.pijl0 + n * PZ_PLAN_T.pijlStap + PZ_PLAN_T.fin; setTimeout(() => { window.PZ_VALT = false; if (window.PZ_FIN_IN) PZ_FIN_IN(); af(); }, fd + 450); };
           }
-        }, Math.max(0, (opties.minLaad ?? 600) - (performance.now() - t0)));   /* v093: opties.minLaad = hoe lang de laadtekst minstens staat (ms), bv. 3000 na Play */
+        }, Math.max(0, (opties.minLaad ?? (opties.stil ? 0 : 600)) - (performance.now() - t0)));   /* v093: opties.minLaad = hoe lang de laadtekst minstens staat (ms), bv. 3000 na Play */
       }, 60);
-    }, T0);
+    }, weg || opties.stil ? 30 : T0);   /* v102: was het doolhof al weg of is er geen laadtekst, dan niet nog eens wachten */
   };
   window.PZ_OVERGANG = overgang; window.PZ_BEZIG = () => bezig;
 })();
