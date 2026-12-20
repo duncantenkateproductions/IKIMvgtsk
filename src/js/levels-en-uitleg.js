@@ -415,7 +415,11 @@
   /* v031: tijdens de uitleg zijn de knoppen onder de puzzel weg. De kaart krijgt daarom zelf een geluidsknop (rechtsboven): zelfde pictogram en hetzelfde menu als de
      geluidsknop van het basismodel (data-geluidknop), zodat de speler de muziek altijd uit kan zetten. */
   { const gk = document.getElementById('geluidKnop'); if (gk) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pu-geluid'; b.setAttribute('data-geluidknop', ''); b.setAttribute('data-ta', 'sound');
-      b.setAttribute('aria-label', gk.getAttribute('aria-label')); b.title = gk.title; b.innerHTML = gk.innerHTML; kaart.firstChild.appendChild(b); } }
+      b.setAttribute('aria-label', gk.getAttribute('aria-label')); b.title = gk.title; b.innerHTML = gk.innerHTML; kaart.firstChild.appendChild(b); }
+    /* v031 (Duncan): het muzieknootje staat links; rechts een kruisje om het venster te sluiten (doet hetzelfde als Overslaan) */
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'pu-sluit'; x.setAttribute('data-geen-gloed', '');
+    x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    x.onclick = () => { if (!kaart.hidden && !kaart.classList.contains('uit')) uitlegKlaar(); }; kaart.firstChild.appendChild(x); }
   kaart.querySelector('.pu-skip').setAttribute('data-geen-gloed', '');   /* v022: Overslaan heeft geen vulling: geen gloed */
   document.body.appendChild(kaart); if (window.PZ_GELUID_TOON) PZ_GELUID_TOON();   /* v066: de geluidsknop op de kaart wisselt net als die onder de puzzel tussen muziek en effecten (pas in de pagina te vinden) */
   /* kaart op de plek van de knoppen; past hij daar niet (lage schermen), dan de compacte kaart, zodat het doolhof erboven zichtbaar blijft */
@@ -569,7 +573,7 @@
     const kl = vis.querySelector('.klik'); if (kl && st.klik && !hulp) kl.onclick = () => { if (kl.closest('.pz-kopie') && window.pzKnopDruk) pzKnopDruk(kl, 220); else { kl.classList.add('druk'); setTimeout(() => kl.classList.remove('druk'), 220); } st.klik(); };
     kaart.querySelector('.pu-titel').textContent = tx[0]; kaart.querySelector('.pu-zin').textContent = tx[1]; kaart.querySelector('.pu-toets').textContent = tx[2] || '';
     const tk = kaart.querySelector('.pu-tekst'); tk.classList.remove('pu-stap'); void tk.offsetWidth; tk.classList.add('pu-stap');
-    kaart.querySelector('.pu-skip').textContent = L.skip; kaart.querySelector('.pu-volg').textContent = II === NN - 1 ? ((hulp && window.PZ_HULP_SLUIT && PZ_HULP_SLUIT[window.PZ_TAAL || 'en']) || L.start) : L.volg;
+    kaart.querySelector('.pu-skip').textContent = L.skip; { const x = kaart.querySelector('.pu-sluit'); if (x) { const t = (window.PZ_HULP_SLUIT && PZ_HULP_SLUIT[window.PZ_TAAL || 'en']) || 'Close'; x.setAttribute('aria-label', t); x.title = t; } }   /* v031 */ kaart.querySelector('.pu-volg').textContent = II === NN - 1 ? ((hulp && window.PZ_HULP_SLUIT && PZ_HULP_SLUIT[window.PZ_TAAL || 'en']) || L.start) : L.volg;
     kaart.querySelector('.pu-skip').style.visibility = II === NN - 1 ? 'hidden' : '';
     { const tg = kaart.querySelector('.pu-terug'); tg.textContent = L.terug; tg.hidden = II === 0; }   /* v042: Back (niet bij de eerste stap) */
     kaart.querySelector('.pu-stip').innerHTML = NN > 9 || kaart.classList.contains('kort') /* v018: telefoon: teller in plaats van stippen, zo passen de knoppen op één rij */ ? `<b class="pu-tel">${II + 1} / ${NN}</b>` : (hulp ? hulpL : S).map((_, i) => `<i class="${i === II ? 'aan' : ''}"></i>`).join('');

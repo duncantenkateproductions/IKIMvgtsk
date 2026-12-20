@@ -331,3 +331,14 @@ html body #pzUitleg .pu-terug, html body #pzUitleg.kort .pu-terug { box-shadow: 
 
 /* v029: uitlegkaart 3D/2D: de knop 3D/2D en de lagenknop naast elkaar */
 #pzUitleg .pu-modus2 { display: flex; align-items: center; gap: 0; }
+
+/* v031 (Duncan): muzieknoot links, kruisje rechts (sluit de kaart); de titel houdt aan beide kanten ruimte vrij */
+#pzUitleg .pu-geluid { right: auto; left: 8px; }
+#pzUitleg.kort .pu-geluid { right: auto; left: 4px; }
+#pzUitleg .pu-sluit { position: absolute; top: 8px; right: 8px; z-index: 2; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; background: transparent !important; color: var(--hs-tekst) !important; opacity: .8; outline: none; border: 0; cursor: pointer; }
+#pzUitleg.kort .pu-sluit { top: 2px; right: 4px; }
+#pzUitleg .pu-sluit svg { width: 20px; height: 20px; display: block; }
+#pzUitleg .pu-sluit::before { content: ''; position: absolute; inset: -8px; }
+#pzUitleg .pu-sluit:focus-visible { opacity: 1; background: rgba(207, 227, 247, .16) !important; }
+@media (hover: hover) { #pzUitleg .pu-sluit:hover { opacity: 1; background: rgba(207, 227, 247, .16) !important; } }
+#pzUitleg .pu-titel, #pzUitleg.kort .pu-titel { padding-right: 42px; }
