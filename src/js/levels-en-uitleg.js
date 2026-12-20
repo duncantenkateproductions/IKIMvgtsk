@@ -640,7 +640,13 @@
     /* v028 (Duncan): het speldoolhof wordt niet opnieuw gemaakt en valt niet opnieuw: het uitlegdoolhof gaat omhoog weg en het speldoolhof (zoals je het
        liet, hulpTerug) schuift van onder terug omhoog. Daarna komen de knoppen. */
     window.PZ_NIEUW = true;   /* niet bewegen en geen stap tellen tot het doolhof staat */
-    PZ_DOOLHOF_WEG(() => { const B = document.body, g = document.getElementById('maze-game'); g.style.transition = 'none'; ruimteKaart(false); void g.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transition = ''; }));   /* recht omhoog: geen schuiven naar het midden */ B.classList.remove('uitleg'); herstelNa = h; pzLaadDoolhof(h.d);
+    /* v032 (Duncan): het uitlegdoolhof schuift naar links weg (niet omhoog: dat ging achter het logo langs) en pas daarna komt het speldoolhof terug. Eigen animatie:
+       PZ_DOOLHOF_WEG deed niets zolang PZ_WEG_AN van het wegschuiven van het speldoolhof nog stond, waardoor beide tegelijk bewogen. */
+    const doolhofLinks = klaar => { if (window.PZ_ALLE) PZ_ALLE.uit(); const els = [document.getElementById('gl3d'), document.getElementById('plan')].filter(Boolean);
+      const an = els.map(el => { const r = el.getBoundingClientRect(), dx = -Math.ceil(Math.max(r.right, 0) + 40), b0 = el.style.transform || '';
+        return el.animate([{ transform: `translate3d(0,0,0) ${b0}` }, { transform: `translate3d(${dx}px,0,0) ${b0}` }], { duration: 520, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }); });
+      document.body.classList.add('pz-doolhof-weg'); setTimeout(() => { an.forEach(a => a.cancel()); klaar(); }, 520); };
+    doolhofLinks(() => { const B = document.body, g = document.getElementById('maze-game'); g.style.transition = 'none'; ruimteKaart(false); void g.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transition = ''; }));   /* recht omhoog: geen schuiven naar het midden */ B.classList.remove('uitleg'); herstelNa = h; pzLaadDoolhof(h.d);
       if (window.PZ_VAL_TOON) PZ_VAL_TOON(); if (window.PZ_FIN_IN) PZ_FIN_IN(1);
       const weg = window.PZ_WEG_AN || []; window.PZ_WEG_AN = null; B.classList.remove('pz-doolhof-weg'); weg.forEach(x => x.a.cancel());
       const an = [document.getElementById('gl3d'), document.getElementById('plan')].filter(Boolean).map(el => { const r = el.getBoundingClientRect(), dy = Math.ceil(Math.max(innerHeight - r.top, 0) + 40), b0 = el.style.transform || '';
