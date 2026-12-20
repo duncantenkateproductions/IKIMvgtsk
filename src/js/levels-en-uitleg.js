@@ -465,11 +465,11 @@
       return { naast, mob, m, w, h, gx: Math.round(g + G / 2), l: innerWidth - g - w, t: Math.round(Math.max(Math.min(bov, innerHeight - m - h), (innerHeight - h) / 2)) }; }
     return { naast, mob, m, w, h, l: Math.round(naast ? innerWidth - m - w : (innerWidth - w) / 2), t: Math.round(naast ? Math.max(Math.min(bov, innerHeight - m - h), (innerHeight - h) / 2) : innerHeight - m - h) }; };
   const kaartIndeling = aan => { const g = document.getElementById('maze-game'), B = document.body;
-    if (!aan) { window.PZ_SCHAAL_VAST = false; wilMidden = false; if (!indelingSig) return; indelingSig = ''; window.PZ_KAART_VAK = null; B.classList.remove('pz-knoppen-weg', 'pz-kaart-naast'); g.style.removeProperty('--game-x'); window.PZ_ONDER_RUIMTE = 0; if (typeof kiesMaat === 'function') kiesMaat(); return; }
-    const p = kaartPlan(), sig = [p.naast, p.w, p.h, p.l, p.t, p.gx].join(); if (sig === indelingSig) return p; indelingSig = sig;
+    if (!aan) { window.PZ_NAAST_RECHTS = false; window.PZ_BREED_MAX = 0; window.PZ_SCHAAL_VAST = false; wilMidden = false; if (!indelingSig) return; indelingSig = ''; window.PZ_KAART_VAK = null; B.classList.remove('pz-knoppen-weg', 'pz-kaart-naast'); g.style.removeProperty('--game-x'); window.PZ_ONDER_RUIMTE = 0; if (typeof kiesMaat === 'function') kiesMaat(); return; }
+    const p = kaartPlan(), sig = [p.naast, p.w, p.h, p.l, p.t, p.gx, !!window.PZ_NAAST_RECHTS].join(); if (sig === indelingSig) return p; indelingSig = sig;
     B.classList.toggle('pz-knoppen-weg', true);   /* v028 (Duncan): tijdens elke uitleg geen navigatieknoppen (was: alleen op de telefoon) */ B.classList.toggle('pz-kaart-naast', p.naast);
-    if (p.naast) { window.PZ_KAART_VAK = { l: p.l, t: p.t, r: p.l + p.w, b: p.t + p.h }; g.style.setProperty('--game-x', (p.gx || Math.round(p.l / 2)) + 'px'); window.PZ_ONDER_RUIMTE = 0; }
-    else { window.PZ_KAART_VAK = null; g.style.removeProperty('--game-x'); const L = window.PZ_LAY; window.PZ_ONDER_RUIMTE = L ? Math.max(0, Math.round(L.C - (window.PZ_M2PX ?? 19) - (p.t - 12))) : 0; }
+    if (p.naast) { window.PZ_KAART_VAK = { l: p.l, t: p.t, r: p.l + p.w, b: p.t + p.h }; g.style.setProperty('--game-x', (window.PZ_NAAST_RECHTS ? Math.round(p.l * 0.72) : (p.gx || Math.round(p.l / 2))) + 'px'); window.PZ_ONDER_RUIMTE = 0; }   /* v037: plattegrond en 3D naast elkaar: het doolhof dichter bij de kaart */
+    else { window.PZ_KAART_VAK = null; if (window.PZ_NAAST_RECHTS) { g.style.setProperty('--game-x', Math.round(innerWidth * 0.72) + 'px'); window.PZ_BREED_MAX = Math.round(innerWidth * 0.5); } else { window.PZ_BREED_MAX = 0; g.style.removeProperty('--game-x'); } const L = window.PZ_LAY;   /* v037: telefoon, plattegrond en 3D naast elkaar: het 3D-doolhof rechts */ window.PZ_ONDER_RUIMTE = L ? Math.max(0, Math.round(L.C - (window.PZ_M2PX ?? 19) - (p.t - 12))) : 0; }
     if (typeof kiesMaat === 'function') kiesMaat(); return p; };
   /* v028 (Duncan): het uitlegdoolhof valt meteen op zijn uiteindelijke (kleinere) schaal, maar eerst in het midden; daarna schuift het naar links (kaartLinks). */
   /* De schaal komt uit de indeling met de kaart (kaartIndeling). Na het laden van het doolhof (PZ_LAAD_HAAK, de schaal hoort bij zijn maat) houdt
@@ -569,7 +569,9 @@
   /* v007: mini-knoppen op schaal van de echte: zelfde verhouding tussenruimte/knop en hoekradius/knop (30 px = één echte pijlknop) */
   const miniMaat = () => { const b = document.getElementById('dir0'), B = b && b.offsetWidth, G = window.PZ_SNAP_INFO && PZ_SNAP_INFO.G; if (!B || !(G >= 0)) return;
     const k = 30 / B; kaart.style.setProperty('--pu-gap', (G * k).toFixed(2) + 'px'); kaart.style.setProperty('--pu-r', ((parseFloat(getComputedStyle(b).borderTopLeftRadius) || 0) * k).toFixed(2) + 'px'); };
-  const toonStap = () => { miniMaat(); const L = T(), S = STAPPEN[uitlegSoort], st = S[uitlegStap], NN = hulp ? hulpL.length : S.length, II = hulp ? hulpI : uitlegStap; naastZet(!hulp && !!st.naast); const tx = (uitlegSoort === 'basis' ? L.b : uitlegSoort === 'cil' ? L.c : uitlegSoort === 'blok' ? L.k : uitlegSoort === 'knop' ? L.q : L.e)[uitlegStap];
+  const toonStap = () => { miniMaat(); const L = T(), S = STAPPEN[uitlegSoort], st = S[uitlegStap], NN = hulp ? hulpL.length : S.length, II = hulp ? hulpI : uitlegStap;
+    { const wil = !hulp && !!st.naast; if (wil !== !!window.PZ_NAAST_RECHTS) { window.PZ_NAAST_RECHTS = wil; if (!kaart.hidden) { kaartIndeling(true); if (window.PZ_NAAST_VERS) PZ_NAAST_VERS(); } } }   /* v037 (Duncan): plattegrond en 3D-doolhof staan naast elkaar (telefoon: doolhof rechts; desktop: doolhof dichter bij de kaart) */
+    naastZet(!hulp && !!st.naast); const tx = (uitlegSoort === 'basis' ? L.b : uitlegSoort === 'cil' ? L.c : uitlegSoort === 'blok' ? L.k : uitlegSoort === 'knop' ? L.q : L.e)[uitlegStap];
     const vis = kaart.querySelector('.pu-vis'); vis.innerHTML = VIS[st.vis](); visZoom(vis);
     const kl = vis.querySelector('.klik'); if (kl && st.klik && !hulp) kl.onclick = () => { if (kl.closest('.pz-kopie') && window.pzKnopDruk) pzKnopDruk(kl, 220); else { kl.classList.add('druk'); setTimeout(() => kl.classList.remove('druk'), 220); } st.klik(); };
     kaart.querySelector('.pu-titel').textContent = tx[0]; kaart.querySelector('.pu-zin').textContent = tx[1]; kaart.querySelector('.pu-toets').textContent = tx[2] || '';
