@@ -342,3 +342,9 @@ html body #pzUitleg .pu-terug, html body #pzUitleg.kort .pu-terug { box-shadow: 
 #pzUitleg .pu-sluit:focus-visible { opacity: 1; background: rgba(207, 227, 247, .16) !important; }
 @media (hover: hover) { #pzUitleg .pu-sluit:hover { opacity: 1; background: rgba(207, 227, 247, .16) !important; } }
 #pzUitleg .pu-titel, #pzUitleg.kort .pu-titel { padding-right: 42px; }
+
+/* v034 (Duncan): de uitlegkaart schuift van rechts in en naar rechts weer weg */
+@keyframes puIn { from { transform: translateX(calc(100vw + 40px)); } to { transform: none; } }
+@keyframes puUit { to { transform: translateX(calc(100vw + 40px)); } }
+#pzUitleg.in .pu-kaart { animation: puIn .6s cubic-bezier(.2, .8, .25, 1) both; }
+#pzUitleg.uit .pu-kaart { animation: puUit .42s cubic-bezier(.55, 0, .9, .4) both; }

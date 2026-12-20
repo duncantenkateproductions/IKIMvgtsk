@@ -903,6 +903,12 @@ html body #pzUitleg .pu-terug, html body #pzUitleg.kort .pu-terug { box-shadow: 
 #pzUitleg .pu-sluit:focus-visible { opacity: 1; background: rgba(207, 227, 247, .16) !important; }
 @media (hover: hover) { #pzUitleg .pu-sluit:hover { opacity: 1; background: rgba(207, 227, 247, .16) !important; } }
 #pzUitleg .pu-titel, #pzUitleg.kort .pu-titel { padding-right: 42px; }
+
+/* v034 (Duncan): de uitlegkaart schuift van rechts in en naar rechts weer weg */
+@keyframes puIn { from { transform: translateX(calc(100vw + 40px)); } to { transform: none; } }
+@keyframes puUit { to { transform: translateX(calc(100vw + 40px)); } }
+#pzUitleg.in .pu-kaart { animation: puIn .6s cubic-bezier(.2, .8, .25, 1) both; }
+#pzUitleg.uit .pu-kaart { animation: puUit .42s cubic-bezier(.55, 0, .9, .4) both; }
 /* plattegrond: eenrichting en draaivakken */
 #plan .pz-een-chev, #pzAlle .pz-een-chev { animation: pzEenLoop .9s linear infinite; }
 @keyframes pzEenLoop { from { transform: translateX(calc(-1 * var(--per))); } to { transform: translateX(0); } }
@@ -7871,7 +7877,12 @@ window.PZ_DOOLHOF_WEG = klaar => { if (window.PZ_ALLE) PZ_ALLE.uit(); const B = 
           intro.style.opacity = '0';
           const af = () => { bezig = false; window.PZ_NIEUW = false; if (opties.geland) opties.geland(); if (klaar) klaar(); if (wachtrij) { const w = wachtrij; wachtrij = null; overgang(...w); } };
           const twee = st.classList.contains('mode-2d');
-          if (!twee && window.PZ_VAL_GEHEEL) {
+          if (!twee && window.PZ_VAL_GEHEEL && opties.samen) {   /* v101 (Duncan): opties.samen = doolhof, bal en finish vallen tegelijk (niet na elkaar) */
+            if (window.pzSpiegelLift) pzSpiegelLift(1e5);
+            let rest = 2; const k = () => { if (--rest === 0) af(); };
+            if (opties.knoppenIn) PZ_KNOPPEN_IN(); PZ_VAL_GEHEEL(k); pzBalVal(k); if (window.PZ_FIN_IN) PZ_FIN_IN();
+            requestAnimationFrame(() => requestAnimationFrame(() => omhoog.forEach(a => a.cancel())));
+          } else if (!twee && window.PZ_VAL_GEHEEL) {
             if (window.pzSpiegelLift) pzSpiegelLift(1e5);
             PZ_VAL_GEHEEL(() => { if (opties.knoppenIn) PZ_KNOPPEN_IN();   /* v020: doolhof staat: knoppen schuiven in terwijl de bal valt */
               pzBalVal(() => { if (window.PZ_FIN_IN) PZ_FIN_IN(); af(); }); });   // zoals Nieuw: bal geland = speelbaar, finish schuift nog in
@@ -8654,7 +8665,7 @@ function pzAlleLagen(opt = {}) {
   const uitlegKlaar = () => { if (hulp) { hulpDicht(); return; }   /* v002: How to play sluiten; v028: terug naar het spel (hulpDicht) */
     stopDemo(); naastZet(false); kaart.classList.remove('in'); kaart.classList.add('uit'); terugNaarStart();
     stand.gezien[uitlegSoort] = 1; bewaar(); window.PZ_UITLEG_STAP = null;
-    setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 380);
+    setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 430);
     const f = naUitleg; naUitleg = null;
     if (f && document.body.classList.contains('uitleg') && document.getElementById('gl3d') && !(window.PZ_BEZIG && PZ_BEZIG())) doolhofLinks(f);   /* v033 (Duncan): ook na de eerste uitleg schuift het uitlegdoolhof naar links weg */
     else if (f) f(); };
@@ -8702,12 +8713,12 @@ function pzAlleLagen(opt = {}) {
     hulpTerug = standNu(); window.PZ_HULP_OPEN = true; verbergLvl(); B.classList.add('uitleg');   /* uitleg: de speeltijd en de stappen staan stil */
     const later = !kaartPlan().mob && kaartPlan().naast;
     const verder = () => doolhofOmlaag(() => overgang(() => { if (later) kaartMidden(); else ruimteKaart(true); return { ...BAK[hulpL[0][0]] }; }, null,
-      { knoppenIn: false, geland: () => { if (!hulp) return; toonLvl(T().uitleg, '', '');
+      { knoppenIn: false, samen: true, geland: () => { if (!hulp) return; toonLvl(T().uitleg, '', '');   /* v034: tijdens het spel vallen doolhof, bal en finish tegelijk */
         const kaartOpen = () => { if (hulp) startKaart(uitlegSoort, null); };
         if (later) setTimeout(() => { if (!hulp) return; kaartLinks(); setTimeout(kaartOpen, 750); }, 400); else kaartOpen(); } }));
     knoppenBlok(true, verder); return true; };
   const hulpDicht = () => { if (!window.PZ_HULP_OPEN || (window.PZ_BEZIG && PZ_BEZIG())) return; hulp = false; window.PZ_HULP_OPEN = false; stopDemo(); naastZet(false);
-    kaart.classList.remove('in'); kaart.classList.add('uit'); window.PZ_UITLEG_STAP = null; setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 380); verbergLvl();
+    kaart.classList.remove('in'); kaart.classList.add('uit'); window.PZ_UITLEG_STAP = null; setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 430); verbergLvl();
     const h = hulpTerug; hulpTerug = null; if (!h || !h.d) { kaartIndeling(false); document.body.classList.remove('uitleg'); return; }
     /* v028 (Duncan): het speldoolhof wordt niet opnieuw gemaakt en valt niet opnieuw: het uitlegdoolhof gaat omhoog weg en het speldoolhof (zoals je het
        liet, hulpTerug) schuift van onder terug omhoog. Daarna komen de knoppen. */

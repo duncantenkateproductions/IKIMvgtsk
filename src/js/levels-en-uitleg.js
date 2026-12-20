@@ -590,7 +590,7 @@
   const uitlegKlaar = () => { if (hulp) { hulpDicht(); return; }   /* v002: How to play sluiten; v028: terug naar het spel (hulpDicht) */
     stopDemo(); naastZet(false); kaart.classList.remove('in'); kaart.classList.add('uit'); terugNaarStart();
     stand.gezien[uitlegSoort] = 1; bewaar(); window.PZ_UITLEG_STAP = null;
-    setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 380);
+    setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 430);
     const f = naUitleg; naUitleg = null;
     if (f && document.body.classList.contains('uitleg') && document.getElementById('gl3d') && !(window.PZ_BEZIG && PZ_BEZIG())) doolhofLinks(f);   /* v033 (Duncan): ook na de eerste uitleg schuift het uitlegdoolhof naar links weg */
     else if (f) f(); };
@@ -638,12 +638,12 @@
     hulpTerug = standNu(); window.PZ_HULP_OPEN = true; verbergLvl(); B.classList.add('uitleg');   /* uitleg: de speeltijd en de stappen staan stil */
     const later = !kaartPlan().mob && kaartPlan().naast;
     const verder = () => doolhofOmlaag(() => overgang(() => { if (later) kaartMidden(); else ruimteKaart(true); return { ...BAK[hulpL[0][0]] }; }, null,
-      { knoppenIn: false, geland: () => { if (!hulp) return; toonLvl(T().uitleg, '', '');
+      { knoppenIn: false, samen: true, geland: () => { if (!hulp) return; toonLvl(T().uitleg, '', '');   /* v034: tijdens het spel vallen doolhof, bal en finish tegelijk */
         const kaartOpen = () => { if (hulp) startKaart(uitlegSoort, null); };
         if (later) setTimeout(() => { if (!hulp) return; kaartLinks(); setTimeout(kaartOpen, 750); }, 400); else kaartOpen(); } }));
     knoppenBlok(true, verder); return true; };
   const hulpDicht = () => { if (!window.PZ_HULP_OPEN || (window.PZ_BEZIG && PZ_BEZIG())) return; hulp = false; window.PZ_HULP_OPEN = false; stopDemo(); naastZet(false);
-    kaart.classList.remove('in'); kaart.classList.add('uit'); window.PZ_UITLEG_STAP = null; setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 380); verbergLvl();
+    kaart.classList.remove('in'); kaart.classList.add('uit'); window.PZ_UITLEG_STAP = null; setTimeout(() => { kaart.hidden = true; kaart.classList.remove('uit'); }, 430); verbergLvl();
     const h = hulpTerug; hulpTerug = null; if (!h || !h.d) { kaartIndeling(false); document.body.classList.remove('uitleg'); return; }
     /* v028 (Duncan): het speldoolhof wordt niet opnieuw gemaakt en valt niet opnieuw: het uitlegdoolhof gaat omhoog weg en het speldoolhof (zoals je het
        liet, hulpTerug) schuift van onder terug omhoog. Daarna komen de knoppen. */
