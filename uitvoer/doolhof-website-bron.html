@@ -8495,6 +8495,7 @@ function pzAlleLagen(opt = {}) {
     const x = document.createElement('button'); x.type = 'button'; x.className = 'pu-sluit'; x.setAttribute('data-geen-gloed', '');
     x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
     x.onclick = () => { if (!kaart.hidden && !kaart.classList.contains('uit')) uitlegKlaar(); }; kaart.firstChild.appendChild(x); }
+  kaart.querySelector('.pu-terug').setAttribute('data-geen-gloed', '');   /* v036 (Duncan): Back heeft ook geen vulling: geen gloed */
   kaart.querySelector('.pu-skip').setAttribute('data-geen-gloed', '');   /* v022: Overslaan heeft geen vulling: geen gloed */
   document.body.appendChild(kaart); if (window.PZ_GELUID_TOON) PZ_GELUID_TOON();   /* v066: de geluidsknop op de kaart wisselt net als die onder de puzzel tussen muziek en effecten (pas in de pagina te vinden) */
   /* kaart op de plek van de knoppen; past hij daar niet (lage schermen), dan de compacte kaart, zodat het doolhof erboven zichtbaar blijft */
