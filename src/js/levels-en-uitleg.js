@@ -638,7 +638,7 @@
     hulpTerug = standNu(); window.PZ_HULP_OPEN = true; verbergLvl(); B.classList.add('uitleg');   /* uitleg: de speeltijd en de stappen staan stil */
     const later = !kaartPlan().mob && kaartPlan().naast;
     const verder = () => doolhofOmlaag(() => overgang(() => { if (later) kaartMidden(); else ruimteKaart(true); return { ...BAK[hulpL[0][0]] }; }, null,
-      { knoppenIn: false, samen: true, geland: () => { if (!hulp) return; toonLvl(T().uitleg, '', '');   /* v034: tijdens het spel vallen doolhof, bal en finish tegelijk */
+      { knoppenIn: false, samen: true, stil: true, geland: () => { if (!hulp) return; toonLvl(T().uitleg, '', '');   /* v034: tijdens het spel vallen doolhof, bal en finish tegelijk */
         const kaartOpen = () => { if (hulp) startKaart(uitlegSoort, null); };
         if (later) setTimeout(() => { if (!hulp) return; kaartLinks(); setTimeout(kaartOpen, 750); }, 400); else kaartOpen(); } }));
     knoppenBlok(true, verder); return true; };

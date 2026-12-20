@@ -7864,7 +7864,7 @@ window.PZ_DOOLHOF_WEG = klaar => { if (window.PZ_ALLE) PZ_ALLE.uit(); const B = 
     if (weg) weg.forEach(x => x.a.cancel());
     if (opties.bijStart) opties.bijStart();
     setTimeout(() => {
-      intro.style.transition = 'opacity .25s'; intro.style.opacity = '1';
+      if (!opties.stil) { intro.style.transition = 'opacity .25s'; intro.style.opacity = '1'; }   /* v102: opties.stil = geen laadtekst (bv. de instructies tijdens het spel) */
       const t0 = performance.now();
       setTimeout(() => {   // eerst de laadtekst laten verschijnen, dan rekenen (de puntjes lopen door: compositor)
         if (window.PZ_SPIN) window.PZ_SPIN = false; if (window.PZ_DRAAI_NUL) PZ_DRAAI_NUL();
@@ -8713,7 +8713,7 @@ function pzAlleLagen(opt = {}) {
     hulpTerug = standNu(); window.PZ_HULP_OPEN = true; verbergLvl(); B.classList.add('uitleg');   /* uitleg: de speeltijd en de stappen staan stil */
     const later = !kaartPlan().mob && kaartPlan().naast;
     const verder = () => doolhofOmlaag(() => overgang(() => { if (later) kaartMidden(); else ruimteKaart(true); return { ...BAK[hulpL[0][0]] }; }, null,
-      { knoppenIn: false, samen: true, geland: () => { if (!hulp) return; toonLvl(T().uitleg, '', '');   /* v034: tijdens het spel vallen doolhof, bal en finish tegelijk */
+      { knoppenIn: false, samen: true, stil: true, geland: () => { if (!hulp) return; toonLvl(T().uitleg, '', '');   /* v034: tijdens het spel vallen doolhof, bal en finish tegelijk */
         const kaartOpen = () => { if (hulp) startKaart(uitlegSoort, null); };
         if (later) setTimeout(() => { if (!hulp) return; kaartLinks(); setTimeout(kaartOpen, 750); }, 400); else kaartOpen(); } }));
     knoppenBlok(true, verder); return true; };
