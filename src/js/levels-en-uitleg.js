@@ -572,8 +572,16 @@
     const k = 30 / B; kaart.style.setProperty('--pu-gap', (G * k).toFixed(2) + 'px'); kaart.style.setProperty('--pu-r', ((parseFloat(getComputedStyle(b).borderTopLeftRadius) || 0) * k).toFixed(2) + 'px'); };
   /* v038 (Duncan): plattegrond en 3D-doolhof bij de uitleg 'witte pijltjes': desktop onder elkaar (het doolhof schaalt en gaat omhoog, dan verschijnt de
      plattegrond eronder); telefoon naast elkaar (het doolhof gaat naar rechts, dan verschijnt de plattegrond links). Bij de volgende stap omgekeerd. */
+  const isoDoos = () => { const g = document.getElementById('maze-game'); if (!g || !passages) return null; const r = g.getBoundingClientRect(), w = parseFloat(g.style.getPropertyValue('--stage-size')) || 0;
+    return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w }; };   /* v039: middelpunt van het spel en maat van het doolhof (--stage-size) */
   let naastWil = false, naastT = 0;
-  const naastLay = wil => { const p = kaartPlan(); window.PZ_NAAST_ONDER = wil && !!p.naast && !p.mob; window.PZ_NAAST_RECHTS = wil && !window.PZ_NAAST_ONDER; if (!kaart.hidden) kaartIndeling(true); };
+  const naastLay = wil => { const p = kaartPlan(); window.PZ_NAAST_ONDER = wil && !!p.naast && !p.mob; window.PZ_NAAST_RECHTS = wil && !window.PZ_NAAST_ONDER; if (kaart.hidden) return;
+    /* v039 (Duncan): het doolhof schuift en schaalt met een beweging naar zijn nieuwe plek (FLIP: de nieuwe indeling meteen, het beeld animeert van de oude plek en maat) */
+    const g = document.getElementById('maze-game'), b0 = isoDoos(); g.style.transition = 'none'; kaartIndeling(true); void g.offsetWidth; const b1 = isoDoos(); requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transition = ''; }));
+    if (!b0 || !b1 || b1.w < 1 || b0.w < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const k = b0.w / b1.w, tx = b0.cx - b1.cx, ty = b0.cy - b1.cy;   /* schalen om het nieuwe middelpunt, verschuiven naar het oude */
+    if (Math.abs(k - 1) < .01 && Math.abs(tx) < 1 && Math.abs(ty) < 1) return;
+    g.animate([{ translate: `${tx}px ${ty}px`, scale: String(k) }, { translate: '0px 0px', scale: '1' }], { duration: 750, easing: 'cubic-bezier(.4,0,.2,1)' }); };
   const naastVolg = wil => { if (wil === naastWil) return; naastWil = wil; clearTimeout(naastT);
     if (wil) { naastLay(true); naastT = setTimeout(() => { if (naastWil) naastZet(true); }, 900); }
     else { naastZet(false); naastT = setTimeout(() => { if (!naastWil) naastLay(false); }, 350); } };
