@@ -328,3 +328,6 @@ html body #pzUitleg .pu-skip:active { color: var(--hs-mag) !important; opacity: 
 #pzUitleg .pu-kaart, #pzUitleg.kort .pu-kaart { border-width: var(--pz-rand); border-radius: calc(max(var(--knop-r, 8px), 4px) + var(--pz-rand)); }   /* v026/v027: min. 4 px binnen; de kaart: de BINNENradius = de buitenradius van een knop (Duncan) */
 html body #pzUitleg .pu-terug, html body #pzUitleg.kort .pu-terug { box-shadow: none !important; border: var(--pz-rand) solid var(--hs-tekst); border-radius: var(--pz-r-buiten); padding: 0 calc(var(--k-tekst-m, 12px) - var(--pz-rand)); }
 @media (hover: hover) { html body #pzUitleg .pu-terug:hover { box-shadow: none !important; border-color: var(--hs-accent); } }
+
+/* v029: uitlegkaart 3D/2D: de knop 3D/2D en de lagenknop naast elkaar */
+#pzUitleg .pu-modus2 { display: flex; align-items: center; gap: 0; }
