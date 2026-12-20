@@ -6876,8 +6876,8 @@ class GameSynthProcessor extends AudioWorkletProcessor {
   }
 
   arm(data) {
-    this.slaapt = false;   // v093
     this.silence();
+    this.slaapt = false;   /* v094: NA silence(), want silence() zet slaapt aan; eerst stond dit ervoor en bleef de engine voor altijd stil */
     this.ended = false;
     this.step = -1;
     this.queue = data.notes || [];
