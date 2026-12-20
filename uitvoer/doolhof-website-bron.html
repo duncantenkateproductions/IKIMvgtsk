@@ -7896,9 +7896,12 @@ function pzAlleLagen(opt = {}) {
   const alle = document.createElementNS(NSV, 'svg'); alle.id = 'pzAlle'; alle.setAttribute('aria-hidden', 'true'); document.body.appendChild(alle);
   let lagenAan = false;
   const twee = () => document.getElementById('stage').classList.contains('mode-2d');
-  /* v098: drie platte ruiten boven elkaar; v = welke zwart zijn (0 boven, 1 midden, 2 onder) */
-  const LAGEN_SVG = v => '<svg class="lagen-i" viewBox="0 0 24 24" aria-hidden="true">' + [5, 12, 19].map((y, i) => { const d = `M12 ${y - 2.7} 21 ${y} 12 ${y + 2.7} 3 ${y}Z`;
-    return v.includes(i) ? `<path d="${d}" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>` : `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`; }).join('') + '</svg>';
+  /* v098: het pictogram van vroeger (ruit boven, twee hoeken eronder); v = welke delen zwart zijn (0 boven, 1 midden, 2 onder).
+     v099 (Duncan): dezelfde vorm als eerst; de andere delen staan lichter (doorzichtig). Alle lagen: alles zwart = het oude pictogram. */
+  const LAGEN_SVG = v => { const o = i => v.includes(i) ? '' : ' opacity=".28"';
+    return '<svg class="lagen-i" viewBox="0 0 24 24" aria-hidden="true">' + `<path d="M12 3 21 8 12 13 3 8Z" fill="currentColor"${o(0)}/>` +
+      `<path d="M4.5 12 12 16.2 19.5 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"${o(1)}/>` +
+      `<path d="M4.5 16 12 20.2 19.5 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"${o(2)}/></svg>`; };
   const lagenVorm = () => lagenAan ? [0, 1, 2] : !passages || !pos ? [0] : pos[2] >= N - 1 ? [0] : pos[2] <= 0 ? [2] : [1];   // bovenste laag = hoogste z
   const lagenKnopTekst = () => { const t = lagenAan ? T().lagen1 : T().lagen, v = lagenVorm(), sl = t + '|' + v.join(); if (lagenKnop.dataset.pzt !== sl || !lagenKnop.firstChild) { lagenKnop.dataset.pzt = sl;   /* v050: NIET data-t: de taalfunctie (motor-3d.js) wist alles met data-t en zet er een vertaling in: leeg blokje */
     lagenKnop.innerHTML = LAGEN_SVG(v); lagenKnop.setAttribute('aria-label', t); lagenKnop.title = t; } };   /* v098: alleen het pictogram; de tekst als label */
