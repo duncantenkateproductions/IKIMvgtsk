@@ -458,20 +458,56 @@
   const kaartPlan = () => { const mob = !!window.PZ_MOB, m = mob ? (window.PZ_RAND || 12) : 24, naast = mob ? innerWidth > innerHeight : innerWidth >= 900;
     kaart.classList.toggle('kort', mob); kaart.classList.toggle('naast', naast);
     const w = Math.round(naast ? (mob ? Math.min(340, innerWidth * .42) : Math.max(380, Math.min(600 * kaartF(), innerWidth - (document.querySelector('.maze-controls') || {}).offsetWidth - 48 || 600)) /* v020 (Duncan): desktop: een vaste breedte van 600 px (alleen smaller als het venster te smal is) */) : Math.min(520, innerWidth - 2 * m));
-    kaart.style.width = w + 'px'; const h = vasteH() || 180, lv = document.getElementById('pzStap'), bov = lv ? lv.offsetTop + lv.offsetHeight + 8 : m;
+    /* v044 (Duncan): desktop, plattegrond naast het 3D-doolhof: de kaart houdt zijn volle breedte tot ook de twee onder elkaar (minimaal 150 px breed) niet meer passen; pas dan wordt de kaart smaller (niet onder 380) */
+    const wN = naast && !mob && window.PZ_NAAST_WIL ? Math.max(380, Math.min(Math.round(600 * kaartF()), innerWidth - 72 - 150)) : 0, wK = wN || w;
+    kaart.style.width = wK + 'px'; if (wN) return { naast, mob, m, w: wN, h: vasteH() || 180, gx: Math.round((innerWidth - wN - 24) / 2), l: innerWidth - 24 - wN, t: Math.round(Math.max(Math.min((document.getElementById('pzStap') ? document.getElementById('pzStap').offsetTop + document.getElementById('pzStap').offsetHeight + 8 : m), innerHeight - m - (vasteH() || 180)), (innerHeight - (vasteH() || 180)) / 2)) };
+    const h = vasteH() || 180, lv = document.getElementById('pzStap'), bov = lv ? lv.offsetTop + lv.offsetHeight + 8 : m;
     /* v019 (Duncan): desktop: de kaart staat horizontaal in het midden tussen het doolhof met zijn knoppen en de rechterrand van het venster: drie gelijke
        ruimtes g (links van het doolhof, tussen doolhof en kaart, rechts van de kaart). G = de breedte van het doolhof (volle raster) of van de knoppen. */
     if (naast && !mob) { const mc = document.querySelector('.maze-controls'), G = (mc ? mc.offsetWidth : 300) + 2 * Math.ceil(0.4 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kc')) || 0)) /* v027 (Duncan): plus de schuine pijlen in 3D (ca. 0,4 cel aan elke kant), zodat ze nooit tegen de schermrand komen en niet apart hoeven te verschuiven: dan bewegen alle knoppen samen terug */ /* v021: de kaart gaat voor: G = de knoppenbalk; het doolhof past zich aan de ruimte aan (basismodel, PZ_VRIJ) en wordt in een smal venster kleiner, de kaart niet smaller */, g = Math.max(16, Math.round((innerWidth - G - w) / 3));
       return { naast, mob, m, w, h, gx: Math.round(g + G / 2), l: innerWidth - g - w, t: Math.round(Math.max(Math.min(bov, innerHeight - m - h), (innerHeight - h) / 2)) }; }
     return { naast, mob, m, w, h, l: Math.round(naast ? innerWidth - m - w : (innerWidth - w) / 2), t: Math.round(naast ? Math.max(Math.min(bov, innerHeight - m - h), (innerHeight - h) / 2) : innerHeight - m - h) }; };
   const kaartIndeling = aan => { const g = document.getElementById('maze-game'), B = document.body;
-    if (!aan) { window.PZ_NAAST_RECHTS = window.PZ_NAAST_ONDER = false; naastWil = false; window.PZ_BREED_MAX = 0; g.style.removeProperty('--game-y'); window.PZ_SCHAAL_VAST = false; wilMidden = false; if (!indelingSig) return; indelingSig = ''; window.PZ_KAART_VAK = null; B.classList.remove('pz-knoppen-weg', 'pz-kaart-naast'); g.style.removeProperty('--game-x'); window.PZ_ONDER_RUIMTE = 0; if (typeof kiesMaat === 'function') kiesMaat(); return; }
-    const p = kaartPlan(), sig = [p.naast, p.w, p.h, p.l, p.t, p.gx, !!window.PZ_NAAST_RECHTS, !!window.PZ_NAAST_ONDER].join(); if (sig === indelingSig) return p; indelingSig = sig;
+    if (!aan) { window.PZ_NAAST_RECHTS = window.PZ_NAAST_ONDER = window.PZ_NAAST_WIL = false; window.PZ_MARGE_UIT = false; g.style.translate = ''; window.PZ_NAAST_KANT = ''; window.PZ_GRID_MAX = null; naastWil = false; window.PZ_BREED_MAX = 0; g.style.removeProperty('--game-y'); window.PZ_SCHAAL_VAST = false; wilMidden = false; if (!indelingSig) return; indelingSig = ''; window.PZ_KAART_VAK = null; B.classList.remove('pz-knoppen-weg', 'pz-kaart-naast'); g.style.removeProperty('--game-x'); window.PZ_ONDER_RUIMTE = 0; if (typeof kiesMaat === 'function') kiesMaat(); return; }
+    const p = kaartPlan(), sig = [p.naast, p.w, p.h, p.l, p.t, p.gx, !!window.PZ_NAAST_RECHTS, !!window.PZ_NAAST_ONDER, !!window.PZ_NAAST_WIL, innerWidth, innerHeight].join(); if (sig === indelingSig) return p; indelingSig = sig;
     B.classList.toggle('pz-knoppen-weg', true);   /* v028 (Duncan): tijdens elke uitleg geen navigatieknoppen (was: alleen op de telefoon) */ B.classList.toggle('pz-kaart-naast', p.naast);
     if (p.naast) { window.PZ_KAART_VAK = { l: p.l, t: p.t, r: p.l + p.w, b: p.t + p.h }; g.style.setProperty('--game-x', (p.gx || Math.round(p.l / 2)) + 'px'); window.PZ_ONDER_RUIMTE = 0;
       if (window.PZ_NAAST_ONDER) { g.style.setProperty('--game-y', '35%'); window.PZ_BREED_MAX = Math.round(Math.min(innerHeight * 0.4, p.l - 40)); } else { g.style.removeProperty('--game-y'); window.PZ_BREED_MAX = 0; } }   /* v038: desktop: het doolhof kleiner en omhoog, de plattegrond eronder */   /* v037: plattegrond en 3D naast elkaar: het doolhof dichter bij de kaart */
     else { window.PZ_KAART_VAK = null; if (window.PZ_NAAST_RECHTS) { g.style.setProperty('--game-x', Math.round(innerWidth * 0.72) + 'px'); window.PZ_BREED_MAX = Math.round(innerWidth * 0.5); } else { window.PZ_BREED_MAX = 0; g.style.removeProperty('--game-x'); } const L = window.PZ_LAY;   /* v037: telefoon, plattegrond en 3D naast elkaar: het 3D-doolhof rechts */ window.PZ_ONDER_RUIMTE = L ? Math.max(0, Math.round(L.C - (window.PZ_M2PX ?? 19) - (p.t - 12))) : 0; }
-    if (typeof kiesMaat === 'function') kiesMaat(); return p; };
+    if (!window.PZ_NAAST_WIL) { window.PZ_NAAST_KANT = ''; window.PZ_GRID_MAX = null; g.style.translate = ''; }
+    if (typeof kiesMaat === 'function') kiesMaat(); if (window.PZ_NAAST_WIL) naastPlek(p, g); return p; };
+  /* v041 (Duncan): plattegrond en 3D-doolhof naast elkaar (ook op desktop; pas onder elkaar als het venster te smal is), allebei precies even groot:
+     de buitenmaat van het volle 3D-raster in de vaste draaihoek, zonder spiegeling (PZ_GRID_U, basismodel v105). PZ_GRID_MAX begrenst die maat,
+     PZ_NAAST_KANT zet de plattegrond links of onder het raster. naastOff = waar het midden van het raster ligt t.o.v. het midden van het spel (in U). */
+  let naastOff = null, naastNat = 0;
+  const gridDoos = () => { if (!passages || typeof PZ_ISO_KLIENT !== 'function') return null; const c = N - 1, zl = -PZ_OFS - 6, zh = 14 * N - PZ_OFS - 6; let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
+    for (const x of [-0.5, c + 0.5]) for (const y of [-0.5, c + 0.5]) for (const z of [zl, zh]) { const q = PZ_ISO_KLIENT(x, y, z); l = Math.min(l, q[0]); r = Math.max(r, q[0]); t = Math.min(t, q[1]); b = Math.max(b, q[1]); }
+    return r - l > 1 ? { l, r, t, b, cx: (l + r) / 2, cy: (t + b) / 2 } : null; };
+  const naastMeet = () => { const d = gridDoos(), g = document.getElementById('maze-game'); if (!d || !g || !(window.PZ_S > 0)) return; const r = g.getBoundingClientRect(), f = (devicePixelRatio || 1) / PZ_S;
+    naastNat = d.r - d.l; naastOff = { x: (d.cx - (r.left + r.width / 2)) * f, y: (d.cy - (r.top + r.height / 2)) * f }; };
+  let naastBezig = false;
+  /* v043: elke keer dat het basismodel de maat opnieuw kiest (kiesMaat, ook later vanzelf), hoort de plek daar meteen bij: anders verspringt het doolhof achteraf */
+  if (typeof kiesMaat === 'function') { const k0 = kiesMaat; kiesMaat = function () { const r = k0.apply(this, arguments); if (window.PZ_NAAST_WIL && !naastBezig && !kaart.hidden) { try { naastPlek(kaartPlan(), document.getElementById('maze-game')); } catch (e) { console.warn(e); } } return r; }; }
+  const naastPlek = (p, g) => { if (typeof PZ_GRID_U !== 'function' || naastBezig) return; naastBezig = true; try { naastPlek2(p, g); } finally { naastBezig = false; } };
+  const naastPlek2 = (p, g) => { const dpr = devicePixelRatio || 1, gap = 24, G = PZ_GRID_U(), rho = G.h / G.w;
+    const lv = document.getElementById('pzStap'), boven = lv ? lv.getBoundingClientRect().bottom + 16 : 90;
+    const A = p.mob ? { l: 12, r: innerWidth - 12, t: boven, b: p.t - 16 } : { l: 24, r: (p.naast ? p.l : innerWidth) - 24, t: boven, b: p.naast ? innerHeight - 24 : p.t - 16 };
+    if (p.naast && !p.mob) { const cK = p.t + p.h / 2, hf = Math.max(100, Math.min(cK - A.t, A.b - cK)); A.t = cK - hf; A.b = cK + hf; }   /* v042 (Duncan): desktop: het midden van doolhof en plattegrond op het verticale midden van de kaart */
+    const Aw = A.r - A.l, Ah = A.b - A.t;
+    const nat = naastNat > 60 ? naastNat : 1e9, sZij = Math.min((Aw - gap) / 2, Ah / rho, nat), sOnder = Math.min(Aw, (Ah - gap) / 2 / rho, nat),   /* nat: niet groter dan het doolhof zonder plattegrond */ kant = p.mob || sZij >= 160 || sZij >= sOnder ? 'links' : 'onder', w = Math.max(60, kant === 'links' ? sZij : sOnder);
+    window.PZ_NAAST_KANT = kant; window.PZ_NAAST_GAT = gap; window.PZ_GRID_MAX = { w: Math.floor(w), h: Math.floor(w * rho) };
+    const zet = S0 => { const w1 = G.w * S0 / dpr, h1 = G.h * S0 / dpr, o = naastOff || { x: 0, y: 0 }, ox = o.x * S0 / dpr, oy = o.y * S0 / dpr;
+      const cx = kant === 'links' ? A.l + (Aw - (2 * w1 + gap)) / 2 + w1 + gap + w1 / 2 : A.l + Aw / 2, cy = kant === 'links' ? A.t + Ah / 2 : A.t + (Ah - (2 * h1 + gap)) / 2 + h1 / 2;
+      g.style.setProperty('--game-x', Math.round(cx - ox) + 'px'); if (!p.mob) g.style.setProperty('--game-y', ((cy - oy) / innerHeight * 100).toFixed(3) + '%'); zet.doel = { cx, cy }; };
+    /* v043 (Duncan: bij verschalen sprong alles): de plek in één keer goed. De overgang van links/boven staat uit tijdens het meten (anders wordt
+       halverwege het schuiven gemeten), en op desktop hangt het spel aan zijn bovenkant (translate 0 50% heft de -50% op): een hoogte die later
+       nog verandert (knoppen weg) verschuift het doolhof dan niet meer. */
+    const tr0 = g.style.transition, sg = document.getElementById('stage'), ts0 = sg ? sg.style.transition : ''; g.style.transition = 'none'; if (sg) sg.style.transition = 'none';   /* ook #stage schuift 0,8 s (transform): tijdens het meten meteen op zijn eindplek */ void g.offsetWidth;
+    zet(Math.floor(w) * dpr / G.w); kiesMaat(); zet(PZ_S);
+    if (typeof PZ_TEKEN_NU === 'function') for (let i = 0; i < 8; i++) { void g.offsetWidth; kiesMaat(); void g.offsetWidth; if (window.PZ_PLAATS) PZ_PLAATS();   /* --st-ty (kwam anders tot 250 ms later) */ void g.offsetWidth; PZ_TEKEN_NU(); const d = gridDoos(); if (!d) break;   /* meten en bijstellen: het raster precies op het doel (de kaart); vaste verschuivingen van het spel tellen zo mee */
+      const ex = zet.doel.cx - d.cx, ey = zet.doel.cy - d.cy; if (Math.abs(ex) < .6 && Math.abs(ey) < .6) break;
+      g.style.setProperty('--game-x', (parseFloat(g.style.getPropertyValue('--game-x')) + ex) + 'px'); if (!p.mob) g.style.setProperty('--game-y', (parseFloat(g.style.getPropertyValue('--game-y')) + ey / innerHeight * 100).toFixed(3) + '%'); }   /* eerst de plek voor de gewenste maat (anders past een groter raster niet), dan voor de echte */
+    void g.offsetWidth; if (sg) { void sg.offsetWidth; sg.style.transition = ts0; } g.style.transition = tr0; };
   /* v028 (Duncan): het uitlegdoolhof valt meteen op zijn uiteindelijke (kleinere) schaal, maar eerst in het midden; daarna schuift het naar links (kaartLinks). */
   /* De schaal komt uit de indeling met de kaart (kaartIndeling). Na het laden van het doolhof (PZ_LAAD_HAAK, de schaal hoort bij zijn maat) houdt
      PZ_SCHAAL_VAST (basismodel v096) die schaal vast en gaat het doolhof naar het midden; kaartLinks schuift het terug en laat de schaal weer los. */
@@ -575,17 +611,15 @@
   const isoDoos = () => { if (!passages || !window.PZ_ISO_KLIENT) return null; const m = PZ_ISO_KLIENT(1, 1, 1), e = PZ_ISO_KLIENT(3, 1, 1); return { cx: m[0], cy: m[1], w: Math.hypot(e[0] - m[0], e[1] - m[1]) }; };   /* v040: het beeld zelf meten (midden en maat van het getekende doolhof), niet het vak eromheen */
   let naastWil = false, naastT = 0;
   const naastLay = (wil, nW) => { if (wil && !(nW > 40)) { const c = document.getElementById('gl3d'); if (!c || c.getBoundingClientRect().width < 1 || !isoDoos() || isoDoos().w < 1) { requestAnimationFrame(() => { if (naastWil) naastLay(wil, (nW || 0) + 1); }); return; } }   /* v040: wacht tot het 3D-doolhof zichtbaar is: dan schuift het vanaf waar het staat */
-    const p = kaartPlan(); window.PZ_NAAST_ONDER = wil && !!p.naast && !p.mob; window.PZ_NAAST_RECHTS = wil && !window.PZ_NAAST_ONDER; if (kaart.hidden) return;
+    if (wil) naastMeet(); window.PZ_NAAST_ONDER = window.PZ_NAAST_RECHTS = false; window.PZ_NAAST_WIL = wil; window.PZ_MARGE_UIT = wil; if (kaart.hidden) return;   /* v041: zie naastPlek */
     /* v039 (Duncan): het doolhof schuift en schaalt met een beweging naar zijn nieuwe plek (FLIP: de nieuwe indeling meteen, het beeld animeert van de oude plek en maat) */
-    const g = document.getElementById('maze-game'), b0 = isoDoos(), gr0 = g.getBoundingClientRect(); g.style.transition = 'none'; kaartIndeling(true); void g.offsetWidth; const gr1 = g.getBoundingClientRect(); if (b0 && b0.w > 1) g.style.translate = `${gr0.left - gr1.left}px ${gr0.top - gr1.top}px`;   /* houdt het oude beeld op zijn plek tot het opnieuw getekend is */ setTimeout(() => { g.style.transition = ''; g.style.transformOrigin = ''; }, 900);
-        if (!b0 || b0.w < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    /* v040: het getekende doolhof krijgt zijn nieuwe maat pas bij het volgende tekenen; wacht daarop en schuif dan vanaf de oude plek en maat */
-    let n = 0; const wacht = () => { g.style.translate = ''; const b1 = isoDoos(); if (!b1 || b1.w < 1) return;
-      if (Math.abs(b1.w - b0.w) < .5 && n++ < 12) { g.style.translate = `${gr0.left - gr1.left}px ${gr0.top - gr1.top}px`; requestAnimationFrame(wacht); return; }
-      const k = b0.w / b1.w, tx = b0.cx - b1.cx, ty = b0.cy - b1.cy, gr = g.getBoundingClientRect(), mx = new DOMMatrix(getComputedStyle(g).transform); g.style.transformOrigin = `${b1.cx - gr.left + mx.m41}px ${b1.cy - gr.top + mx.m42}px`;   /* de vaste verschuiving (transform) van het vak schaalt mee: daarvoor de + m41/m42 */
-      if (Math.abs(k - 1) < .01 && Math.abs(tx) < 1 && Math.abs(ty) < 1) return;
-      g.animate([{ translate: `${tx}px ${ty}px`, scale: String(k) }, { translate: '0px 0px', scale: '1' }], { duration: 750, easing: 'cubic-bezier(.4,0,.2,1)' }); };
-    requestAnimationFrame(wacht); };
+    const g = document.getElementById('maze-game'), b0 = isoDoos(), gr0 = g.getBoundingClientRect(); g.style.transition = 'none'; kaartIndeling(true); void g.offsetWidth; setTimeout(() => { g.style.transition = ''; g.style.transformOrigin = ''; }, 900);
+    if (!b0 || b0.w < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    /* v041: meteen tekenen op de nieuwe maat (PZ_TEKEN_NU, basismodel v105) en dan vanaf het oude beeld bewegen: geen tussenbeeld meer */
+    if (window.PZ_TEKEN_NU) PZ_TEKEN_NU(); const b1 = isoDoos(); if (!b1 || b1.w < 1) return;
+    const k = b0.w / b1.w, tx = b0.cx - b1.cx, ty = b0.cy - b1.cy, gr = g.getBoundingClientRect(), mx = new DOMMatrix(getComputedStyle(g).transform); g.style.transformOrigin = `${b1.cx - gr.left + mx.m41}px ${b1.cy - gr.top + mx.m42}px`;   /* de vaste verschuiving (transform) van het vak schaalt mee: daarvoor de + m41/m42 */
+    if (Math.abs(k - 1) < .01 && Math.abs(tx) < 1 && Math.abs(ty) < 1) return;
+    const tb = g.style.translate ? ['0px', '50%'] : ['0px', '0px']; g.animate([{ translate: `calc(${tb[0]} + ${tx}px) calc(${tb[1]} + ${ty}px)`, scale: String(k) }, { translate: `${tb[0]} ${tb[1]}`, scale: '1' }], { duration: 750, easing: 'cubic-bezier(.4,0,.2,1)' }); };
   const naastVolg = wil => { if (wil === naastWil) return; naastWil = wil; clearTimeout(naastT);
     if (wil) { naastLay(true); naastT = setTimeout(() => { if (naastWil) naastZet(true); }, 900); }
     else { naastZet(false); naastT = setTimeout(() => { if (!naastWil) naastLay(false); }, 350); } };
